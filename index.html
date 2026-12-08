@@ -221,6 +221,118 @@
       border-top: 1px dashed var(--border);
     }
 
+    /* ===== Yodlash sozlamalari ===== */
+    .settings-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+
+    .settings-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .settings-grid {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 16px;
+    }
+
+    .settings-grid > label,
+    .speed-group {
+      font-size: 13px;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .settings-grid select {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .seg {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      overflow: hidden;
+    }
+
+    .seg-btn {
+      border: 0;
+      background: #fff;
+      color: var(--text);
+      padding: 6px 11px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .seg-btn + .seg-btn {
+      border-left: 1px solid var(--border);
+    }
+
+    .seg-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .hide-toggle {
+      width: 100%;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      font-size: 14px !important;
+      color: var(--text) !important;
+      font-weight: 600;
+    }
+
+    .hide-toggle input {
+      width: 18px;
+      height: 18px;
+    }
+
+    /* Tekshirish rejimi: arabcha matn va o'qilishi yashiriladi */
+    body.hide-mode .verse-card:not(.revealed) .arabic,
+    body.hide-mode .verse-card:not(.revealed) .translit {
+      position: relative;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    body.hide-mode .verse-card:not(.revealed) .arabic > *,
+    body.hide-mode .verse-card:not(.revealed) .translit {
+      filter: blur(9px);
+    }
+
+    body.hide-mode .verse-card:not(.revealed) .arabic::after {
+      content: "👆 Ko‘rish uchun bosing";
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      direction: ltr;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--accent);
+      line-height: 1.3;
+    }
+
+    body.hide-mode .verse-card.revealed .arabic {
+      cursor: pointer;
+    }
+
     .offline-bar {
       background: var(--card);
       border: 1px solid var(--border);
@@ -322,6 +434,10 @@
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
+      min-width: 40px;
+      font-size: 16px;
+      line-height: 1;
+      padding: 9px 10px;
     }
 
     .p-btn:hover {
@@ -352,6 +468,44 @@
       </label>
     </div>
 
+    <div class="settings-bar">
+      <div class="settings-title">🎯 Yodlash sozlamalari</div>
+      <div class="settings-grid">
+        <label>
+          Har oyatni:
+          <select id="repeatSelect">
+            <option value="1">1 marta</option>
+            <option value="3">3 marta</option>
+            <option value="5">5 marta</option>
+            <option value="7">7 marta</option>
+            <option value="10">10 marta</option>
+          </select>
+        </label>
+        <label>
+          Keyin pauza:
+          <select id="pauseSelect">
+            <option value="0">Yo‘q</option>
+            <option value="2">2 soniya</option>
+            <option value="3">3 soniya</option>
+            <option value="5">5 soniya</option>
+            <option value="8">8 soniya</option>
+          </select>
+        </label>
+        <div class="speed-group">
+          Tezlik:
+          <div class="seg" id="speedGroup">
+            <button class="seg-btn" data-rate="0.75">0.75×</button>
+            <button class="seg-btn" data-rate="1">1×</button>
+            <button class="seg-btn" data-rate="1.25">1.25×</button>
+          </div>
+        </div>
+        <label class="check-label hide-toggle">
+          <input type="checkbox" id="hideModeCb" />
+          🙈 Tekshirish rejimi — arabcha matnni yashirish
+        </label>
+      </div>
+    </div>
+
     <div class="offline-bar" id="offlineBar">
       <div class="offline-info">
         <strong id="offlineTitle">Offline rejim</strong><br />
@@ -370,8 +524,10 @@
       <div class="player-sub" id="playerSub">Qori: Mishary Rashid Alafasy</div>
     </div>
     <div class="player-controls">
-      <button class="p-btn" id="togglePlayBtn">⏯ Pauza / Davom</button>
-      <button class="p-btn" id="stopBtn">■ To‘xtatish</button>
+      <button class="p-btn" id="prevBtn" aria-label="Oldingi oyat">⏮</button>
+      <button class="p-btn" id="togglePlayBtn" aria-label="Pauza / Davom">⏯</button>
+      <button class="p-btn" id="nextBtn" aria-label="Keyingi oyat">⏭</button>
+      <button class="p-btn" id="stopBtn" aria-label="To‘xtatish">■</button>
     </div>
   </div>
 
@@ -697,8 +853,13 @@
     let mediaSourceCreated = false;
     let timeDomainData = null;
 
+    // iPhone/iPad: Web Audio grafiga ulangan audio ekran qulflanganda o'chib qoladi,
+    // shuning uchun u yerda analyser ishlatilmaydi (so'zlar vaqt bo'yicha ajratiladi).
+    const IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
     function setupAudioAnalyser() {
-      if (mediaSourceCreated) return;
+      if (mediaSourceCreated || IS_IOS) return;
       try {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
         if (!AudioContextClass) return;
@@ -831,17 +992,140 @@
       }
     }
 
-    function playVerse(verseNum) {
+    // ===== Yodlash sozlamalari (takrorlash, pauza, tezlik, tekshirish rejimi) =====
+    const repeatSelect = document.getElementById("repeatSelect");
+    const pauseSelect = document.getElementById("pauseSelect");
+    const speedGroup = document.getElementById("speedGroup");
+    const hideModeCb = document.getElementById("hideModeCb");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+
+    const SETTINGS_KEY = "voqea_settings";
+    const settings = Object.assign(
+      { repeat: 1, pause: 0, rate: 1, hide: false },
+      (() => { try { return JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {}; } catch (e) { return {}; } })()
+    );
+    function saveSettings() {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    }
+
+    repeatSelect.value = String(settings.repeat);
+    pauseSelect.value = String(settings.pause);
+    hideModeCb.checked = !!settings.hide;
+    document.body.classList.toggle("hide-mode", !!settings.hide);
+
+    function renderSpeedButtons() {
+      speedGroup.querySelectorAll(".seg-btn").forEach(b => {
+        b.classList.toggle("active", parseFloat(b.dataset.rate) === settings.rate);
+      });
+    }
+    renderSpeedButtons();
+
+    repeatSelect.addEventListener("change", () => {
+      settings.repeat = parseInt(repeatSelect.value, 10) || 1;
+      saveSettings();
+    });
+    pauseSelect.addEventListener("change", () => {
+      settings.pause = parseInt(pauseSelect.value, 10) || 0;
+      saveSettings();
+    });
+    speedGroup.addEventListener("click", (e) => {
+      const b = e.target.closest(".seg-btn");
+      if (!b) return;
+      settings.rate = parseFloat(b.dataset.rate) || 1;
+      saveSettings();
+      renderSpeedButtons();
+      if (!inGap) applyRate();
+    });
+    hideModeCb.addEventListener("change", () => {
+      settings.hide = hideModeCb.checked;
+      saveSettings();
+      document.body.classList.toggle("hide-mode", settings.hide);
+      document.querySelectorAll(".verse-card.revealed").forEach(c => c.classList.remove("revealed"));
+    });
+    // Tekshirish rejimida arabcha matn / o'qilishi ustiga bosilsa — ochiladi yoki qayta yopiladi
+    sectionsContainer.addEventListener("click", (e) => {
+      if (!document.body.classList.contains("hide-mode")) return;
+      const zone = e.target.closest(".arabic, .translit");
+      if (!zone) return;
+      const card = zone.closest(".verse-card");
+      if (card) card.classList.toggle("revealed");
+    });
+
+    function applyRate() {
+      audio.defaultPlaybackRate = settings.rate;
+      audio.playbackRate = settings.rate;
+    }
+
+    // Pauza uchun jim audio (WAV). Pauza ham audio sifatida ijro etiladi —
+    // shunda ekran qulflangan bo'lsa ham ketma-ket ijro uzilmaydi.
+    const silenceUrls = {};
+    function getSilenceUrl(seconds) {
+      if (silenceUrls[seconds]) return silenceUrls[seconds];
+      const sampleRate = 8000;
+      const n = Math.round(sampleRate * seconds);
+      const buf = new ArrayBuffer(44 + n);
+      const dv = new DataView(buf);
+      const str = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
+      str(0, "RIFF"); dv.setUint32(4, 36 + n, true); str(8, "WAVE");
+      str(12, "fmt "); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+      dv.setUint32(24, sampleRate, true); dv.setUint32(28, sampleRate, true);
+      dv.setUint16(32, 1, true); dv.setUint16(34, 8, true);
+      str(36, "data"); dv.setUint32(40, n, true);
+      new Uint8Array(buf, 44).fill(128);
+      silenceUrls[seconds] = URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
+      return silenceUrls[seconds];
+    }
+
+    // ===== Ijro holati =====
+    let currentVerse = null;   // hozir ijro etilayotgan oyat
+    let repeatCounter = 0;     // shu oyat necha marta o'qildi (takrorlash soni uchun)
+    let inGap = false;         // hozir oyatlar orasidagi pauzami
+    let afterGap = null;       // pauzadan keyin nima qilinadi
+
+    function playVerseAudio(vNum) {
+      inGap = false;
+      afterGap = null;
+      currentVerse = vNum;
+      audio.src = resolveAudioSrc(vNum);
+      applyRate();
+      audio.play().catch(() => {
+        playerStatus.textContent = `${vNum}-oyat audiosini yuklashda xatolik (internetni tekshiring)`;
+      });
+      highlightVerse(vNum);
+      updateStatus();
+      updateMediaSession();
+    }
+
+    function updateStatus() {
+      if (currentVerse === null) return;
+      if (repeatSingleVerse !== null) {
+        playerStatus.textContent = `Takrorlanmoqda: ${currentVerse}-oyat`;
+      } else if (settings.repeat > 1) {
+        playerStatus.textContent = `Eshitilmoqda: ${currentVerse}-oyat (${repeatCounter + 1}/${settings.repeat})`;
+      } else {
+        playerStatus.textContent = `Eshitilmoqda: ${currentVerse}-oyat`;
+      }
+    }
+
+    function resetPlayback() {
       repeatSingleVerse = null;
       isRangeMode = false;
+      repeatCounter = 0;
+      inGap = false;
+      afterGap = null;
+      document.querySelectorAll(".loop-one-cb").forEach(cb => { cb.checked = false; });
+    }
+
+    function playVerse(verseNum) {
+      resetPlayback();
       queue = [verseNum];
       queueIndex = 0;
       startCurrentInQueue();
     }
 
     function playSection(start, end) {
-      repeatSingleVerse = null;
-      isRangeMode = false;
+      resetPlayback();
       queue = [];
       for (let i = start; i <= end; i++) queue.push(i);
       queueIndex = 0;
@@ -857,16 +1141,43 @@
           return;
         }
       }
-      const vNum = queue[queueIndex];
-      audio.src = resolveAudioSrc(vNum);
-      audio.play().catch(() => {
-        playerStatus.textContent = `${vNum}-oyat audiosini yuklashda xatolik (internetni tekshiring)`;
+      playVerseAudio(queue[queueIndex]);
+    }
+
+    function startLoopVerse(num) {
+      resetPlayback();
+      repeatSingleVerse = num;
+      queue = [num];
+      queueIndex = 0;
+      document.querySelectorAll(".loop-one-cb").forEach(cb => {
+        cb.checked = cb.closest(".verse-card").id === `verse-${num}`;
       });
-      highlightVerse(vNum);
-      playerStatus.textContent = `Eshitilmoqda: ${vNum}-oyat`;
+      playVerseAudio(num);
+    }
+
+    // Oyat tugagach: kerak bo'lsa pauza qilib, keyin takrorlash yoki keyingi oyat
+    function scheduleNext(action) {
+      if (settings.pause > 0) {
+        inGap = true;
+        afterGap = action;
+        clearWordHighlights();
+        playerStatus.textContent = `🗣 Endi siz takrorlang… (${settings.pause} soniya)`;
+        audio.src = getSilenceUrl(settings.pause);
+        audio.playbackRate = 1;
+        audio.defaultPlaybackRate = 1;
+        audio.play().catch(() => { inGap = false; afterGap = null; action(); });
+      } else {
+        action();
+      }
+    }
+
+    function isWordSyncActive() {
+      return !inGap;
     }
 
     audio.addEventListener("loadedmetadata", () => {
+      if (!isWordSyncActive()) return;
+      applyRate();
       const playingCard = document.querySelector(".verse-card.playing");
       if (playingCard && !audio.paused) {
         const vNum = parseInt(playingCard.id.replace("verse-", ""), 10);
@@ -879,9 +1190,12 @@
         clearInterval(wordHighlightTimer);
         wordHighlightTimer = null;
       }
+      if ("mediaSession" in navigator && currentVerse !== null) navigator.mediaSession.playbackState = "paused";
     });
 
     audio.addEventListener("play", () => {
+      if ("mediaSession" in navigator && currentVerse !== null) navigator.mediaSession.playbackState = "playing";
+      if (!isWordSyncActive()) return;
       const playingCard = document.querySelector(".verse-card.playing");
       if (playingCard) {
         const vNum = parseInt(playingCard.id.replace("verse-", ""), 10);
@@ -890,6 +1204,7 @@
     });
 
     audio.addEventListener("timeupdate", () => {
+      if (!isWordSyncActive()) return;
       const playingCard = document.querySelector(".verse-card.playing");
       if (playingCard && !audio.paused && !wordHighlightTimer) {
         const vNum = parseInt(playingCard.id.replace("verse-", ""), 10);
@@ -898,44 +1213,135 @@
     });
 
     audio.addEventListener("ended", () => {
-      clearWordHighlights();
-      if (repeatSingleVerse !== null) {
-        audio.currentTime = 0;
-        audio.play();
-        startWordProgression(repeatSingleVerse);
+      if (inGap) {
+        const action = afterGap;
+        inGap = false;
+        afterGap = null;
+        if (action) action();
         return;
       }
-      queueIndex++;
-      startCurrentInQueue();
+      clearWordHighlights();
+      if (repeatSingleVerse !== null) {
+        const v = repeatSingleVerse;
+        scheduleNext(() => playVerseAudio(v));
+        return;
+      }
+      repeatCounter++;
+      if (repeatCounter < settings.repeat) {
+        const v = currentVerse;
+        scheduleNext(() => playVerseAudio(v));
+        return;
+      }
+      repeatCounter = 0;
+      const isLast = queueIndex + 1 >= queue.length;
+      const willLoop = isRangeMode && rangeLoopCheckbox.checked;
+      if (isLast && !willLoop) {
+        queueIndex++;
+        startCurrentInQueue(); // to'xtatadi
+        return;
+      }
+      scheduleNext(() => {
+        queueIndex++;
+        startCurrentInQueue();
+      });
     });
 
     function stopAudio() {
+      inGap = false;
+      afterGap = null;
       audio.pause();
-      audio.currentTime = 0;
+      audio.removeAttribute("src");
+      audio.load();
       queue = [];
       queueIndex = 0;
       repeatSingleVerse = null;
       isRangeMode = false;
+      repeatCounter = 0;
+      currentVerse = null;
+      document.querySelectorAll(".loop-one-cb").forEach(cb => { cb.checked = false; });
       highlightVerse(null);
       playerStatus.textContent = "To‘xtatildi — istalgan oyatni bosing";
+      if ("mediaSession" in navigator) {
+        navigator.mediaSession.playbackState = "none";
+        navigator.mediaSession.metadata = null;
+      }
     }
 
-    togglePlayBtn.addEventListener("click", () => {
-      if (!audio.src) return;
+    // Oldingi / keyingi oyat (pleyer tugmalari va qulflangan ekran uchun)
+    function stepVerse(delta) {
+      if (currentVerse === null) {
+        playVerse(delta > 0 ? 1 : TOTAL_VERSES);
+        return;
+      }
+      if (repeatSingleVerse !== null) {
+        const v = Math.min(TOTAL_VERSES, Math.max(1, currentVerse + delta));
+        startLoopVerse(v);
+        return;
+      }
+      repeatCounter = 0;
+      if (queue.length > 1) {
+        queueIndex = Math.min(queue.length - 1, Math.max(0, queueIndex + delta));
+        playVerseAudio(queue[queueIndex]);
+      } else {
+        const v = Math.min(TOTAL_VERSES, Math.max(1, currentVerse + delta));
+        queue = [v];
+        queueIndex = 0;
+        playVerseAudio(v);
+      }
+    }
+
+    function togglePlay() {
+      if (currentVerse === null) return;
       if (audio.paused) {
-        audio.play();
+        audio.play().catch(() => {});
       } else {
         audio.pause();
       }
-    });
+    }
 
+    togglePlayBtn.addEventListener("click", togglePlay);
     stopBtn.addEventListener("click", stopAudio);
+    prevBtn.addEventListener("click", () => stepVerse(-1));
+    nextBtn.addEventListener("click", () => stepVerse(1));
+
+    // ===== Qulflangan ekran / bildirishnomalar paneli boshqaruvi (Media Session) =====
+    function updateMediaSession() {
+      if (!("mediaSession" in navigator) || currentVerse === null) return;
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: `${currentVerse}-oyat`,
+          artist: "Mishary Rashid Alafasy",
+          album: "Voqea surasi (56)",
+          artwork: [
+            { src: "icon-192.png", sizes: "192x192", type: "image/png" },
+            { src: "icon-512.png", sizes: "512x512", type: "image/png" }
+          ]
+        });
+      } catch (e) {}
+    }
+
+    if ("mediaSession" in navigator) {
+      const handlers = {
+        play: () => { if (currentVerse !== null) audio.play().catch(() => {}); },
+        pause: () => audio.pause(),
+        stop: stopAudio,
+        previoustrack: () => stepVerse(-1),
+        nexttrack: () => stepVerse(1)
+      };
+      Object.entries(handlers).forEach(([action, fn]) => {
+        try { navigator.mediaSession.setActionHandler(action, fn); } catch (e) {}
+      });
+      // 10 soniyalik oldinga/orqaga o'rniga oyat almashtirish tugmalari ko'rinishi uchun
+      ["seekbackward", "seekforward"].forEach(action => {
+        try { navigator.mediaSession.setActionHandler(action, null); } catch (e) {}
+      });
+    }
 
     document.getElementById("playRangeBtn").addEventListener("click", () => {
       let s = parseInt(startSelect.value, 10);
       let e = parseInt(endSelect.value, 10);
       if (s > e) [s, e] = [e, s];
-      repeatSingleVerse = null;
+      resetPlayback();
       isRangeMode = true;
       queue = [];
       for (let i = s; i <= e; i++) queue.push(i);
@@ -999,16 +1405,10 @@
             if (cb !== loopCb) cb.checked = false;
           });
           if (loopCb.checked) {
-            repeatSingleVerse = num;
-            isRangeMode = false;
-            queue = [num];
-            queueIndex = 0;
-            audio.src = resolveAudioSrc(num);
-            audio.play();
-            highlightVerse(num);
-            playerStatus.textContent = `Takrorlanmoqda: ${num}-oyat`;
+            startLoopVerse(num);
           } else if (repeatSingleVerse === num) {
             repeatSingleVerse = null;
+            updateStatus();
           }
         });
 
