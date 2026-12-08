@@ -34,7 +34,7 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.55;
-      padding-bottom: 96px;
+      padding-bottom: 110px;
     }
 
     header {
@@ -465,25 +465,61 @@
       margin-bottom: 12px;
     }
 
-    .p-btn-settings {
-      background: var(--accent);
-      border-color: var(--accent);
-    }
-
+    /* ===== Pastki pleyer ===== */
     .sticky-player {
       position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: #14221d;
+      left: 50%;
+      bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%);
+      width: calc(100% - 20px);
+      max-width: 840px;
+      box-sizing: border-box;
+      background: linear-gradient(135deg, #0a4a38 0%, #12735a 100%);
       color: #fff;
-      padding: 12px 16px;
+      border-radius: 20px;
+      padding: 12px 10px 10px 12px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.18);
+      gap: 10px;
+      box-shadow: 0 12px 32px rgba(8, 48, 36, 0.35), 0 2px 6px rgba(0, 0, 0, 0.12);
+      overflow: hidden;
       z-index: 100;
+    }
+
+    .player-progress {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .player-progress > div {
+      height: 100%;
+      width: 0;
+      background: #f3c56b;
+      border-radius: 0 3px 3px 0;
+      transition: width 0.25s linear;
+    }
+
+    .player-badge {
+      display: none;
+      flex: 0 0 auto;
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.14);
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: -0.3px;
+    }
+
+    .sticky-player.is-playing .player-badge {
+      background: #f3c56b;
+      color: #0a4a38;
     }
 
     .player-info {
@@ -492,41 +528,103 @@
     }
 
     .player-status {
-      font-size: 13px;
-      font-weight: 600;
+      font-size: 14.5px;
+      font-weight: 700;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      line-height: 1.3;
     }
 
     .player-sub {
       font-size: 12px;
-      color: #b7cbc3;
+      color: #bfe0d4;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.3;
     }
 
     .player-controls {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 2px;
+      flex: 0 0 auto;
     }
 
     .p-btn {
-      background: rgba(255,255,255,0.12);
+      position: relative;
+      width: 35px;
+      height: 35px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
       color: #fff;
-      border: 1px solid rgba(255,255,255,0.2);
-      border-radius: 8px;
-      padding: 7px 12px;
-      font-size: 13px;
-      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
-      min-width: 40px;
-      font-size: 16px;
-      line-height: 1;
-      padding: 9px 10px;
+      -webkit-tap-highlight-color: transparent;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .p-btn svg {
+      width: 22px;
+      height: 22px;
+      display: block;
     }
 
     .p-btn:hover {
-      background: rgba(255,255,255,0.22);
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .p-btn:active {
+      transform: scale(0.92);
+    }
+
+    .p-btn-main {
+      width: 48px;
+      height: 48px;
+      margin: 0 3px;
+      background: #fff;
+      color: #0c5a45;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .p-btn-main:hover {
+      background: #f2f7f5;
+    }
+
+    .p-btn-main svg {
+      width: 26px;
+      height: 26px;
+    }
+
+    .p-btn-sm svg {
+      width: 19px;
+      height: 19px;
+    }
+
+    .p-btn .dot {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #f3c56b;
+      box-shadow: 0 0 0 2px #12735a;
+      display: none;
+    }
+
+    .p-btn.has-dot .dot {
+      display: block;
+    }
+
+    @media (min-width: 480px) {
+      .player-badge { display: flex; }
+      .p-btn { width: 40px; height: 40px; }
     }
   </style>
 </head>
@@ -537,15 +635,6 @@
   </header>
 
   <div class="container">
-    <div class="offline-bar" id="offlineBar">
-      <div class="offline-info">
-        <strong id="offlineTitle">Offline rejim</strong><br />
-        <span id="offlineText">Audiolarni telefonga yuklab olsangiz, internetsiz ham eshitasiz.</span>
-      </div>
-      <button class="btn btn-primary" id="downloadAllBtn">📥 Barcha audiolarni yuklab olish</button>
-      <div class="offline-progress" id="offlineProgress"><div id="offlineProgressFill"></div></div>
-    </div>
-
     <div id="sectionsContainer"></div>
   </div>
 
@@ -620,21 +709,32 @@
           </label>
         </div>
       </div>
+      <div class="offline-bar" id="offlineBar">
+        <div class="offline-info">
+          <strong id="offlineTitle">Offline rejim</strong><br />
+          <span id="offlineText">Audiolarni telefonga yuklab olsangiz, internetsiz ham eshitasiz.</span>
+        </div>
+        <button class="btn btn-primary" id="downloadAllBtn">📥 Barcha audiolarni yuklab olish</button>
+        <div class="offline-progress" id="offlineProgress"><div id="offlineProgressFill"></div></div>
+      </div>
     </div>
   </div>
 
-  <div class="sticky-player">
+  <div class="sticky-player" id="stickyPlayer">
+    <div class="player-progress"><div id="playerProgressFill"></div></div>
+    <div class="player-badge" id="playerBadge">56</div>
     <div class="player-info">
-      <div class="player-status" id="playerStatus">Audio tayyor — istalgan oyatni bosing</div>
-      <div class="player-sub" id="playerSub">Qori: Mishary Rashid Alafasy</div>
+      <div class="player-status" id="playerStatus">Oyatni tanlang</div>
+      <div class="player-sub" id="playerSub">Alafasy · Voqea surasi</div>
     </div>
     <div class="player-controls">
-      <button class="p-btn" id="prevBtn" aria-label="Oldingi oyat">⏮</button>
-      <button class="p-btn" id="togglePlayBtn" aria-label="Eshitish">▶️</button>
-      <button class="p-btn" id="nextBtn" aria-label="Keyingi oyat">⏭</button>
-      <button class="p-btn" id="stopBtn" aria-label="To‘xtatish">■</button>
-      <button class="p-btn p-btn-settings" id="settingsBtn" aria-label="Sozlamalar">⚙️</button>
+      <button class="p-btn" id="prevBtn" aria-label="Oldingi oyat"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 6h2v12H6zM9.5 12 18 6v12z"/></svg></button>
+      <button class="p-btn p-btn-main" id="togglePlayBtn" aria-label="Eshitish"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button>
+      <button class="p-btn" id="nextBtn" aria-label="Keyingi oyat"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg></button>
+      <button class="p-btn p-btn-sm" id="stopBtn" aria-label="To‘xtatish"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg></button>
+      <button class="p-btn p-btn-sm" id="settingsBtn" aria-label="Sozlamalar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg><span class="dot"></span></button>
     </div>
+  </div>
   </div>
 
   <script>
@@ -876,7 +976,9 @@
       const r = RECITERS[currentReciter];
       reciterCounts[currentReciter] = count;
       renderReciterOptions();
-      playerSub.textContent = `Qori: ${r.name}`;
+      playerSub.textContent = `${r.short} · Voqea surasi`;
+      const sBtn = document.getElementById("settingsBtn");
+      if (sBtn) sBtn.classList.toggle("has-dot", count < TOTAL_VERSES);
       if (count >= TOTAL_VERSES) {
         offlineBar.classList.add("done");
         offlineTitle.textContent = `✅ Offline tayyor — ${r.short}`;
@@ -1292,7 +1394,7 @@
       audio.src = resolveAudioSrc(vNum);
       applyRate();
       audio.play().catch(() => {
-        playerStatus.textContent = `${vNum}-oyat audiosini yuklashda xatolik (internetni tekshiring)`;
+        playerStatus.textContent = `${vNum}-oyat yuklanmadi — internet yo‘q`;
       });
       highlightVerse(vNum);
       updateStatus();
@@ -1302,11 +1404,11 @@
     function updateStatus() {
       if (currentVerse === null) return;
       if (repeatSingleVerse !== null) {
-        playerStatus.textContent = `Takrorlanmoqda: ${currentVerse}-oyat`;
+        playerStatus.textContent = `${currentVerse}-oyat · 🔁`;
       } else if (settings.repeat > 1) {
-        playerStatus.textContent = `Eshitilmoqda: ${currentVerse}-oyat (${repeatCounter + 1}/${settings.repeat})`;
+        playerStatus.textContent = `${currentVerse}-oyat · ${repeatCounter + 1}/${settings.repeat}`;
       } else {
-        playerStatus.textContent = `Eshitilmoqda: ${currentVerse}-oyat`;
+        playerStatus.textContent = `${currentVerse}-oyat`;
       }
     }
 
@@ -1363,7 +1465,7 @@
         inGap = true;
         afterGap = action;
         clearWordHighlights();
-        playerStatus.textContent = `🗣 Endi siz takrorlang… (${settings.pause} soniya)`;
+        playerStatus.textContent = `🗣 Takrorlang · ${settings.pause} s`;
         audio.src = getSilenceUrl(settings.pause);
         audio.playbackRate = 1;
         audio.defaultPlaybackRate = 1;
@@ -1462,7 +1564,7 @@
       currentVerse = null;
       document.querySelectorAll(".loop-one-cb").forEach(cb => { cb.checked = false; });
       highlightVerse(null);
-      playerStatus.textContent = "To‘xtatildi — istalgan oyatni bosing";
+      playerStatus.textContent = "Oyatni tanlang";
       if ("mediaSession" in navigator) {
         navigator.mediaSession.playbackState = "none";
         navigator.mediaSession.metadata = null;
@@ -1504,11 +1606,32 @@
     togglePlayBtn.addEventListener("click", togglePlay);
 
     // O'ynatish tugmasi belgisi: ijro bo'layotganda ⏸️ (pauza qilish), to'xtaganda ▶️ (davom ettirish)
+    const ICON_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';
+    const ICON_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg>';
+    const stickyPlayer = document.getElementById("stickyPlayer");
+    const playerBadge = document.getElementById("playerBadge");
+    const playerProgressFill = document.getElementById("playerProgressFill");
+    let lastPlayingState = null;
+
     function syncPlayIcon() {
       const playing = !audio.paused && !audio.ended;
-      togglePlayBtn.textContent = playing ? "⏸️" : "▶️";
-      togglePlayBtn.setAttribute("aria-label", playing ? "Pauza" : "Eshitish");
+      if (playing !== lastPlayingState) {
+        togglePlayBtn.innerHTML = playing ? ICON_PAUSE : ICON_PLAY;
+        togglePlayBtn.setAttribute("aria-label", playing ? "Pauza" : "Eshitish");
+        lastPlayingState = playing;
+      }
+      stickyPlayer.classList.toggle("is-playing", currentVerse !== null);
+      playerBadge.textContent = currentVerse !== null ? currentVerse : "56";
     }
+
+    function syncProgress() {
+      const d = audio.duration;
+      const pct = !inGap && currentVerse !== null && d && isFinite(d) ? Math.min(100, (audio.currentTime / d) * 100) : 0;
+      playerProgressFill.style.width = pct + "%";
+    }
+    audio.addEventListener("timeupdate", syncProgress);
+    audio.addEventListener("emptied", syncProgress);
+
     ["play", "playing", "pause", "ended", "emptied"].forEach(ev => audio.addEventListener(ev, syncPlayIcon));
     stopBtn.addEventListener("click", stopAudio);
     prevBtn.addEventListener("click", () => stepVerse(-1));
