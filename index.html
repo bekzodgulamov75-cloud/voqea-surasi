@@ -4,223 +4,455 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Voqea surasi — Yodlash uchun qulay sahifa</title>
-  <meta name="theme-color" content="#0f6b52" />
+  <meta name="theme-color" id="themeColorMeta" content="#0c5642" />
+  <meta name="color-scheme" content="light dark" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Voqea surasi" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <script>
+    // Mavzu sahifa chizilishidan oldin qo'yiladi — oq "miltillash" bo'lmasligi uchun
+    (function () {
+      try {
+        var t = (JSON.parse(localStorage.getItem("voqea_settings")) || {}).theme || "auto";
+        var dark = t === "dark" || (t === "auto" && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+      } catch (e) {}
+    })();
+  </script>
   <style>
+    /* ================= Mavzu ranglari ================= */
     :root {
-      --bg: #f6f4ee;
-      --card: #ffffff;
-      --text: #1b2420;
-      --muted: #5c6b64;
-      --accent: #0f6b52;
-      --accent-soft: #e6f3ee;
-      --border: #e3dfd3;
-      --active-bg: #eef8f4;
-      --active-border: #0f6b52;
+      color-scheme: light;
+      --bg: #f4f2ec;
+      --card: #fffdf9;
+      --card-2: #f4f1ea;
+      --text: #1e2723;
+      --text-2: #45524c;
+      --muted: #7b8782;
+      --border: #e6e1d6;
+      --accent: #12765b;
+      --accent-strong: #0d5e48;
+      --accent-soft: #e2f0e9;
+      --on-accent: #ffffff;
+      --gold: #b8862a;
+      --gold-soft: #f7ecd4;
+      --hl-bg: #f1c463;
+      --hl-text: #3a2904;
+      --arabic: #15201b;
+      --active-bg: #f0f8f4;
+      --header-1: #0c5642;
+      --header-2: #158062;
+      --player-1: #0b4a39;
+      --player-2: #137459;
+      --shadow-sm: 0 1px 2px rgba(31, 42, 37, 0.05);
+      --shadow: 0 1px 2px rgba(31, 42, 37, 0.04), 0 6px 18px rgba(31, 42, 37, 0.06);
+      --backdrop: rgba(20, 28, 25, 0.38);
+      --switch-off: #d8d3c8;
+      --radius: 18px;
     }
 
-    * {
-      box-sizing: border-box;
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0d1412;
+      --card: #141d1a;
+      --card-2: #1b2622;
+      --text: #e1e7e4;
+      --text-2: #b7c3be;
+      --muted: #82918b;
+      --border: #24312c;
+      --accent: #43b892;
+      --accent-strong: #5ccaa5;
+      --accent-soft: rgba(67, 184, 146, 0.13);
+      --on-accent: #052219;
+      --gold: #dcb25e;
+      --gold-soft: rgba(220, 178, 94, 0.13);
+      --hl-bg: #d9ad55;
+      --hl-text: #1b1405;
+      --arabic: #edf2ef;
+      --active-bg: #16271f;
+      --header-1: #0f2c23;
+      --header-2: #154234;
+      --player-1: #11372c;
+      --player-2: #18503f;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 8px 22px rgba(0, 0, 0, 0.28);
+      --backdrop: rgba(0, 0, 0, 0.55);
+      --switch-off: #35453f;
     }
+
+    * { box-sizing: border-box; }
+
+    html { -webkit-text-size-adjust: 100%; }
 
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.55;
-      padding-bottom: 110px;
+      padding-bottom: 116px;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.3s ease, color 0.3s ease;
     }
 
-    header {
-      background: linear-gradient(135deg, #0b4f3c, #157a5e);
+    button, select, input { font-family: inherit; }
+
+    svg.i { width: 18px; height: 18px; display: block; flex: 0 0 auto; }
+
+    /* ================= Sarlavha ================= */
+    .app-header {
+      background: linear-gradient(140deg, var(--header-1) 0%, var(--header-2) 100%);
       color: #fff;
-      padding: 28px 18px;
-      text-align: center;
+      padding: 18px 16px 22px;
+      border-radius: 0 0 26px 26px;
+      position: relative;
+      overflow: hidden;
     }
 
-    header h1 {
-      margin: 0 0 6px;
-      font-size: 28px;
-      font-weight: 700;
+    .app-header::before {
+      content: "";
+      position: absolute;
+      right: -60px;
+      top: -70px;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      border: 26px solid rgba(255, 255, 255, 0.05);
+      pointer-events: none;
     }
 
-    header p {
+    .app-header-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      flex: 0 0 auto;
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 17px;
+      letter-spacing: -0.3px;
+    }
+
+    .brand h1 {
       margin: 0;
-      opacity: 0.92;
+      font-size: 21px;
+      font-weight: 750;
+      letter-spacing: -0.3px;
+      line-height: 1.2;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.75);
+    }
+
+    .icon-btn {
+      flex: 0 0 auto;
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .icon-btn:active { transform: scale(0.94); }
+    .icon-btn svg { width: 21px; height: 21px; }
+
+    .progress-card {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .progress-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.8);
+      margin-bottom: 8px;
+    }
+
+    .progress-row strong {
+      color: #fff;
       font-size: 15px;
     }
 
+    .progress-track {
+      height: 7px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+    }
+
+    .progress-track > div {
+      height: 100%;
+      width: 0;
+      border-radius: 4px;
+      background: linear-gradient(90deg, #f3d48b, #e7b453);
+      transition: width 0.4s ease;
+    }
+
+    /* ================= Asosiy qism ================= */
     .container {
-      max-width: 860px;
+      max-width: 760px;
       margin: 0 auto;
       padding: 18px 14px;
     }
 
-    .range-bar {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
-      margin-bottom: 16px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
-    }
-
-    .range-bar label {
-      font-size: 13px;
-      color: var(--muted);
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .range-bar select {
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 14px;
-      background: #fff;
-      color: var(--text);
-    }
-
-    .range-grid {
-      width: 100%;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px 12px;
-    }
-
-    .range-bar .range-field {
-      display: flex;
-      flex-direction: column;
-      align-items: stretch;
-      gap: 4px;
-      font-size: 12.5px;
-      min-width: 0;
-    }
-
-    .range-bar .range-field select {
-      width: 100%;
-      min-width: 0;
-      height: 38px;
-      border-radius: 10px;
-      padding: 0 10px;
-    }
-
-    .btn {
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--text);
-      border-radius: 9px;
-      padding: 7px 12px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .btn:hover {
-      background: #f2f0ea;
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-    }
-
-    .btn-primary:hover {
-      background: #0c5742;
-    }
-
-    .section-block {
-      margin-bottom: 24px;
-    }
+    .section-block { margin-bottom: 26px; }
 
     .section-header {
       background: var(--card);
       border: 1px solid var(--border);
-      border-left: 5px solid var(--accent);
-      border-radius: 12px;
-      padding: 12px 16px;
+      border-radius: var(--radius);
+      padding: 16px;
       margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .section-header::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 16px;
+      bottom: 16px;
+      width: 4px;
+      border-radius: 0 4px 4px 0;
+      background: var(--accent);
+    }
+
+    .section-meta {
       display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 24px;
+      padding: 0 9px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 650;
+      background: var(--card-2);
+      color: var(--text-2);
+      white-space: nowrap;
+    }
+
+    .chip-accent {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .chip-gold {
+      background: var(--gold-soft);
+      color: var(--gold);
     }
 
     .section-title {
-      font-size: 16px;
+      margin: 0 0 12px;
+      font-size: 17px;
       font-weight: 700;
-      margin: 0;
+      line-height: 1.35;
+      letter-spacing: -0.2px;
     }
 
+    /* ================= Tugmalar ================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 40px;
+      padding: 0 15px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 650;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.6; cursor: default; }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--on-accent);
+    }
+
+    .btn-soft {
+      background: var(--accent-soft);
+      border-color: transparent;
+      color: var(--accent);
+    }
+
+    .btn-block { width: 100%; }
+
+    /* Belgilash chiplari (checkbox) */
+    .toggle-chip {
+      position: relative;
+      display: inline-flex;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-chip input {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+      pointer-events: none;
+    }
+
+    .toggle-chip span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text-2);
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    .toggle-chip span svg { width: 16px; height: 16px; }
+
+    .toggle-chip input:checked + span {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .toggle-chip.gold input:checked + span {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .toggle-chip input:focus-visible + span {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* ================= Oyat kartochkasi ================= */
     .verse-card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
+      border-radius: var(--radius);
+      padding: 14px 16px 14px;
       margin-bottom: 12px;
-      transition: border-color 0.15s ease, background 0.15s ease;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+      scroll-margin: 90px;
     }
 
     .verse-card.playing {
       background: var(--active-bg);
-      border-color: var(--active-border);
-      box-shadow: 0 0 0 2px rgba(15, 107, 82, 0.12);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow);
     }
 
     .verse-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 10px;
       gap: 8px;
+      margin-bottom: 4px;
     }
 
     .verse-num {
+      min-width: 34px;
+      height: 34px;
+      padding: 0 8px;
+      border-radius: 11px;
       background: var(--accent-soft);
       color: var(--accent);
-      font-weight: 700;
-      font-size: 13px;
-      padding: 3px 10px;
-      border-radius: 999px;
+      font-weight: 750;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .verse-card.memorized .verse-num {
+      background: var(--gold-soft);
+      color: var(--gold);
     }
 
     .arabic {
-      font-family: "Amiri", "Traditional Arabic", "Scheherazade New", serif;
+      font-family: "Amiri Quran", "Amiri", "KFGQPC Uthmanic Script HAFS", "Scheherazade New", "Geeza Pro", "Traditional Arabic", serif;
       font-size: 30px;
       line-height: 2.15;
       text-align: right;
       direction: rtl;
-      margin: 8px 0 10px;
-      color: #111815;
+      margin: 6px 0 10px;
+      color: var(--arabic);
     }
 
     .arabic-word {
       display: inline-block;
-      padding: 1px 6px;
-      margin: 0 2px;
-      border-radius: 8px;
+      padding: 0 5px;
+      margin: 0 1px;
+      border-radius: 9px;
       transition: background-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
     }
 
     .verse-card.playing .arabic-word.reading-word {
-      background-color: #d97706 !important;
-      color: #ffffff !important;
-      box-shadow: 0 0 0 2px #b45309, 0 3px 10px rgba(217, 119, 6, 0.35);
-      border-radius: 8px;
+      background-color: var(--hl-bg) !important;
+      color: var(--hl-text) !important;
+      box-shadow: 0 2px 10px rgba(217, 165, 70, 0.35);
     }
 
     .translit {
@@ -231,8 +463,8 @@
     }
 
     .translation {
-      color: var(--text);
-      font-size: 14.5px;
+      color: var(--text-2);
+      font-size: 15px;
       margin-bottom: 12px;
     }
 
@@ -241,143 +473,15 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 8px;
-      padding-top: 10px;
-      border-top: 1px dashed var(--border);
-    }
-
-    /* ===== Yodlash sozlamalari ===== */
-    .settings-bar {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
-      margin-bottom: 16px;
-    }
-
-    .settings-title {
-      font-size: 14px;
-      font-weight: 700;
-      margin-bottom: 10px;
-    }
-
-    .settings-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    .set-field {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      min-width: 0;
-      font-size: 12.5px;
-      color: var(--muted);
-    }
-
-    .set-field select {
-      width: 100%;
-      min-width: 0;
-      height: 38px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 0 10px;
-      font-size: 14px;
-      background: #fff;
-      color: var(--text);
-    }
-
-    .seg {
-      display: flex;
-      height: 38px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      overflow: hidden;
-      background: #fff;
-    }
-
-    .seg-btn {
-      flex: 1 1 0;
-      min-width: 0;
-      border: 0;
-      background: transparent;
-      color: var(--text);
-      padding: 0 4px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .seg-btn + .seg-btn {
-      border-left: 1px solid var(--border);
-    }
-
-    .seg-btn.active {
-      background: var(--accent);
-      color: #fff;
-    }
-
-    .switch-row {
-      grid-column: 1 / -1;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
       padding-top: 12px;
-      border-top: 1px dashed var(--border);
-      cursor: pointer;
-      user-select: none;
+      border-top: 1px solid var(--border);
     }
 
-    .switch-text {
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
-
-    .switch-text strong {
-      font-size: 14px;
-      color: var(--text);
-    }
-
-    .switch-text small {
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .switch {
-      -webkit-appearance: none;
-      appearance: none;
-      flex: 0 0 auto;
-      position: relative;
-      width: 46px;
-      height: 28px;
-      margin: 0;
-      border-radius: 14px;
-      background: #d9d5cc;
-      cursor: pointer;
-      transition: background 0.2s ease;
-    }
-
-    .switch::after {
-      content: "";
-      position: absolute;
-      top: 3px;
-      left: 3px;
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: #fff;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
-      transition: transform 0.2s ease;
-    }
-
-    .switch:checked {
-      background: var(--accent);
-    }
-
-    .switch:checked::after {
-      transform: translateX(18px);
+    .verse-actions .play-one-btn {
+      height: 36px;
+      border-radius: 18px;
+      padding: 0 14px 0 11px;
+      font-size: 13px;
     }
 
     /* Tekshirish rejimi: arabcha matn va o'qilishi yashiriladi */
@@ -403,25 +507,269 @@
       direction: ltr;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       font-size: 14px;
-      font-weight: 600;
+      font-weight: 650;
       color: var(--accent);
       line-height: 1.3;
     }
 
-    body.hide-mode .verse-card.revealed .arabic {
+    body.hide-mode .verse-card.revealed .arabic { cursor: pointer; }
+
+    /* ================= Sozlamalar paneli ================= */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--backdrop);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 190;
+      -webkit-backdrop-filter: blur(2px);
+      backdrop-filter: blur(2px);
+    }
+
+    .sheet {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      max-width: 760px;
+      margin: 0 auto;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      border-radius: 24px 24px 0 0;
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.25);
+      transform: translateY(105%);
+      transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+      z-index: 200;
+    }
+
+    body.sheet-open .sheet { transform: translateY(0); }
+    body.sheet-open .sheet-backdrop { opacity: 1; pointer-events: auto; }
+    body.sheet-open { overflow: hidden; }
+
+    .sheet-head {
+      padding: 8px 16px 8px;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    .sheet-handle {
+      width: 40px;
+      height: 5px;
+      border-radius: 3px;
+      background: var(--border);
+      margin: 0 auto 10px;
+    }
+
+    .sheet-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sheet-title {
+      font-size: 18px;
+      font-weight: 750;
+      letter-spacing: -0.2px;
+    }
+
+    .sheet-close {
+      border: 0;
+      background: var(--card-2);
+      color: var(--text-2);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
     }
 
-    .offline-bar {
+    .sheet-close svg { width: 16px; height: 16px; }
+
+    .sheet-body {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 4px 14px calc(20px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .panel {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
-      margin-bottom: 16px;
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14.5px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .panel-title .pt-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .panel-title .pt-icon svg { width: 16px; height: 16px; }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field-full { grid-column: 1 / -1; }
+
+    .set-field,
+    .range-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .set-field select,
+    .range-field select {
+      width: 100%;
+      min-width: 0;
+      height: 42px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0 12px;
+      font-size: 15px;
+      font-weight: 500;
+      background: var(--card-2);
+      color: var(--text);
+    }
+
+    .range-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .range-actions .btn-primary {
+      flex: 1;
+      height: 44px;
+    }
+
+    .range-actions .toggle-chip span {
+      height: 44px;
+      border-radius: 12px;
+    }
+
+    .seg {
+      display: flex;
+      height: 42px;
+      padding: 3px;
+      gap: 3px;
+      border-radius: 12px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+    }
+
+    .seg-btn {
+      flex: 1 1 0;
+      min-width: 0;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-2);
+      padding: 0 4px;
+      font-size: 13.5px;
+      font-weight: 650;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .seg-btn svg { width: 15px; height: 15px; }
+
+    .seg-btn.active {
+      background: var(--card);
+      color: var(--accent);
+      box-shadow: var(--shadow-sm), 0 0 0 1px var(--border);
+    }
+
+    .switch-row {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .switch-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .switch-text strong { font-size: 14.5px; color: var(--text); }
+    .switch-text small { font-size: 12.5px; color: var(--muted); }
+
+    .switch {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 0 0 auto;
+      position: relative;
+      width: 48px;
+      height: 29px;
+      margin: 0;
+      border-radius: 15px;
+      background: var(--switch-off);
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 23px;
+      height: 23px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+      transition: transform 0.2s ease;
+    }
+
+    .switch:checked { background: var(--accent); }
+    .switch:checked::after { transform: translateX(19px); }
+
+    /* Offline */
+    .offline-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
     }
 
     .offline-info {
@@ -432,12 +780,15 @@
 
     .offline-info strong {
       color: var(--text);
+      font-size: 14.5px;
     }
+
+    .offline-bar .btn { width: 100%; height: 44px; }
 
     .offline-progress {
       width: 100%;
-      height: 6px;
-      background: #ece9e1;
+      height: 7px;
+      background: var(--card-2);
       border-radius: 4px;
       overflow: hidden;
       display: none;
@@ -447,120 +798,32 @@
       height: 100%;
       width: 0;
       background: var(--accent);
+      border-radius: 4px;
       transition: width 0.2s ease;
     }
 
     .offline-bar.done {
       border-color: var(--accent);
+      background: linear-gradient(0deg, var(--accent-soft), var(--accent-soft)), var(--card);
     }
 
-    .check-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 13px;
-      color: var(--muted);
-      cursor: pointer;
-      user-select: none;
-    }
-
-    /* ===== Pastdan ochiladigan sozlamalar paneli ===== */
-    .sheet-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.35);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s ease;
-      z-index: 190;
-    }
-
-    .sheet {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      max-width: 860px;
-      margin: 0 auto;
-      max-height: 85vh;
-      display: flex;
-      flex-direction: column;
-      background: var(--bg);
-      border-radius: 20px 20px 0 0;
-      box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.2);
-      transform: translateY(105%);
-      transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
-      z-index: 200;
-    }
-
-    body.sheet-open .sheet { transform: translateY(0); }
-    body.sheet-open .sheet-backdrop { opacity: 1; pointer-events: auto; }
-    body.sheet-open { overflow: hidden; }
-
-    .sheet-head {
-      padding: 8px 16px 6px;
-      touch-action: none;
-      cursor: grab;
-    }
-
-    .sheet-handle {
-      width: 42px;
-      height: 5px;
-      border-radius: 3px;
-      background: #cfcac0;
-      margin: 0 auto 8px;
-    }
-
-    .sheet-title-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .sheet-title {
-      font-size: 16px;
-      font-weight: 700;
-    }
-
-    .sheet-close {
-      border: 0;
-      background: #e9e6de;
-      color: var(--text);
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      font-size: 15px;
-      cursor: pointer;
-    }
-
-    .sheet-body {
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      padding: 6px 14px 18px;
-    }
-
-    .sheet-body .range-bar,
-    .sheet-body .settings-bar {
-      margin-bottom: 12px;
-    }
-
-    /* ===== Pastki pleyer ===== */
+    /* ================= Pastki pleyer ================= */
     .sticky-player {
       position: fixed;
       left: 50%;
       bottom: calc(10px + env(safe-area-inset-bottom, 0px));
       transform: translateX(-50%);
       width: calc(100% - 20px);
-      max-width: 840px;
-      box-sizing: border-box;
-      background: linear-gradient(135deg, #0a4a38 0%, #12735a 100%);
+      max-width: 740px;
+      background: linear-gradient(135deg, var(--player-1) 0%, var(--player-2) 100%);
       color: #fff;
-      border-radius: 20px;
-      padding: 12px 10px 10px 12px;
+      border-radius: 22px;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      padding: 12px 10px 10px 14px;
       display: flex;
       align-items: center;
       gap: 10px;
-      box-shadow: 0 12px 32px rgba(8, 48, 36, 0.35), 0 2px 6px rgba(0, 0, 0, 0.12);
+      box-shadow: 0 14px 34px rgba(5, 35, 27, 0.35), 0 2px 6px rgba(0, 0, 0, 0.12);
       overflow: hidden;
       z-index: 100;
     }
@@ -571,13 +834,13 @@
       right: 0;
       top: 0;
       height: 3px;
-      background: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.12);
     }
 
     .player-progress > div {
       height: 100%;
       width: 0;
-      background: #f3c56b;
+      background: #f1c463;
       border-radius: 0 3px 3px 0;
       transition: width 0.25s linear;
     }
@@ -588,23 +851,19 @@
       width: 42px;
       height: 42px;
       border-radius: 13px;
-      background: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.13);
       align-items: center;
       justify-content: center;
       font-weight: 800;
       font-size: 15px;
-      letter-spacing: -0.3px;
     }
 
     .sticky-player.is-playing .player-badge {
-      background: #f3c56b;
+      background: #f1c463;
       color: #0a4a38;
     }
 
-    .player-info {
-      min-width: 0;
-      flex: 1;
-    }
+    .player-info { min-width: 0; flex: 1; }
 
     .player-status {
       font-size: 14.5px;
@@ -617,7 +876,7 @@
 
     .player-sub {
       font-size: 12px;
-      color: #bfe0d4;
+      color: rgba(255, 255, 255, 0.68);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -644,23 +903,11 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      -webkit-tap-highlight-color: transparent;
       transition: background 0.15s ease, transform 0.1s ease;
     }
 
-    .p-btn svg {
-      width: 22px;
-      height: 22px;
-      display: block;
-    }
-
-    .p-btn:hover {
-      background: rgba(255, 255, 255, 0.14);
-    }
-
-    .p-btn:active {
-      transform: scale(0.92);
-    }
+    .p-btn svg { width: 22px; height: 22px; display: block; }
+    .p-btn:active { transform: scale(0.9); }
 
     .p-btn-main {
       width: 48px;
@@ -668,22 +915,11 @@
       margin: 0 3px;
       background: #fff;
       color: #0c5a45;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
     }
 
-    .p-btn-main:hover {
-      background: #f2f7f5;
-    }
-
-    .p-btn-main svg {
-      width: 26px;
-      height: 26px;
-    }
-
-    .p-btn-sm svg {
-      width: 19px;
-      height: 19px;
-    }
+    .p-btn-main svg { width: 26px; height: 26px; }
+    .p-btn-sm svg { width: 19px; height: 19px; }
 
     .p-btn .dot {
       position: absolute;
@@ -692,25 +928,51 @@
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: #f3c56b;
-      box-shadow: 0 0 0 2px #12735a;
+      background: #f1c463;
+      box-shadow: 0 0 0 2px var(--player-2);
       display: none;
     }
 
-    .p-btn.has-dot .dot {
-      display: block;
+    .p-btn.has-dot .dot { display: block; }
+
+    @media (hover: hover) {
+      .btn:hover { filter: brightness(0.97); }
+      .icon-btn:hover { background: rgba(255, 255, 255, 0.2); }
+      .p-btn:hover { background: rgba(255, 255, 255, 0.12); }
+      .p-btn-main:hover { background: #f1f6f4; }
     }
 
     @media (min-width: 480px) {
       .player-badge { display: flex; }
       .p-btn { width: 40px; height: 40px; }
     }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; }
+    }
   </style>
 </head>
 <body>
-  <header>
-    <h1>Voqea surasi (56)</h1>
-    <p>Yodlash uchun 7 qismga bo‘lingan matn, o‘qilishi, tarjimasi va oyatma-oyat audio</p>
+  <header class="app-header">
+    <div class="app-header-inner">
+      <div class="brand-row">
+        <div class="brand">
+          <div class="brand-mark">56</div>
+          <div>
+            <h1>Voqea surasi</h1>
+            <p>96 oyat · 7 qism · yodlash ilovasi</p>
+          </div>
+        </div>
+        <button class="icon-btn" id="themeBtn" aria-label="Tungi rejim"></button>
+      </div>
+      <div class="progress-card">
+        <div class="progress-row">
+          <span>Yodlangan oyatlar</span>
+          <strong id="memCount">0 / 96</strong>
+        </div>
+        <div class="progress-track"><div id="memFill"></div></div>
+      </div>
+    </div>
   </header>
 
   <div class="container">
@@ -722,13 +984,17 @@
     <div class="sheet-head" id="sheetHead">
       <div class="sheet-handle"></div>
       <div class="sheet-title-row">
-        <span class="sheet-title" id="sheetTitle">⚙️ Sozlamalar</span>
-        <button class="sheet-close" id="sheetCloseBtn" aria-label="Yopish">✕</button>
+        <span class="sheet-title" id="sheetTitle">Sozlamalar</span>
+        <button class="sheet-close" id="sheetCloseBtn" aria-label="Yopish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
     </div>
     <div class="sheet-body">
-      <div class="range-bar">
-        <div class="range-grid">
+      <div class="panel range-bar">
+        <div class="panel-title">
+          <span class="pt-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg></span>
+          Oraliqni tinglash
+        </div>
+        <div class="field-grid">
           <label class="range-field">
             <span>Qaysi qismdan</span>
             <select id="startPart"></select>
@@ -746,16 +1012,21 @@
             <select id="endVerse"></select>
           </label>
         </div>
-        <button class="btn btn-primary" id="playRangeBtn">▶ Belgilangan oraliqni eshitish</button>
-        <label class="check-label">
-          <input type="checkbox" id="rangeLoopCheckbox" />
-          Takrorlash
-        </label>
+        <div class="range-actions">
+          <button class="btn btn-primary" id="playRangeBtn"><svg class="i" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>Oraliqni eshitish</button>
+          <label class="toggle-chip">
+            <input type="checkbox" id="rangeLoopCheckbox" />
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></svg>Takror</span>
+          </label>
+        </div>
       </div>
 
-      <div class="settings-bar">
-        <div class="settings-title">🎯 Yodlash sozlamalari</div>
-        <div class="settings-grid">
+      <div class="panel settings-bar">
+        <div class="panel-title">
+          <span class="pt-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></span>
+          Yodlash sozlamalari
+        </div>
+        <div class="field-grid">
           <label class="set-field">
             <span>Qori</span>
             <select id="reciterSelect">
@@ -794,14 +1065,27 @@
           </div>
           <label class="switch-row">
             <span class="switch-text">
-              <strong>🙈 Tekshirish rejimi</strong>
+              <strong>Tekshirish rejimi</strong>
               <small>Arabcha matn yashiriladi — bosganda ochiladi</small>
             </span>
             <input type="checkbox" class="switch" id="hideModeCb" />
           </label>
         </div>
       </div>
-      <div class="offline-bar" id="offlineBar">
+
+      <div class="panel">
+        <div class="panel-title">
+          <span class="pt-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></span>
+          Ko‘rinish
+        </div>
+        <div class="seg" id="themeGroup">
+          <button class="seg-btn" data-theme-choice="light"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Kunduzgi</button>
+          <button class="seg-btn" data-theme-choice="auto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>Avto</button>
+          <button class="seg-btn" data-theme-choice="dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>Tungi</button>
+        </div>
+      </div>
+
+      <div class="panel offline-bar" id="offlineBar">
         <div class="offline-info">
           <strong id="offlineTitle">Offline rejim</strong><br />
           <span id="offlineText">Audiolarni telefonga yuklab olsangiz, internetsiz ham eshitasiz.</span>
@@ -1421,7 +1705,7 @@
 
     const SETTINGS_KEY = "voqea_settings";
     const settings = Object.assign(
-      { repeat: 1, pause: 0, rate: 1, hide: false, reciter: currentReciter },
+      { repeat: 1, pause: 0, rate: 1, hide: false, reciter: currentReciter, theme: "auto" },
       (() => { try { return JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {}; } catch (e) { return {}; } })()
     );
     function saveSettings() {
@@ -1480,6 +1764,51 @@
       document.body.classList.toggle("hide-mode", settings.hide);
       document.querySelectorAll(".verse-card.revealed").forEach(c => c.classList.remove("revealed"));
     });
+    // ===== Kunduzgi / tungi rejim =====
+    const themeBtn = document.getElementById("themeBtn");
+    const themeGroup = document.getElementById("themeGroup");
+    const themeColorMeta = document.getElementById("themeColorMeta");
+    const darkMQ = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+    const ICON_SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+    const ICON_MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
+    if (!["light", "dark", "auto"].includes(settings.theme)) settings.theme = "auto";
+
+    function effectiveTheme() {
+      if (settings.theme === "dark") return "dark";
+      if (settings.theme === "light") return "light";
+      return darkMQ && darkMQ.matches ? "dark" : "light";
+    }
+
+    function applyTheme() {
+      const t = effectiveTheme();
+      document.documentElement.setAttribute("data-theme", t);
+      themeBtn.innerHTML = t === "dark" ? ICON_SUN : ICON_MOON;
+      themeBtn.setAttribute("aria-label", t === "dark" ? "Kunduzgi rejim" : "Tungi rejim");
+      themeGroup.querySelectorAll(".seg-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.themeChoice === settings.theme);
+      });
+      themeColorMeta.setAttribute("content", t === "dark" ? "#0f2c23" : "#0c5642");
+    }
+
+    themeBtn.addEventListener("click", () => {
+      settings.theme = effectiveTheme() === "dark" ? "light" : "dark";
+      saveSettings();
+      applyTheme();
+    });
+    themeGroup.addEventListener("click", (e) => {
+      const b = e.target.closest(".seg-btn");
+      if (!b) return;
+      settings.theme = b.dataset.themeChoice;
+      saveSettings();
+      applyTheme();
+    });
+    if (darkMQ) {
+      const onSystemTheme = () => { if (settings.theme === "auto") applyTheme(); };
+      if (darkMQ.addEventListener) darkMQ.addEventListener("change", onSystemTheme);
+      else if (darkMQ.addListener) darkMQ.addListener(onSystemTheme);
+    }
+    applyTheme();
+
     // Tekshirish rejimida arabcha matn / o'qilishi ustiga bosilsa — ochiladi yoki qayta yopiladi
     sectionsContainer.addEventListener("click", (e) => {
       if (!document.body.classList.contains("hide-mode")) return;
@@ -1823,7 +2152,11 @@
         .join(" ");
     }
 
-    SECTIONS.forEach((sec) => {
+    const ICON_PLAY_SM = '<svg class="i" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>';
+    const ICON_REPEAT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></svg>';
+    const ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+    SECTIONS.forEach((sec, secIdx) => {
       const secEl = document.createElement("div");
       secEl.className = "section-block";
 
@@ -1832,9 +2165,17 @@
 
       const header = document.createElement("div");
       header.className = "section-header";
+      const tm = sec.title.match(/^(\d+)-qism:\s*(.*?)\s*\([^)]*\)\s*$/);
+      const partNo = tm ? tm[1] : secIdx + 1;
+      const partName = tm ? tm[2] : sec.title;
       header.innerHTML = `
-        <h2 class="section-title">${sec.title}</h2>
-        <button class="btn" data-sec-start="${firstV}" data-sec-end="${lastV}">▶ Qismni ketma-ket eshitish</button>
+        <div class="section-meta">
+          <span class="chip chip-accent">${partNo}-qism</span>
+          <span class="chip">${firstV}–${lastV}-oyatlar</span>
+          <span class="chip chip-gold sec-mem" data-sec="${secIdx}"></span>
+        </div>
+        <h2 class="section-title">${partName}</h2>
+        <button class="btn btn-soft" data-sec-start="${firstV}" data-sec-end="${lastV}">${ICON_PLAY_SM}Qismni ketma-ket eshitish</button>
       `;
       header.querySelector("button").addEventListener("click", () => playSection(firstV, lastV));
       secEl.appendChild(header);
@@ -1845,20 +2186,20 @@
         card.id = `verse-${num}`;
         card.innerHTML = `
           <div class="verse-top">
-            <span class="verse-num">${num}-oyat</span>
+            <span class="verse-num" aria-label="${num}-oyat">${num}</span>
+            <label class="toggle-chip gold">
+              <input type="checkbox" class="memorized-cb" />
+              <span>${ICON_CHECK}Yodladim</span>
+            </label>
           </div>
           <div class="arabic">${formatArabicWords(ar)}</div>
           <div class="translit">${tr}</div>
           <div class="translation">${uz}</div>
           <div class="verse-actions">
-            <button class="btn btn-primary play-one-btn">🔊 Eshitish</button>
-            <label class="check-label">
+            <button class="btn btn-primary play-one-btn">${ICON_PLAY_SM}Eshitish</button>
+            <label class="toggle-chip">
               <input type="checkbox" class="loop-one-cb" />
-              Shu oyatni takrorlash
-            </label>
-            <label class="check-label" style="margin-left:auto;">
-              <input type="checkbox" class="memorized-cb" />
-              Yodladim
+              <span>${ICON_REPEAT}Takrorlash</span>
             </label>
           </div>
         `;
@@ -1881,8 +2222,11 @@
         const memCb = card.querySelector(".memorized-cb");
         const storageKey = `voqea_mem_${num}`;
         memCb.checked = localStorage.getItem(storageKey) === "1";
+        card.classList.toggle("memorized", memCb.checked);
         memCb.addEventListener("change", () => {
           localStorage.setItem(storageKey, memCb.checked ? "1" : "0");
+          card.classList.toggle("memorized", memCb.checked);
+          updateMemProgress();
         });
 
         secEl.appendChild(card);
@@ -1890,6 +2234,21 @@
 
       sectionsContainer.appendChild(secEl);
     });
+
+    // ===== Yodlash progressi (sarlavhada va har bir qismda) =====
+    function updateMemProgress() {
+      let total = 0;
+      SECTIONS.forEach((sec, idx) => {
+        let n = 0;
+        sec.verses.forEach(([num]) => { if (localStorage.getItem(`voqea_mem_${num}`) === "1") n++; });
+        total += n;
+        const el = document.querySelector(`.sec-mem[data-sec="${idx}"]`);
+        if (el) el.textContent = `✓ ${n}/${sec.verses.length}`;
+      });
+      document.getElementById("memCount").textContent = `${total} / ${TOTAL_VERSES}`;
+      document.getElementById("memFill").style.width = `${(total / TOTAL_VERSES) * 100}%`;
+    }
+    updateMemProgress();
 
     // ===== Sozlamalar paneli (pastdan ochiladi) =====
     const settingsSheet = document.getElementById("settingsSheet");
