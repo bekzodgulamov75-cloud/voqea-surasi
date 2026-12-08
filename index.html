@@ -2,7 +2,7 @@
 <html lang="uz">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Voqea surasi — Yodlash uchun qulay sahifa</title>
   <meta name="theme-color" id="themeColorMeta" content="#0c5642" />
   <meta name="color-scheme" content="light dark" />
@@ -93,7 +93,7 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.55;
-      padding-bottom: 116px;
+      padding-bottom: calc(124px + env(safe-area-inset-bottom, 0px));
       -webkit-font-smoothing: antialiased;
       -webkit-tap-highlight-color: transparent;
       transition: background-color 0.3s ease, color 0.3s ease;
@@ -107,7 +107,7 @@
     .app-header {
       background: linear-gradient(140deg, var(--header-1) 0%, var(--header-2) 100%);
       color: #fff;
-      padding: 18px 16px 22px;
+      padding: calc(18px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px)) 22px calc(16px + env(safe-area-inset-left, 0px));
       border-radius: 0 0 26px 26px;
       position: relative;
       overflow: hidden;
@@ -811,7 +811,7 @@
     .sticky-player {
       position: fixed;
       left: 50%;
-      bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+      bottom: max(16px, calc(env(safe-area-inset-bottom, 0px) + 8px));
       transform: translateX(-50%);
       width: calc(100% - 20px);
       max-width: 740px;
