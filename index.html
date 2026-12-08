@@ -2254,7 +2254,7 @@
       currentVerse = null;
       document.querySelectorAll(".loop-one-cb").forEach(cb => { cb.checked = false; });
       highlightVerse(null);
-      playerStatus.textContent = "Oyatni tanlang";
+      setIdleStatus();
       if ("mediaSession" in navigator) {
         navigator.mediaSession.playbackState = "none";
         navigator.mediaSession.metadata = null;
@@ -2285,7 +2285,11 @@
     }
 
     function togglePlay() {
-      if (currentVerse === null) return;
+      // Hech narsa o'ynamayotgan bo'lsa — sozlamalarda tanlangan oraliq boshlanadi
+      if (currentVerse === null) {
+        playSelectedRange();
+        return;
+      }
       if (audio.paused) {
         audio.play().catch(() => {});
       } else {
@@ -2360,17 +2364,41 @@
       });
     }
 
-    document.getElementById("playRangeBtn").addEventListener("click", () => {
+    function getSelectedRange() {
       let s = parseInt(startSelect.value, 10);
       let e = parseInt(endSelect.value, 10);
       if (s > e) [s, e] = [e, s];
+      return [s, e];
+    }
+
+    function playSelectedRange() {
+      const [s, e] = getSelectedRange();
       resetPlayback();
       isRangeMode = true;
       queue = [];
       for (let i = s; i <= e; i++) queue.push(i);
       queueIndex = 0;
       startCurrentInQueue();
-    });
+    }
+
+    // To'xtab turganda pleyerda ▶️ bosilsa nima o'ynashi yozib turiladi
+    function setIdleStatus() {
+      if (currentVerse !== null) return;
+      const [s, e] = getSelectedRange();
+      const si = PART_RANGES.findIndex(([a]) => a === s);
+      const ei = PART_RANGES.findIndex(([, b]) => b === e);
+      let label;
+      if (si >= 0 && ei >= 0) {
+        label = si === ei ? `${si + 1}-qism · ${s}–${e}` : `${si + 1}–${ei + 1}-qism · ${s}–${e}`;
+      } else {
+        label = s === e ? `${s}-oyat` : `${s}–${e}-oyatlar`;
+      }
+      playerStatus.textContent = `▶ ${label}`;
+    }
+
+    document.getElementById("playRangeBtn").addEventListener("click", playSelectedRange);
+    [startSelect, endSelect, startPart, endPart].forEach(sel => sel.addEventListener("change", setIdleStatus));
+    setIdleStatus();
 
     function formatArabicWords(arText) {
       return arText
