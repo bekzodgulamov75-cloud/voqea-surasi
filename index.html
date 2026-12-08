@@ -1672,6 +1672,7 @@
       blobMap.forEach((b, v) => { if (!offlineBlobs.has(v)) offlineBlobs.set(v, b); });
       await countAllReciters();
       renderOfflineState();
+      if (currentVerse === null) prepareSelectedRange(false);
       primeMp3Info();
     }
 
@@ -2016,6 +2017,11 @@
       settings.reciter = reciterSelect.value;
       saveSettings();
       const v = currentVerse;
+      if (v === null) {
+        await switchReciter(settings.reciter);
+        if (currentVerse === null) prepareSelectedRange(false);
+        return;
+      }
       if (engine === "seq" || engine === "loading") {
         const wasPaused = audio.paused && engine === "seq";
         if (!wasPaused) audio.pause();
@@ -2186,6 +2192,7 @@
     let seqToken = 0;
     let pendingSeek = 0;
     let needsRebuild = false;
+    let preparedKey = null;     // bo'sh turganda oldindan yuklangan oraliq
     const silenceMp3Cache = new Map();
 
     function silenceMp3(info, frames) {
@@ -2261,7 +2268,7 @@
     }
 
     function seqSync() {
-      if (engine !== "seq" || pendingSeek || !seqSegs.length) return;
+      if (engine !== "seq" || pendingSeek || !seqSegs.length || currentVerse === null) return;
       const t = seqTime();
       let i = seqSegs.length - 1;
       while (i > 0 && seqSegs[i].start > t + 0.02) i--;
@@ -2288,6 +2295,7 @@
       seqTotal = seq.total;
       seqSegIdx = -1;
       engine = "seq";
+      preparedKey = null;
       inGap = false;
       afterGap = null;
       needsRebuild = false;
@@ -2314,6 +2322,7 @@
     function startSequence(startIdx = 0) {
       const token = ++seqToken;
       needsRebuild = false;
+      preparedKey = null;
       if (startIdx >= queue.length) startIdx = 0;
       const need = [...new Set(queue)].filter(v => !mp3Info.has(v));
       if (!need.length) {
@@ -2352,6 +2361,7 @@
 
     // Sozlama o'zgarsa (takror, pauza, qori, aylanish) — joriy oyatdan qayta yig'iladi
     function rebuildSequence() {
+      if (currentVerse === null) { prepareSelectedRange(false); return; }
       if (engine !== "seq" && engine !== "loading") return;
       if (audio.paused && engine === "seq") { needsRebuild = true; return; }
       startSequence(queueIndex);
@@ -2528,11 +2538,9 @@
       seqSegIdx = -1;
       inGap = false;
       afterGap = null;
+      preparedKey = null;
       audio.pause();
       audio.loop = false;
-      audio.removeAttribute("src");
-      audio.load();
-      if (seqUrl) { URL.revokeObjectURL(seqUrl); seqUrl = null; }
       queue = [];
       queueIndex = 0;
       repeatSingleVerse = null;
@@ -2542,9 +2550,12 @@
       document.querySelectorAll(".loop-one-cb").forEach(cb => { cb.checked = false; });
       highlightVerse(null);
       setIdleStatus();
-      if ("mediaSession" in navigator) {
-        navigator.mediaSession.playbackState = "none";
-        navigator.mediaSession.metadata = null;
+      // Audio o'chirilmaydi: tanlangan oraliq darhol tayyorlab qo'yiladi — qulflangan
+      // ekrandagi ▶️ bosilganda faqat play() chaqiriladi (fonda fayl almashtirish shart emas)
+      if (!prepareSelectedRange()) {
+        audio.removeAttribute("src");
+        audio.load();
+        if (seqUrl) { URL.revokeObjectURL(seqUrl); seqUrl = null; }
       }
     }
 
@@ -2678,19 +2689,88 @@
       return [s, e];
     }
 
-    function playSelectedRange() {
+    function setupRangeQueue() {
       const [s, e] = getSelectedRange();
       resetPlayback();
       isRangeMode = true;
       queue = [];
       for (let i = s; i <= e; i++) queue.push(i);
       queueIndex = 0;
+    }
+
+    function rangeKey() {
+      const [s, e] = getSelectedRange();
+      return [currentReciter, s, e, settings.repeat, settings.pause, settings.rate, rangeLoopCheckbox.checked].join("|");
+    }
+
+    function playSelectedRange() {
+      // Oraliq oldindan tayyorlangan bo'lsa — faqat play() (qulflangan ekranda ham ishlaydi)
+      if (currentVerse === null && engine === "seq" && preparedKey && preparedKey === rangeKey() && seqSegs.length) {
+        setupRangeQueue();
+        preparedKey = null;
+        seqToken++;
+        needsRebuild = false;
+        audio.loop = rangeLoopCheckbox.checked;
+        try { if (audio.currentTime > 0) audio.currentTime = 0; } catch (e) {}
+        applyRate();
+        audio.play().catch(() => {});
+        enterSegment(0);
+        return;
+      }
+      setupRangeQueue();
       startSequence(0);
     }
 
-    // To'xtab turganda pleyerda ▶️ bosilsa nima o'ynashi yozib turiladi
-    function setIdleStatus() {
-      if (currentVerse !== null) return;
+    // Hech narsa o'ynamayotganda tanlangan oraliq audio elementga oldindan yuklab qo'yiladi.
+    // Qaytaradi: true — darhol tayyorlandi
+    function prepareSelectedRange(allowFetch = true) {
+      if (currentVerse !== null) return false;
+      const [s, e] = getSelectedRange();
+      const key = rangeKey();
+      const verses = [];
+      for (let i = s; i <= e; i++) verses.push(i);
+      const load = () => {
+        if (currentVerse !== null || rangeKey() !== key) return false;
+        const saved = { queue, queueIndex, isRangeMode, repeatSingleVerse };
+        queue = verses; isRangeMode = true; repeatSingleVerse = null;
+        const seq = buildSequence();
+        ({ queue, queueIndex, isRangeMode, repeatSingleVerse } = saved);
+        if (!seq) return false;
+        const oldUrl = seqUrl;
+        seqUrl = URL.createObjectURL(seq.blob);
+        seqSegs = seq.segs;
+        seqTotal = seq.total;
+        seqSegIdx = -1;
+        engine = "seq";
+        pendingSeek = 0;
+        audio.loop = seq.loop;
+        audio.src = seqUrl;
+        if (oldUrl) URL.revokeObjectURL(oldUrl);
+        preparedKey = key;
+        if ("mediaSession" in navigator) {
+          try {
+            navigator.mediaSession.metadata = new MediaMetadata({
+              title: rangeLabel(),
+              artist: RECITERS[currentReciter].name,
+              album: "Voqea surasi (56)",
+              artwork: [
+                { src: "icon-192.png", sizes: "192x192", type: "image/png" },
+                { src: "icon-512.png", sizes: "512x512", type: "image/png" }
+              ]
+            });
+            navigator.mediaSession.playbackState = "paused";
+          } catch (err) {}
+        }
+        return true;
+      };
+      const need = verses.filter(v => !mp3Info.has(v));
+      if (!need.length) return load();
+      if (!allowFetch && need.some(v => !offlineBlobs.has(v))) return false;
+      ensureMp3Info(need, () => {}).then(res => { if (res.ok) load(); });
+      return false;
+    }
+
+    function rangeLabel() {
       const [s, e] = getSelectedRange();
       const si = PART_RANGES.findIndex(([a]) => a === s);
       const ei = PART_RANGES.findIndex(([, b]) => b === e);
@@ -2700,7 +2780,13 @@
       } else {
         label = s === e ? `${s}-oyat` : `${s}–${e}-oyatlar`;
       }
-      playerStatus.textContent = `▶ ${label}`;
+      return label;
+    }
+
+    // To'xtab turganda pleyerda ▶️ bosilsa nima o'ynashi yozib turiladi
+    function setIdleStatus() {
+      if (currentVerse !== null) return;
+      playerStatus.textContent = `▶ ${rangeLabel()}`;
     }
 
     document.getElementById("playRangeBtn").addEventListener("click", playSelectedRange);
@@ -2708,13 +2794,16 @@
     // pleyerdagi ▶️ bosilganda yangi oraliq boshlanadi
     function onRangeSelectionChanged() {
       if (currentVerse !== null) stopAudio();
-      else setIdleStatus();
+      else { setIdleStatus(); prepareSelectedRange(); }
       const [s] = getSelectedRange();
       const card = document.getElementById(`verse-${s}`);
       if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
     }
     [startSelect, endSelect, startPart, endPart].forEach(sel => sel.addEventListener("change", onRangeSelectionChanged));
-    rangeLoopCheckbox.addEventListener("change", () => { if (isRangeMode) rebuildSequence(); });
+    rangeLoopCheckbox.addEventListener("change", () => {
+      if (currentVerse === null) prepareSelectedRange();
+      else if (isRangeMode) rebuildSequence();
+    });
     setIdleStatus();
 
     function formatArabicWords(arText) {
