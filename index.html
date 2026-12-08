@@ -95,7 +95,7 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.55;
-      padding-bottom: calc(124px + env(safe-area-inset-bottom, 0px));
+      padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px));
       -webkit-font-smoothing: antialiased;
       -webkit-tap-highlight-color: transparent;
       transition: background-color 0.3s ease, color 0.3s ease;
@@ -813,7 +813,7 @@
     .sticky-player {
       position: fixed;
       left: 50%;
-      bottom: max(16px, calc(env(safe-area-inset-bottom, 0px) + 8px));
+      bottom: max(10px, calc(env(safe-area-inset-bottom, 0px) - 12px));
       transform: translateX(-50%);
       width: calc(100% - 20px);
       max-width: 740px;
@@ -964,6 +964,7 @@
       --glass-shadow: 0 10px 34px rgba(24, 60, 48, 0.14), 0 2px 6px rgba(24, 60, 48, 0.06);
       --glass-shadow-sm: 0 4px 18px rgba(24, 60, 48, 0.07);
       --glass-sheen: rgba(255, 255, 255, 0.55);
+      --glass-player: rgba(255, 255, 255, 0.34);
       --glass-active: rgba(226, 244, 236, 0.75);
       background: var(--bg);
     }
@@ -978,6 +979,7 @@
       --glass-shadow: 0 12px 36px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.25);
       --glass-shadow-sm: 0 4px 18px rgba(0, 0, 0, 0.25);
       --glass-sheen: rgba(255, 255, 255, 0.12);
+      --glass-player: rgba(24, 36, 32, 0.32);
       --glass-active: rgba(40, 80, 64, 0.55);
     }
 
@@ -1115,12 +1117,12 @@
 
     /* Pastki pleyer: suzuvchi shisha kapsula */
     html.glass .sticky-player {
-      background: var(--glass-strong);
+      background: var(--glass-player);
       color: var(--text);
       border: 1px solid var(--glass-border);
       border-radius: 28px;
-      -webkit-backdrop-filter: blur(26px) saturate(190%);
-      backdrop-filter: blur(26px) saturate(190%);
+      -webkit-backdrop-filter: blur(14px) saturate(200%);
+      backdrop-filter: blur(14px) saturate(200%);
       box-shadow: var(--glass-edge), var(--glass-shadow);
     }
 
