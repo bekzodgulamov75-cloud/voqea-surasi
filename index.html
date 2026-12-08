@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Voqea surasi — Yodlash uchun qulay sahifa</title>
+  <meta name="theme-color" content="#0f6b52" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Voqea surasi" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <style>
+    :root {
+      --bg: #f6f4ee;
+      --card: #ffffff;
+      --text: #1b2420;
+      --muted: #5c6b64;
+      --accent: #0f6b52;
+      --accent-soft: #e6f3ee;
+      --border: #e3dfd3;
+      --active-bg: #eef8f4;
+      --active-border: #0f6b52;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding-bottom: 96px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0b4f3c, #157a5e);
+      color: #fff;
+      padding: 28px 18px;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 28px;
+      font-weight: 700;
+    }
+
+    header p {
+      margin: 0;
+      opacity: 0.92;
+      font-size: 15px;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 18px 14px;
+    }
+
+    .range-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+
+    .range-bar label {
+      font-size: 13px;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .range-bar select {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 9px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      background: #f2f0ea;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      background: #0c5742;
+    }
+
+    .section-block {
+      margin-bottom: 24px;
+    }
+
+    .section-header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--accent);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .verse-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .verse-card.playing {
+      background: var(--active-bg);
+      border-color: var(--active-border);
+      box-shadow: 0 0 0 2px rgba(15, 107, 82, 0.12);
+    }
+
+    .verse-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .verse-num {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .arabic {
+      font-family: "Amiri", "Traditional Arabic", "Scheherazade New", serif;
+      font-size: 30px;
+      line-height: 2.15;
+      text-align: right;
+      direction: rtl;
+      margin: 8px 0 10px;
+      color: #111815;
+    }
+
+    .arabic-word {
+      display: inline-block;
+      padding: 1px 6px;
+      margin: 0 2px;
+      border-radius: 8px;
+      transition: background-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .verse-card.playing .arabic-word.reading-word {
+      background-color: #d97706 !important;
+      color: #ffffff !important;
+      box-shadow: 0 0 0 2px #b45309, 0 3px 10px rgba(217, 119, 6, 0.35);
+      border-radius: 8px;
+    }
+
+    .translit {
+      font-style: italic;
+      color: var(--accent);
+      font-size: 15px;
+      margin-bottom: 4px;
+    }
+
+    .translation {
+      color: var(--text);
+      font-size: 14.5px;
+      margin-bottom: 12px;
+    }
+
+    .verse-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .offline-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .offline-info {
+      flex: 1 1 200px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .offline-info strong {
+      color: var(--text);
+    }
+
+    .offline-progress {
+      width: 100%;
+      height: 6px;
+      background: #ece9e1;
+      border-radius: 4px;
+      overflow: hidden;
+      display: none;
+    }
+
+    .offline-progress > div {
+      height: 100%;
+      width: 0;
+      background: var(--accent);
+      transition: width 0.2s ease;
+    }
+
+    .offline-bar.done {
+      border-color: var(--accent);
+    }
+
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .sticky-player {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #14221d;
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.18);
+      z-index: 100;
+    }
+
+    .player-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .player-status {
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player-sub {
+      font-size: 12px;
+      color: #b7cbc3;
+    }
+
+    .player-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .p-btn {
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .p-btn:hover {
+      background: rgba(255,255,255,0.22);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Voqea surasi (56)</h1>
+    <p>Yodlash uchun 7 qismga bo‘lingan matn, o‘qilishi, tarjimasi va oyatma-oyat audio</p>
+  </header>
+
+  <div class="container">
+    <div class="range-bar">
+      <label>
+        Qaysi oyatdan:
+        <select id="startVerse"></select>
+      </label>
+      <label>
+        Qaysi oyatgacha:
+        <select id="endVerse"></select>
+      </label>
+      <button class="btn btn-primary" id="playRangeBtn">▶ Belgilangan oraliqni eshitish</button>
+      <label class="check-label">
+        <input type="checkbox" id="rangeLoopCheckbox" />
+        Takrorlash
+      </label>
+    </div>
+
+    <div class="offline-bar" id="offlineBar">
+      <div class="offline-info">
+        <strong id="offlineTitle">Offline rejim</strong><br />
+        <span id="offlineText">Audiolarni telefonga yuklab olsangiz, internetsiz ham eshitasiz (~11 MB).</span>
+      </div>
+      <button class="btn btn-primary" id="downloadAllBtn">📥 Barcha audiolarni yuklab olish</button>
+      <div class="offline-progress" id="offlineProgress"><div id="offlineProgressFill"></div></div>
+    </div>
+
+    <div id="sectionsContainer"></div>
+  </div>
+
+  <div class="sticky-player">
+    <div class="player-info">
+      <div class="player-status" id="playerStatus">Audio tayyor — istalgan oyatni bosing</div>
+      <div class="player-sub" id="playerSub">Qori: Mishary Rashid Alafasy</div>
+    </div>
+    <div class="player-controls">
+      <button class="p-btn" id="togglePlayBtn">⏯ Pauza / Davom</button>
+      <button class="p-btn" id="stopBtn">■ To‘xtatish</button>
+    </div>
+  </div>
+
+  <script>
+    const SECTIONS = [
+      {
+        title: "1-qism: Qiyomatning dahshati va insonlarning 3 toifaga bo‘linishi (1–14-oyatlar)",
+        verses: [
+          [1, "إِذَا وَقَعَتِ الْوَاقِعَةُ", "Iza vaqo‘atil-vaqi‘ah", "Voqea (qiyomat) voqe’ bo‘lgan chog‘da,"],
+          [2, "لَيْسَ لِوَقْعَتِهَا كَاذِبَةٌ", "Laysa livaq‘atiha kazibah", "Uning voqe’ bo‘lishini yolg‘onga chiqaruvchi biror kimsa bo‘lmas."],
+          [3, "خَافِضَةٌ رَّافِعَةٌ", "Xofidatur-rofi‘ah", "U (ba’zilarni) pastlatuvchi, (boshqalarni) yuksaltiruvchidir."],
+          [4, "إِذَا رُجَّتِ الْأَرْضُ رَجًّا", "Iza rujjatil-ardu rojja", "Yer qattiq larzaga keltirilgan chog‘da,"],
+          [5, "وَبُسَّتِ الْجِبَالُ بَسًّا", "Va bussatil-jibalu bassa", "Va tog‘lar mayda-mayda qilib uqalab tashlangan chog‘da,"],
+          [6, "فَكَانَتْ هَبَاءً مُّنبَثًّا", "Fakanat haba’am-mumbassa", "Bas, ular sochilgan chang-to‘zonga aylanib qolgan chog‘da,"],
+          [7, "وَكُنتُمْ أَزْوَاجًا ثَلَاثَةً", "Va kuntum azvajan salasah", "Va sizlar uch toifa bo‘lib qolgan chog‘da:"],
+          [8, "فَأَصْحَابُ الْمَيْمَنَةِ مَا أَصْحَابُ الْمَيْمَنَةِ", "Fa-ashabul-maymanati ma ashabul-maymanah", "(Birinchisi) o‘ng tomon egalari — o‘ng tomon egalari ne (saodatli) zotlardir-a!"],
+          [9, "وَأَصْحَابُ الْمَشْأَمَةِ مَا أَصْحَابُ الْمَشْأَمَةِ", "Va ashabul-mash’amati ma ashabul-mash’amah", "(Ikkinchisi) chap tomon egalari — chap tomon egalari ne (badbaxt) kimsalardir-a!"],
+          [10, "وَالسَّابِقُونَ السَّابِقُونَ", "Vas-sabiqunas-sabiqun", "(Uchinchisi) peshqadamlar — (iymon va yaxshi amallarda) peshqadam bo‘lgan zotlardir."],
+          [11, "أُولَٰئِكَ الْمُقَرَّبُونَ", "Ula’ikal-muqorrobun", "Ana o‘shalar (Allohga) yaqin qilingan zotlardir —"],
+          [12, "فِي جَنَّاتِ النَّعِيمِ", "Fi jannatin-na‘im", "No‘’mat bog‘larida."],
+          [13, "ثُلَّةٌ مِّنَ الْأَوَّلِينَ", "Sullatum-minal-avvalin", "(Ular) avvalgilardan bir guruh,"],
+          [14, "وَقَلِيلٌ مِّنَ الْآخِرِينَ", "Va qolilum-minal-axirin", "Va keyingilardan esa ozginadir."]
+        ]
+      },
+      {
+        title: "2-qism: Peshqadamlar (Muqarrablar)ning jannatdagi ne’matlari (15–26-oyatlar)",
+        verses: [
+          [15, "عَلَىٰ سُرُرٍ مَّوْضُونَةٍ", "‘Ala sururim-mavdunah", "Oltin bilan ziynatlangan so‘rilarda,"],
+          [16, "مُّتَّكِئِينَ عَلَيْهَا مُتَقَابِلِينَ", "Muttaki’ina ‘alayha mutaqobilin", "Ularda bir-birlariga yuzma-yuz holda yonboshlab o‘tirurlar."],
+          [17, "يَطُوفُ عَلَيْهِمْ وِلْدَانٌ مُّخَلَّدُونَ", "Yatufu ‘alayhim vildanum-muxolladun", "Ularning atrofida mangu yosh (o‘zgarmas) xizmatkor bolalar aylanib yurarlar —"],
+          [18, "بِأَكْوَابٍ وَأَبَارِيقَ وَكَأْسٍ مِّن مَّعِينٍ", "Bi-akvabiv-va abariqo va ka’sim-mim-ma‘in", "Oqib turgan (sharob) bulog‘idan (to‘ldirilgan) qadahlar, ko‘zalar va piyolalar bilan."],
+          [19, "لَّا يُصَدَّعُونَ عَنْهَا وَلَا يُنزِفُونَ", "La yusodda‘una ‘anha va la yunzifun", "Undan (sharobdan) boshlari ham og‘rimas, mast ham bo‘lmaslar."],
+          [20, "وَفَاكِهَةٍ مِّمَّا يَتَخَيَّرُونَ", "Va fakihatim-mimma yataxoyyarun", "O‘zlari tanlab olgan mevalar,"],
+          [21, "وَلَحْمِ طَيْرٍ مِّمَّا يَشْتَهُونَ", "Va lahmi toirim-mimma yashtahun", "Va o‘zlari istagan qush go‘shtlari bilan (siylanurlar)."],
+          [22, "وَحُورٌ عِينٌ", "Va hurun ‘in", "Va keng ko‘zli hurlar —"],
+          [23, "كَأَمْثَالِ اللُّؤْلُؤِ الْمَكْنُونِ", "Ka-amsalil-lu’lu’il-maknun", "Xuddi sadaf ichida yashiringan marvaridlarga o‘xshash."],
+          [24, "جَزَاءً بِمَا كَانُوا يَعْمَلُونَ", "Jaza’am-bima kanu ya‘malun", "(Bu) ular qilib o‘tgan amallarining mukofotidur."],
+          [25, "لَا يَسْمَعُونَ فِيهَا لَغْوًا وَلَا تَأْثِيمًا", "La yasma‘una fiha lag‘vav-va la ta’sima", "U yerda behuda so‘zni ham, gunoh (bo‘ladigan gap)ni ham eshitmaslar,"],
+          [26, "إِلَّا قِيلًا سَلَامًا سَلَامًا", "Illa qilan salaman salama", "Faqat «Salom, salom!» degan so‘zni (eshiturlar)."]
+        ]
+      },
+      {
+        title: "3-qism: O‘ng tomon egalarining jannatdagi holati (27–40-oyatlar)",
+        verses: [
+          [27, "وَأَصْحَابُ الْيَمِينِ مَا أَصْحَابُ الْيَمِينِ", "Va ashabul-yamini ma ashabul-yamin", "O‘ng tomon egalari — o‘ng tomon egalari ne (baxtli) zotlardir-a!"],
+          [28, "فِي سِدْرٍ مَّخْضُودٍ", "Fi sidrim-maxdud", "Tikansiz buta (sidr) daraxtlari ostida,"],
+          [29, "وَطَلْحٍ مَّنضُودٍ", "Va tolhim-mandud", "Tizilgan banan (yoki meva) daraxtlari orasida,"],
+          [30, "وَظِلٍّ مَّمْدُودٍ", "Va zillim-mamdud", "Yoyilgan soyada,"],
+          [31, "وَمَاءٍ مَّسْكُوبٍ", "Va ma’im-maskub", "Oqib turgan suv bo‘yida,"],
+          [32, "وَفَاكِهَةٍ كَثِيرَةٍ", "Va fakihatin kasiroh", "Ko‘plab mevalar ichida bo‘lurlar —"],
+          [33, "لَّا مَقْطُوعَةٍ وَلَا مَمْنُوعَةٍ", "La maqtu‘ativ-va la mamnu‘ah", "(Ular) uzilib ham qolmas va man’ ham etilmas."],
+          [34, "وَفُرُشٍ مَّرْفُوعَةٍ", "Va furushim-marfu‘ah", "Va baland ko‘tarilgan ko‘rpacha-to‘shaklarda (bo‘lurlar)."],
+          [35, "إِنَّا أَنشَأْنَاهُنَّ إِنشَاءً", "Inna ansha’nahunna insha’a", "Albatta, Biz ularni (hurlarni) o‘zgacha bir yaratilishda yaratdik,"],
+          [36, "فَجَعَلْنَاهُنَّ أَبْكَارًا", "Faja‘alnahunna abkaro", "Bas, ularni bokira qilib qo‘ydik,"],
+          [37, "عُرُبًا أَتْرَابًا", "‘Uruban atroba", "Juftlariga mehribon, tengdosh qilib —"],
+          [38, "لِّأَصْحَابِ الْيَمِينِ", "Li-ashabil-yamin", "O‘ng tomon egalari uchun."],
+          [39, "ثُلَّةٌ مِّنَ الْأَوَّلِينَ", "Sullatum-minal-avvalin", "(Ular) avvalgilardan bir guruh,"],
+          [40, "وَثُلَّةٌ مِّنَ الْآخِرِينَ", "Va sullatum-minal-axirin", "Va keyingilardan ham bir guruhdir."]
+        ]
+      },
+      {
+        title: "4-qism: Chap tomon egalarining do‘zaxdagi azoblari (41–56-oyatlar)",
+        verses: [
+          [41, "وَأَصْحَابُ الشِّمَالِ مَا أَصْحَابُ الشِّمَالِ", "Va ashabush-shimali ma ashabush-shimal", "Chap tomon egalari — chap tomon egalari ne (shodliksiz) kimsalardir-a!"],
+          [42, "فِي سَمُومٍ وَحَمِيمٍ", "Fi samumiv-va hamim", "O‘ta issiq shamol va qaynoq suv ichida,"],
+          [43, "وَظِلٍّ مِّن يَحْمُومٍ", "Va zillim-miy-yahmum", "Qop-qora tutundan bo‘lgan soyada (bo‘lurlar) —"],
+          [44, "لَّا بَارِدٍ وَلَا كَرِيمٍ", "La baridiv-va la karim", "U salqin ham emas, yoqimli ham emas."],
+          [45, "إِنَّهُمْ كَانُوا قَبْلَ ذَٰلِكَ مُتْرَفِينَ", "Innahum kanu qobla zalika mutrofin", "Chunki ular bundan ilgari maishatga berilgan kimsalar edilar."],
+          [46, "وَكَانُوا يُصِرُّونَ عَلَى الْحِنثِ الْعَظِيمِ", "Va kanu yusirruna ‘alal-hinsil-‘azim", "Va ulkan gunohda qat’iy turib olar edilar."],
+          [47, "وَكَانُوا يَقُولُونَ أَئِذَا مِتْنَا وَكُنَّا تُرَابًا وَعِظَامًا أَإِنَّا لَمَبْعُوثُونَ", "Va kanu yaquluna a’iza mitna va kunna turobav-va ‘izoman a’inna lamab‘usun", "Ular: «Biz o‘lib, tuproq va suyaklarga aylanganimizda ham, rostdan qayta tiriltiriluvchimizmi?» der edilar."],
+          [48, "أَوَآبَاؤُنَا الْأَوَّلُونَ", "Ava aba’unal-avvalun", "«Avvalgi ota-bobolarimiz ham-a?!»"],
+          [49, "قُلْ إِنَّ الْأَوَّلِينَ وَالْآخِرِينَ", "Qul innal-avvalina val-axirin", "Ayting: «Albatta, avvalgilar ham, keyingilar ham —"],
+          [50, "لَمَجْمُوعُونَ إِلَىٰ مِيقَاتِ يَوْمٍ مَّعْلُومٍ", "Lamajmu‘una ila miqoti yavmim-ma‘lum", "Ma’lum bir kunning belgilangan vaqtida albatta to‘planuvchidirlar»."],
+          [51, "ثُمَّ إِنَّكُمْ أَيُّهَا الضَّالُّونَ الْمُكَذِّبُونَ", "Summa innakum ayyuhad-dollunal-mukazzibun", "So‘ngra, ey adashgan, yolg‘onga chiqaruvchi kimsalar, sizlar —"],
+          [52, "لَآكِلُونَ مِن شَجَرٍ مِّن زَقُّومٍ", "La-akiluna min shajarim-min zaqqum", "Albatta, zaqqum daraxtidan yeyuvchidirsizlar,"],
+          [53, "فَمَالِئُونَ مِنْهَا الْبُطُونَ", "Famali’una minhal-butun", "Bas, undan qorinlarni to‘ldiruvchidirsizlar."],
+          [54, "فَشَارِبُونَ عَلَيْهِ مِنَ الْحَمِيمِ", "Fasharibuna ‘alayhi minal-hamim", "So‘ngra uning ustiga qaynoq suvdan ichuvchidirsizlar,"],
+          [55, "فَشَارِبُونَ شُرْبَ الْهِيمِ", "Fasharibuna shurbal-him", "Bas, chanqoq kasaliga chalingan tuyalardek ichuvchidirsizlar."],
+          [56, "هَٰذَا نُزُلُهُمْ يَوْمَ الدِّينِ", "Haza nuzuluhum yavmad-din", "Bu — jazo kunida ularning ziyofatidir."]
+        ]
+      },
+      {
+        title: "5-qism: Allohning qudratiga dalillar (57–74-oyatlar)",
+        verses: [
+          [57, "نَحْنُ خَلَقْنَاكُمْ فَلَوْلَا تُصَدِّقُونَ", "Nahnu xolaqnakum falavla tusoddiqun", "Biz sizlarni yaratdik, bas, nega (qayta tirilishni) tasdiqlamaysizlar?"],
+          [58, "أَفَرَأَيْتُم مَّا تُمْنُونَ", "Afaro’aytum-ma tumnun", "To‘kadigan maniyangizni o‘ylab ko‘rdingizmi?"],
+          [59, "أَأَنتُمْ تَخْلُقُونَهُ أَمْ نَحْنُ الْخَالِقُونَ", "A-antum taxluqunahu am nahnul-xoliqun", "Uni sizlar yaratasizlarmi yoki Biz yaratuvchimizmi?"],
+          [60, "نَحْنُ قَدَّرْنَا بَيْنَكُمُ الْمَوْتَ وَمَا نَحْنُ بِمَسْبُوقِينَ", "Nahnu qoddarna baynakumul-mavta va ma nahnu bimasbuqin", "Orangizda o‘limni Biz taqdir qildik va Biz (hech kimdan) ojiz emasmiz —"],
+          [61, "عَلَىٰ أَن نُّبَدِّلَ أَمْثَالَكُمْ وَنُنشِئَكُمْ فِي مَا لَا تَعْلَمُونَ", "‘Ala an-nubaddila amsalakum va nunshi’akum fi ma la ta‘lamun", "Sizlarning o‘rniga o‘zingizga o‘xshashlarni almashtirishga va sizlarni o‘zingiz bilmaydigan holatda qayta paydo qilishga (qodirmiz)."],
+          [62, "وَلَقَدْ عَلِمْتُمُ النَّشْأَةَ الْأُولَىٰ فَلَوْلَا تَذَكَّرُونَ", "Va laqod ‘alimtumun-nash’atal-ula falavla tazakkarun", "Darhaqiqat, birinchi yaratilishni bildingiz-ku, bas, nega eslatma olmaysizlar?"],
+          [63, "أَفَرَأَيْتُم مَّا تَحْرُثُونَ", "Afaro’aytum-ma tahrusun", "Ekadigan ekinlaringizni o‘ylab ko‘rdingizmi?"],
+          [64, "أَأَنتُمْ تَزْرَعُونَهُ أَمْ نَحْنُ الزَّارِعُونَ", "A-antum tazra‘unahu am nahnuz-zari‘un", "Uni sizlar o‘stirasizlarmi yoki Biz o‘stiruvchimizmi?"],
+          [65, "لَوْ نَشَاءُ لَجَعَلْنَاهُ حُطَامًا فَظَلْتُمْ تَفَكَّهُونَ", "Lav nasha’u laja‘alnahu hutoman fazoltum tafakkahun", "Agar xohlasak, uni qovjiragan poxolga aylantirib qo‘yamiz, bas, sizlar taajjublanib (va afsuslanib) qolasizlar:"],
+          [66, "إِنَّا لَمُغْرَمُونَ", "Inna lamug‘romun", "«Albatta, biz zarar ko‘rgan (qarzga botgan) kimsalarmiz!»"],
+          [67, "بَلْ نَحْنُ مَحْرُومُونَ", "Bal nahnu mahrumun", "«Yo‘q, biz (rizqdan) mahrum bo‘ldik!»"],
+          [68, "أَفَرَأَيْتُمُ الْمَاءَ الَّذِي تَشْرَبُونَ", "Afaro’aytumul-ma’allazi tashrobun", "Ichadigan suvingizni o‘ylab ko‘rdingizmi?"],
+          [69, "أَأَنتُمْ أَنزَلْتُمُوهُ مِنَ الْمُزْنِ أَمْ نَحْنُ الْمُنزِلُونَ", "A-antum anzaltumuhu minal-muzni am nahnul-munzilun", "Uni bulutlardan sizlar tushirdingizmi yoki Biz tushiruvchimizmi?"],
+          [70, "لَوْ نَشَاءُ جَعَلْنَاهُ أُجَاجًا فَلَوْلَا تَشْكُرُونَ", "Lav nasha’u ja‘alnahu ujajan falavla tashkurun", "Agar xohlasak, uni sho‘r-achchiq qilib qo‘yamiz, bas, nega shukr qilmaysizlar?"],
+          [71, "أَفَرَأَيْتُمُ النَّارَ الَّذِي تُورُونَ", "Afaro’aytumun-narollati turun", "Yoqadigan olovingizni o‘ylab ko‘rdingizmi?"],
+          [72, "أَأَنتُمْ أَنشَأْتُمْ شَجَرَتَهَا أَمْ نَحْنُ الْمُنشِئُونَ", "A-antum ansha’tum shajarotaha am nahnul-munshi’un", "Uning daraxtini sizlar yaratdingizmi yoki Biz yaratuvchimizmi?"],
+          [73, "نَحْنُ جَعَلْنَاهَا تَذْكِرَةً وَمَتَاعًا لِّلْمُقْوِينَ", "Nahnu ja‘alnaha tazkirotav-va mata‘al-lilmuqvin", "Biz uni eslatma va musofirlar uchun foydalanish vositasi qilib qo‘ydik."],
+          [74, "فَسَبِّحْ بِاسْمِ رَبِّكَ الْعَظِيمِ", "Fasabbih bismi robbikal-‘azim", "Bas, Ulug‘ Robbingiz ismi bilan tasbeh ayting!"]
+        ]
+      },
+      {
+        title: "6-qism: Qur’onning ulug‘ligi haqida qasam (75–87-oyatlar)",
+        verses: [
+          [75, "فَلَا أُقْسِمُ بِمَوَاقِعِ النُّجُومِ", "Fala uqsimu bimavaqi‘in-nujum", "Bas, yulduzlarning botish (joylashish) manzillariga qasam ichurmanki —"],
+          [76, "وَإِنَّهُ لَقَسَمٌ لَّوْ تَعْلَمُونَ عَظِيمٌ", "Va innahu laqosamul-lav ta‘lamuna ‘azim", "Agar bilsangiz, bu albatta ulug‘ qasamdir."],
+          [77, "إِنَّهُ لَقُرْآنٌ كَرِيمٌ", "Innahu laqur’anun karim", "Albatta, u (Qur’on) karim (ulug‘) Qur’ondir —"],
+          [78, "فِي كِتَابٍ مَّكْنُونٍ", "Fi kitabim-maknun", "Saqlangan Kitobda (Lavhul-mahfuzda) bitilgan."],
+          [79, "لَّا يَمَسُّهُ إِلَّا الْمُطَهَّرُونَ", "La yamassuhu illal-mutohharun", "Uni faqat poklangan zotlargina ushlarlar."],
+          [80, "تَنزِيلٌ مِّن رَّبِّ الْعَالَمِينَ", "Tanzilum-mir-robbil-‘alamin", "U olamlar Robbisidan nozil qilingandir."],
+          [81, "أَفَبِهَٰذَا الْحَدِيثِ أَنتُم مُّدْهِنُونَ", "Afabihazal-hadisi antum mudhinun", "Bas, sizlar ushbu so‘zga (Qur’onga) beparvo (yoki loqayd) munosabatda bo‘lasizlarmi?"],
+          [82, "وَتَجْعَلُونَ رِزْقَكُمْ أَنَّكُمْ تُكَذِّبُونَ", "Va taj‘aluna rizqokum annakum tukazzibun", "Va rizqingizni (shukrini qilish o‘rniga) uni yolg‘onga chiqarish qilib olasizlarmi?"],
+          [83, "فَلَوْلَا إِذَا بَلَغَتِ الْحُلْقُومَ", "Falavla iza balag‘otil-hulqum", "Bas, (jon) halqumga yetgan chog‘da —"],
+          [84, "وَأَنتُمْ حِينَئِذٍ تَنظُرُونَ", "Va antum hina’izin tanzurun", "Sizlar o‘sha paytda qarab turgan chog‘ingizda —"],
+          [85, "وَنَحْنُ أَقْرَبُ إِلَيْهِ مِنكُمْ وَلَٰكِن لَّا تُبْصِرُونَ", "Va nahnu aqrobu ilayhi minkum va lakil-la tubsirun", "Biz unga sizlardan ko‘ra yaqinroqmiz, lekin sizlar ko‘rmaysizlar."],
+          [86, "فَلَوْلَا إِن كُنتُمْ غَيْرَ مَدِينِينَ", "Falavla in kuntum g‘oyro madinin", "Bas, agar sizlar (hisob-kitobga) tortilmaydigan bo‘lsangizlar —"],
+          [87, "تَرْجِعُونَهَا إِن كُنتُمْ صَادِقِينَ", "Tarji‘unaha in kuntum sodiqin", "Agar rostgo‘y bo‘lsangizlar, uni (jonni) qaytarib ko‘ringiz-chi!"]
+        ]
+      },
+      {
+        title: "7-qism: Jon chiqish vaqtidagi uch toifaning holati va yakun (88–96-oyatlar)",
+        verses: [
+          [88, "فَأَمَّا إِن كَانَ مِنَ الْمُقَرَّبِينَ", "Fa-amma in kana minal-muqorrobin", "Agar u (o‘layotgan kishi) yaqin qilinganlardan bo‘lsa,"],
+          [89, "فَرَوْحٌ وَرَيْحَانٌ وَجَنَّتُ نَعِيمٍ", "Farovhuv-va royhanuv-va jannatu na‘im", "Bas, unga rohat, rayhon (xushbo‘ylik) va no‘’mat jannati bordir."],
+          [90, "وَأَمَّا إِن كَانَ مِنْ أَصْحَابِ الْيَمِينِ", "Va amma in kana min ashabil-yamin", "Va agar u o‘ng tomon egalaridan bo‘lsa,"],
+          [91, "فَسَلَامٌ لَّكَ مِنْ أَصْحَابِ الْيَمِينِ", "Fasalamul-laka min ashabil-yamin", "Bas, «Sizga o‘ng tomon egalaridan salom bo‘lsin!» (deyilur)."],
+          [92, "وَأَمَّا إِن كَانَ مِنَ الْمُكَذِّبِينَ الضَّالِّينَ", "Va amma in kana minal-mukazzibinad-dollin", "Va agar u yolg‘onga chiqaruvchi, adashganlardan bo‘lsa,"],
+          [93, "فَنُزُلٌ مِّنْ حَمِيمٍ", "Fanuzulum-min hamim", "Bas, unga qaynoq suvdan ziyofat,"],
+          [94, "وَتَصْلِيَةُ جَحِيمٍ", "Va tosliyatu jahim", "Va jahannamga kirish bordir."],
+          [95, "إِنَّ هَٰذَا لَهُوَ حَقُّ الْيَقِينِ", "Inna haza lahuva haqqul-yaqin", "Albatta, bu ayni haqiqatning o‘zidir."],
+          [96, "فَسَبِّحْ بِاسْمِ رَبِّكَ الْعَظِيمِ", "Fasabbih bismi robbikal-‘azim", "Bas, Ulug‘ Robbingiz ismi bilan tasbeh ayting!"]
+        ]
+      }
+    ];
+
+    const sectionsContainer = document.getElementById("sectionsContainer");
+    const startSelect = document.getElementById("startVerse");
+    const endSelect = document.getElementById("endVerse");
+    const rangeLoopCheckbox = document.getElementById("rangeLoopCheckbox");
+    const playerStatus = document.getElementById("playerStatus");
+    const togglePlayBtn = document.getElementById("togglePlayBtn");
+    const stopBtn = document.getElementById("stopBtn");
+
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    for (let i = 1; i <= 96; i++) {
+      startSelect.add(new Option(`${i}-oyat`, i));
+      endSelect.add(new Option(`${i}-oyat`, i));
+    }
+    startSelect.value = 1;
+    endSelect.value = 10;
+
+    const audio = new Audio();
+    audio.crossOrigin = "anonymous";
+    audio.preload = "auto";
+    let queue = [];
+    let queueIndex = 0;
+    let repeatSingleVerse = null;
+    let isRangeMode = false;
+    let wordHighlightTimer = null;
+
+    function getAudioUrl(verseNum) {
+      const padded = String(verseNum).padStart(3, "0");
+      return `https://everyayah.com/data/Alafasy_128kbps/056${padded}.mp3`;
+    }
+
+    // ===== Offline audio: yuklab olish va keshdan ijro etish =====
+    const AUDIO_CACHE = "voqea-pwa-audio-v5";
+    const TOTAL_VERSES = 96;
+    const offlineBlobUrls = new Map(); // oyat raqami -> blob: URL (keshdagi fayl)
+    const offlineBar = document.getElementById("offlineBar");
+    const offlineTitle = document.getElementById("offlineTitle");
+    const offlineText = document.getElementById("offlineText");
+    const downloadAllBtn = document.getElementById("downloadAllBtn");
+    const offlineProgress = document.getElementById("offlineProgress");
+    const offlineProgressFill = document.getElementById("offlineProgressFill");
+    let isDownloading = false;
+
+    // Sinxron: blob URL bo'lsa shuni, bo'lmasa internetdagi URL (iOS'da play() gesture'ni yo'qotmasligi uchun)
+    function resolveAudioSrc(verseNum) {
+      return offlineBlobUrls.get(verseNum) || getAudioUrl(verseNum);
+    }
+
+    async function rememberBlob(verseNum, response) {
+      if (offlineBlobUrls.has(verseNum)) return;
+      const blob = await response.blob();
+      if (blob.size > 0) offlineBlobUrls.set(verseNum, URL.createObjectURL(blob));
+    }
+
+    function renderOfflineState() {
+      const count = offlineBlobUrls.size;
+      if (count >= TOTAL_VERSES) {
+        offlineBar.classList.add("done");
+        offlineTitle.textContent = "✅ Offline tayyor";
+        offlineText.textContent = `Barcha ${TOTAL_VERSES} oyat audiosi telefonda saqlangan — internetsiz ham ishlaydi.`;
+        downloadAllBtn.style.display = "none";
+        offlineProgress.style.display = "none";
+      } else if (!isDownloading) {
+        offlineBar.classList.remove("done");
+        offlineTitle.textContent = "Offline rejim";
+        offlineText.textContent = count > 0
+          ? `${count} / ${TOTAL_VERSES} oyat yuklangan. Qolganini yuklab oling — internetsiz ham eshitasiz.`
+          : "Audiolarni telefonga yuklab olsangiz, internetsiz ham eshitasiz (~11 MB).";
+        downloadAllBtn.style.display = "";
+        downloadAllBtn.disabled = false;
+        downloadAllBtn.textContent = count > 0 ? "📥 Qolganini yuklab olish" : "📥 Barcha audiolarni yuklab olish";
+      }
+    }
+
+    async function loadCachedAudio() {
+      if (!("caches" in window)) {
+        offlineText.textContent = "Bu brauzer offline saqlashni qo'llab-quvvatlamaydi.";
+        downloadAllBtn.style.display = "none";
+        return;
+      }
+      try {
+        const cache = await caches.open(AUDIO_CACHE);
+        for (let v = 1; v <= TOTAL_VERSES; v++) {
+          const res = await cache.match(getAudioUrl(v));
+          if (res && res.ok) await rememberBlob(v, res);
+        }
+      } catch (e) {}
+      renderOfflineState();
+    }
+
+    async function downloadAllAudio() {
+      if (isDownloading) return;
+      isDownloading = true;
+      downloadAllBtn.disabled = true;
+      offlineProgress.style.display = "block";
+      if (navigator.storage && navigator.storage.persist) {
+        navigator.storage.persist().catch(() => {});
+      }
+
+      let failed = 0;
+      try {
+        const cache = await caches.open(AUDIO_CACHE);
+        const missing = [];
+        for (let v = 1; v <= TOTAL_VERSES; v++) {
+          if (!offlineBlobUrls.has(v)) missing.push(v);
+        }
+        const update = () => {
+          const done = offlineBlobUrls.size;
+          offlineProgressFill.style.width = `${Math.round((done / TOTAL_VERSES) * 100)}%`;
+          offlineTitle.textContent = "Yuklanmoqda…";
+          offlineText.textContent = `${done} / ${TOTAL_VERSES} oyat yuklandi`;
+          downloadAllBtn.textContent = `⏳ ${Math.round((done / TOTAL_VERSES) * 100)}%`;
+        };
+        update();
+
+        // 4 ta parallel yuklash
+        let next = 0;
+        const worker = async () => {
+          while (next < missing.length) {
+            const v = missing[next++];
+            const url = getAudioUrl(v);
+            let ok = false;
+            for (let attempt = 0; attempt < 3 && !ok; attempt++) {
+              try {
+                const res = await fetch(url, { mode: "cors", cache: "no-store" });
+                if (res.ok && res.status === 200) {
+                  await cache.put(url, res.clone());
+                  await rememberBlob(v, res);
+                  ok = true;
+                }
+              } catch (e) {}
+            }
+            if (!ok) failed++;
+            update();
+          }
+        };
+        await Promise.all([worker(), worker(), worker(), worker()]);
+      } catch (e) {
+        failed = failed || 1;
+      }
+
+      isDownloading = false;
+      offlineProgress.style.display = "none";
+      renderOfflineState();
+      if (failed > 0 && offlineBlobUrls.size < TOTAL_VERSES) {
+        offlineText.textContent = `${failed} ta oyat yuklanmadi (internetni tekshiring). Tugmani qayta bosing.`;
+      }
+    }
+
+    downloadAllBtn.addEventListener("click", downloadAllAudio);
+    loadCachedAudio();
+
+    function clearWordHighlights() {
+      if (wordHighlightTimer) {
+        clearInterval(wordHighlightTimer);
+        wordHighlightTimer = null;
+      }
+      document.querySelectorAll(".arabic-word.reading-word").forEach(el => {
+        el.classList.remove("reading-word");
+      });
+    }
+
+    // Phonetic syllable & madd estimator tuned for Quranic recitation (murattal / Alafasy)
+    function getWordWeight(wordText) {
+      const clean = (wordText || "").trim();
+      // Count vowel marks (fatha, kasra, damma, tanwin) + long vowels/madd
+      const vowels = (clean.match(/[\u064E\u064F\u0650\u064B\u064C\u064D\u0670]/g) || []).length;
+      const maddLetters = (clean.match(/[\u0627\u0648\u064A]/g) || []).length;
+      const maddSign = (clean.match(/[\u0653\u06E4]/g) || []).length * 2.2;
+      const shadda = (clean.match(/[\u0651]/g) || []).length * 0.65;
+      const baseLetters = (clean.match(/[\u0621-\u064A\u0671]/g) || []).length;
+
+      const syllables = Math.max(1, vowels + maddLetters * 0.65);
+      // Last word in a verse typically has a slight stop/waqf elongation
+      return syllables * 1.0 + maddLetters * 0.55 + maddSign + shadda + baseLetters * 0.18;
+    }
+
+    let audioCtx = null;
+    let analyser = null;
+    let mediaSourceCreated = false;
+    let timeDomainData = null;
+
+    function setupAudioAnalyser() {
+      if (mediaSourceCreated) return;
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        audioCtx = new AudioContextClass();
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 512;
+        timeDomainData = new Uint8Array(analyser.fftSize);
+        const source = audioCtx.createMediaElementSource(audio);
+        source.connect(analyser);
+        analyser.connect(audioCtx.destination);
+        mediaSourceCreated = true;
+      } catch (e) {
+        // Fallback smoothly to time-based sync if Web Audio graph is restricted
+        analyser = null;
+      }
+    }
+
+    function getCurrentRmsEnergy() {
+      if (!analyser || !timeDomainData || audio.paused) return null;
+      try {
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+        analyser.getByteTimeDomainData(timeDomainData);
+        let sumSq = 0;
+        for (let i = 0; i < timeDomainData.length; i++) {
+          const norm = (timeDomainData[i] - 128) / 128;
+          sumSq += norm * norm;
+        }
+        return Math.sqrt(sumSq / timeDomainData.length);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function startWordProgression(verseNum) {
+      clearWordHighlights();
+      setupAudioAnalyser();
+
+      const card = document.getElementById(`verse-${verseNum}`);
+      if (!card) return;
+      const words = Array.from(card.querySelectorAll(".arabic-word"));
+      if (!words.length) return;
+
+      const weights = words.map((w, i) => {
+        let wt = getWordWeight(w.textContent || "");
+        if (i === words.length - 1 && words.length > 1) {
+          wt *= 1.25; // slight pause/stop at end of verse
+        }
+        return wt;
+      });
+      const totalWeight = weights.reduce((a, b) => a + b, 0);
+
+      // Build start and end normalized ratios for each word
+      const wordRanges = [];
+      let acc = 0;
+      for (let i = 0; i < weights.length; i++) {
+        const startRatio = acc / totalWeight;
+        acc += weights[i];
+        const endRatio = acc / totalWeight;
+        wordRanges.push({ start: startRatio, end: endRatio });
+      }
+
+      let currentIdx = 0;
+      let lastEnergy = 0;
+
+      const updateActiveWord = () => {
+        if (audio.paused) return;
+        const dur = audio.duration;
+        const cur = audio.currentTime || 0;
+
+        let idx = 0;
+        if (dur && isFinite(dur) && dur > 0) {
+          // Account for typical short silence before/after recitation in verse MP3s
+          const activeStart = Math.min(0.35, dur * 0.03);
+          const activeEnd = Math.max(activeStart + 0.2, dur * 0.985);
+          const clampedTime = Math.min(activeEnd, Math.max(activeStart, cur));
+          const progress = (clampedTime - activeStart) / (activeEnd - activeStart);
+
+          // Base index from phonetic word timing
+          let baseIdx = wordRanges.findIndex(r => progress <= r.end);
+          if (baseIdx === -1) baseIdx = words.length - 1;
+
+          // Subtle energy-assisted boundary refinement when analyser is available
+          const rms = getCurrentRmsEnergy();
+          if (rms !== null) {
+            const isPeak = rms > 0.045 && rms > lastEnergy * 1.25;
+            lastEnergy = rms * 0.7 + lastEnergy * 0.3;
+            // Only advance early if close to next word boundary and a clear syllable/word peak arrives
+            if (isPeak && baseIdx + 1 < words.length) {
+              const distToEnd = wordRanges[baseIdx].end - progress;
+              if (distToEnd > 0 && distToEnd < 0.06 && baseIdx + 1 > currentIdx) {
+                baseIdx = baseIdx + 1;
+              }
+            }
+          }
+
+          // Prevent backward jitter unless user seeked backward significantly
+          const expectedFromProgress = Math.floor(progress * words.length);
+          if (Math.abs(baseIdx - expectedFromProgress) > 2) {
+            idx = baseIdx;
+          } else {
+            idx = Math.max(currentIdx, Math.min(baseIdx, currentIdx + 1));
+            if (baseIdx < currentIdx - 1) idx = baseIdx;
+          }
+        } else {
+          const stepMs = 680;
+          idx = Math.floor((cur * 1000) / stepMs) % words.length;
+        }
+
+        currentIdx = idx;
+        words.forEach((w, i) => {
+          w.classList.toggle("reading-word", i === idx);
+        });
+      };
+
+      updateActiveWord();
+      wordHighlightTimer = setInterval(updateActiveWord, 45);
+    }
+
+    function highlightVerse(verseNum) {
+      clearWordHighlights();
+      document.querySelectorAll(".verse-card").forEach(el => el.classList.remove("playing"));
+      if (!verseNum) return;
+      const card = document.getElementById(`verse-${verseNum}`);
+      if (card) {
+        card.classList.add("playing");
+        card.scrollIntoView({ behavior: "smooth", block: "center" });
+        startWordProgression(verseNum);
+      }
+    }
+
+    function playVerse(verseNum) {
+      repeatSingleVerse = null;
+      isRangeMode = false;
+      queue = [verseNum];
+      queueIndex = 0;
+      startCurrentInQueue();
+    }
+
+    function playSection(start, end) {
+      repeatSingleVerse = null;
+      isRangeMode = false;
+      queue = [];
+      for (let i = start; i <= end; i++) queue.push(i);
+      queueIndex = 0;
+      startCurrentInQueue();
+    }
+
+    function startCurrentInQueue() {
+      if (queueIndex >= queue.length) {
+        if (isRangeMode && rangeLoopCheckbox.checked && queue.length > 0) {
+          queueIndex = 0;
+        } else {
+          stopAudio();
+          return;
+        }
+      }
+      const vNum = queue[queueIndex];
+      audio.src = resolveAudioSrc(vNum);
+      audio.play().catch(() => {
+        playerStatus.textContent = `${vNum}-oyat audiosini yuklashda xatolik (internetni tekshiring)`;
+      });
+      highlightVerse(vNum);
+      playerStatus.textContent = `Eshitilmoqda: ${vNum}-oyat`;
+    }
+
+    audio.addEventListener("loadedmetadata", () => {
+      const playingCard = document.querySelector(".verse-card.playing");
+      if (playingCard && !audio.paused) {
+        const vNum = parseInt(playingCard.id.replace("verse-", ""), 10);
+        if (!isNaN(vNum)) startWordProgression(vNum);
+      }
+    });
+
+    audio.addEventListener("pause", () => {
+      if (wordHighlightTimer) {
+        clearInterval(wordHighlightTimer);
+        wordHighlightTimer = null;
+      }
+    });
+
+    audio.addEventListener("play", () => {
+      const playingCard = document.querySelector(".verse-card.playing");
+      if (playingCard) {
+        const vNum = parseInt(playingCard.id.replace("verse-", ""), 10);
+        if (!isNaN(vNum)) startWordProgression(vNum);
+      }
+    });
+
+    audio.addEventListener("timeupdate", () => {
+      const playingCard = document.querySelector(".verse-card.playing");
+      if (playingCard && !audio.paused && !wordHighlightTimer) {
+        const vNum = parseInt(playingCard.id.replace("verse-", ""), 10);
+        if (!isNaN(vNum)) startWordProgression(vNum);
+      }
+    });
+
+    audio.addEventListener("ended", () => {
+      clearWordHighlights();
+      if (repeatSingleVerse !== null) {
+        audio.currentTime = 0;
+        audio.play();
+        startWordProgression(repeatSingleVerse);
+        return;
+      }
+      queueIndex++;
+      startCurrentInQueue();
+    });
+
+    function stopAudio() {
+      audio.pause();
+      audio.currentTime = 0;
+      queue = [];
+      queueIndex = 0;
+      repeatSingleVerse = null;
+      isRangeMode = false;
+      highlightVerse(null);
+      playerStatus.textContent = "To‘xtatildi — istalgan oyatni bosing";
+    }
+
+    togglePlayBtn.addEventListener("click", () => {
+      if (!audio.src) return;
+      if (audio.paused) {
+        audio.play();
+      } else {
+        audio.pause();
+      }
+    });
+
+    stopBtn.addEventListener("click", stopAudio);
+
+    document.getElementById("playRangeBtn").addEventListener("click", () => {
+      let s = parseInt(startSelect.value, 10);
+      let e = parseInt(endSelect.value, 10);
+      if (s > e) [s, e] = [e, s];
+      repeatSingleVerse = null;
+      isRangeMode = true;
+      queue = [];
+      for (let i = s; i <= e; i++) queue.push(i);
+      queueIndex = 0;
+      startCurrentInQueue();
+    });
+
+    function formatArabicWords(arText) {
+      return arText
+        .trim()
+        .split(/\s+/)
+        .map(w => `<span class="arabic-word">${w}</span>`)
+        .join(" ");
+    }
+
+    SECTIONS.forEach((sec) => {
+      const secEl = document.createElement("div");
+      secEl.className = "section-block";
+
+      const firstV = sec.verses[0][0];
+      const lastV = sec.verses[sec.verses.length - 1][0];
+
+      const header = document.createElement("div");
+      header.className = "section-header";
+      header.innerHTML = `
+        <h2 class="section-title">${sec.title}</h2>
+        <button class="btn" data-sec-start="${firstV}" data-sec-end="${lastV}">▶ Qismni ketma-ket eshitish</button>
+      `;
+      header.querySelector("button").addEventListener("click", () => playSection(firstV, lastV));
+      secEl.appendChild(header);
+
+      sec.verses.forEach(([num, ar, tr, uz]) => {
+        const card = document.createElement("div");
+        card.className = "verse-card";
+        card.id = `verse-${num}`;
+        card.innerHTML = `
+          <div class="verse-top">
+            <span class="verse-num">${num}-oyat</span>
+          </div>
+          <div class="arabic">${formatArabicWords(ar)}</div>
+          <div class="translit">${tr}</div>
+          <div class="translation">${uz}</div>
+          <div class="verse-actions">
+            <button class="btn btn-primary play-one-btn">🔊 Eshitish</button>
+            <label class="check-label">
+              <input type="checkbox" class="loop-one-cb" />
+              Shu oyatni takrorlash
+            </label>
+            <label class="check-label" style="margin-left:auto;">
+              <input type="checkbox" class="memorized-cb" />
+              Yodladim
+            </label>
+          </div>
+        `;
+
+        card.querySelector(".play-one-btn").addEventListener("click", () => playVerse(num));
+
+        const loopCb = card.querySelector(".loop-one-cb");
+        loopCb.addEventListener("change", () => {
+          document.querySelectorAll(".loop-one-cb").forEach(cb => {
+            if (cb !== loopCb) cb.checked = false;
+          });
+          if (loopCb.checked) {
+            repeatSingleVerse = num;
+            isRangeMode = false;
+            queue = [num];
+            queueIndex = 0;
+            audio.src = resolveAudioSrc(num);
+            audio.play();
+            highlightVerse(num);
+            playerStatus.textContent = `Takrorlanmoqda: ${num}-oyat`;
+          } else if (repeatSingleVerse === num) {
+            repeatSingleVerse = null;
+          }
+        });
+
+        const memCb = card.querySelector(".memorized-cb");
+        const storageKey = `voqea_mem_${num}`;
+        memCb.checked = localStorage.getItem(storageKey) === "1";
+        memCb.addEventListener("change", () => {
+          localStorage.setItem(storageKey, memCb.checked ? "1" : "0");
+        });
+
+        secEl.appendChild(card);
+      });
+
+      sectionsContainer.appendChild(secEl);
+    });
+  </script>
+</body>
+</html>
