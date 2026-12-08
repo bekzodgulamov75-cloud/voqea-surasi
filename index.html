@@ -1838,7 +1838,10 @@
             const url = getAudioUrl(v, reciter);
             for (let attempt = 0; attempt < 2 && !blob; attempt++) {
               try {
-                const res = await fetch(url, { mode: "cors" });
+                const ctrl = "AbortController" in window ? new AbortController() : null;
+                const timer = ctrl ? setTimeout(() => ctrl.abort(), 25000) : null;
+                const res = await fetch(url, { mode: "cors", signal: ctrl ? ctrl.signal : undefined })
+                  .finally(() => { if (timer) clearTimeout(timer); });
                 if (res.ok && res.status === 200) {
                   if (cache) await cache.put(url, res.clone()).catch(() => {});
                   const b = await res.blob();
@@ -1893,56 +1896,8 @@
       return syllables * 1.0 + maddLetters * 0.55 + maddSign + shadda + baseLetters * 0.18;
     }
 
-    let audioCtx = null;
-    let analyser = null;
-    let mediaSourceCreated = false;
-    let timeDomainData = null;
-
-    // iPhone/iPad: Web Audio grafiga ulangan audio ekran qulflanganda o'chib qoladi,
-    // shuning uchun u yerda analyser ishlatilmaydi (so'zlar vaqt bo'yicha ajratiladi).
-    const IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) ||
-      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-
-    function setupAudioAnalyser() {
-      if (mediaSourceCreated || IS_IOS) return;
-      try {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (!AudioContextClass) return;
-        audioCtx = new AudioContextClass();
-        analyser = audioCtx.createAnalyser();
-        analyser.fftSize = 512;
-        timeDomainData = new Uint8Array(analyser.fftSize);
-        const source = audioCtx.createMediaElementSource(audio);
-        source.connect(analyser);
-        analyser.connect(audioCtx.destination);
-        mediaSourceCreated = true;
-      } catch (e) {
-        // Fallback smoothly to time-based sync if Web Audio graph is restricted
-        analyser = null;
-      }
-    }
-
-    function getCurrentRmsEnergy() {
-      if (!analyser || !timeDomainData || audio.paused) return null;
-      try {
-        if (audioCtx && audioCtx.state === "suspended") {
-          audioCtx.resume().catch(() => {});
-        }
-        analyser.getByteTimeDomainData(timeDomainData);
-        let sumSq = 0;
-        for (let i = 0; i < timeDomainData.length; i++) {
-          const norm = (timeDomainData[i] - 128) / 128;
-          sumSq += norm * norm;
-        }
-        return Math.sqrt(sumSq / timeDomainData.length);
-      } catch (e) {
-        return null;
-      }
-    }
-
     function startWordProgression(verseNum) {
       clearWordHighlights();
-      setupAudioAnalyser();
 
       const card = document.getElementById(`verse-${verseNum}`);
       if (!card) return;
@@ -1969,7 +1924,6 @@
       }
 
       let currentIdx = 0;
-      let lastEnergy = 0;
 
       const updateActiveWord = () => {
         if (audio.paused || engine === "loading") return;
@@ -1993,20 +1947,6 @@
           // Base index from phonetic word timing
           let baseIdx = wordRanges.findIndex(r => progress <= r.end);
           if (baseIdx === -1) baseIdx = words.length - 1;
-
-          // Subtle energy-assisted boundary refinement when analyser is available
-          const rms = getCurrentRmsEnergy();
-          if (rms !== null) {
-            const isPeak = rms > 0.045 && rms > lastEnergy * 1.25;
-            lastEnergy = rms * 0.7 + lastEnergy * 0.3;
-            // Only advance early if close to next word boundary and a clear syllable/word peak arrives
-            if (isPeak && baseIdx + 1 < words.length) {
-              const distToEnd = wordRanges[baseIdx].end - progress;
-              if (distToEnd > 0 && distToEnd < 0.06 && baseIdx + 1 > currentIdx) {
-                baseIdx = baseIdx + 1;
-              }
-            }
-          }
 
           // Prevent backward jitter unless user seeked backward significantly
           const expectedFromProgress = Math.floor(progress * words.length);
