@@ -1,4 +1,4 @@
-const STATIC_CACHE = "voqea-pwa-static-v7";
+const STATIC_CACHE = "voqea-pwa-static-v8";
 const AUDIO_CACHE = "voqea-pwa-audio-v5"; // nomi o'zgarmasin: yuklangan audiolar saqlanib qoladi
 const CORE_ASSETS = [
   "./",

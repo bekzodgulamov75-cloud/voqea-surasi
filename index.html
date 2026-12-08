@@ -472,6 +472,14 @@
       <div class="settings-title">🎯 Yodlash sozlamalari</div>
       <div class="settings-grid">
         <label>
+          Qori:
+          <select id="reciterSelect">
+            <option value="alafasy">Alafasy</option>
+            <option value="husary">Husoriy</option>
+            <option value="minshawi">Minshoviy</option>
+          </select>
+        </label>
+        <label>
           Har oyatni:
           <select id="repeatSelect">
             <option value="1">1 marta</option>
@@ -509,7 +517,7 @@
     <div class="offline-bar" id="offlineBar">
       <div class="offline-info">
         <strong id="offlineTitle">Offline rejim</strong><br />
-        <span id="offlineText">Audiolarni telefonga yuklab olsangiz, internetsiz ham eshitasiz (~11 MB).</span>
+        <span id="offlineText">Audiolarni telefonga yuklab olsangiz, internetsiz ham eshitasiz.</span>
       </div>
       <button class="btn btn-primary" id="downloadAllBtn">📥 Barcha audiolarni yuklab olish</button>
       <div class="offline-progress" id="offlineProgress"><div id="offlineProgressFill"></div></div>
@@ -697,21 +705,38 @@
     let isRangeMode = false;
     let wordHighlightTimer = null;
 
-    function getAudioUrl(verseNum) {
+    // ===== Qorilar =====
+    const RECITERS = {
+      alafasy:  { name: "Mishary Rashid Alafasy",        short: "Alafasy",   folder: "Alafasy_128kbps",           size: "~11 MB" },
+      husary:   { name: "Mahmud Xalil al-Husoriy",       short: "Husoriy",   folder: "Husary_128kbps",            size: "~15 MB" },
+      minshawi: { name: "Muhammad Siddiq al-Minshoviy",  short: "Minshoviy", folder: "Minshawy_Murattal_128kbps", size: "~10 MB" }
+    };
+    let currentReciter = (() => {
+      try {
+        const r = (JSON.parse(localStorage.getItem("voqea_settings")) || {}).reciter;
+        return RECITERS[r] ? r : "alafasy";
+      } catch (e) { return "alafasy"; }
+    })();
+
+    function getAudioUrl(verseNum, reciterId = currentReciter) {
       const padded = String(verseNum).padStart(3, "0");
-      return `https://everyayah.com/data/Alafasy_128kbps/056${padded}.mp3`;
+      return `https://everyayah.com/data/${RECITERS[reciterId].folder}/056${padded}.mp3`;
     }
 
     // ===== Offline audio: yuklab olish va keshdan ijro etish =====
     const AUDIO_CACHE = "voqea-pwa-audio-v5";
     const TOTAL_VERSES = 96;
-    const offlineBlobUrls = new Map(); // oyat raqami -> blob: URL (keshdagi fayl)
+    // Faqat tanlangan qori uchun: oyat raqami -> blob: URL (keshdagi fayl)
+    let offlineBlobUrls = new Map();
+    const reciterCounts = {}; // har bir qori uchun nechta oyat yuklangan
     const offlineBar = document.getElementById("offlineBar");
     const offlineTitle = document.getElementById("offlineTitle");
     const offlineText = document.getElementById("offlineText");
     const downloadAllBtn = document.getElementById("downloadAllBtn");
     const offlineProgress = document.getElementById("offlineProgress");
     const offlineProgressFill = document.getElementById("offlineProgressFill");
+    const reciterSelect = document.getElementById("reciterSelect");
+    const playerSub = document.getElementById("playerSub");
     let isDownloading = false;
 
     // Sinxron: blob URL bo'lsa shuni, bo'lmasa internetdagi URL (iOS'da play() gesture'ni yo'qotmasligi uchun)
@@ -719,52 +744,98 @@
       return offlineBlobUrls.get(verseNum) || getAudioUrl(verseNum);
     }
 
-    async function rememberBlob(verseNum, response) {
-      if (offlineBlobUrls.has(verseNum)) return;
+    async function rememberBlob(verseNum, response, map = offlineBlobUrls) {
+      if (map.has(verseNum)) return;
       const blob = await response.blob();
-      if (blob.size > 0) offlineBlobUrls.set(verseNum, URL.createObjectURL(blob));
+      if (blob.size > 0) map.set(verseNum, URL.createObjectURL(blob));
+    }
+
+    function renderReciterOptions() {
+      Array.from(reciterSelect.options).forEach(opt => {
+        const r = RECITERS[opt.value];
+        const n = reciterCounts[opt.value] || 0;
+        opt.textContent = r.short + (n >= TOTAL_VERSES ? " ✅" : "");
+      });
+      reciterSelect.value = currentReciter;
     }
 
     function renderOfflineState() {
       const count = offlineBlobUrls.size;
+      const r = RECITERS[currentReciter];
+      reciterCounts[currentReciter] = count;
+      renderReciterOptions();
+      playerSub.textContent = `Qori: ${r.name}`;
       if (count >= TOTAL_VERSES) {
         offlineBar.classList.add("done");
-        offlineTitle.textContent = "✅ Offline tayyor";
-        offlineText.textContent = `Barcha ${TOTAL_VERSES} oyat audiosi telefonda saqlangan — internetsiz ham ishlaydi.`;
+        offlineTitle.textContent = `✅ Offline tayyor — ${r.short}`;
+        offlineText.textContent = `${r.short} qiroatidagi barcha ${TOTAL_VERSES} oyat telefonda saqlangan — internetsiz ham ishlaydi.`;
         downloadAllBtn.style.display = "none";
         offlineProgress.style.display = "none";
       } else if (!isDownloading) {
         offlineBar.classList.remove("done");
-        offlineTitle.textContent = "Offline rejim";
+        offlineTitle.textContent = `Offline rejim — ${r.short}`;
         offlineText.textContent = count > 0
           ? `${count} / ${TOTAL_VERSES} oyat yuklangan. Qolganini yuklab oling — internetsiz ham eshitasiz.`
-          : "Audiolarni telefonga yuklab olsangiz, internetsiz ham eshitasiz (~11 MB).";
+          : `${r.short} audiolarini telefonga yuklab olsangiz, internetsiz ham eshitasiz (${r.size}).`;
         downloadAllBtn.style.display = "";
         downloadAllBtn.disabled = false;
         downloadAllBtn.textContent = count > 0 ? "📥 Qolganini yuklab olish" : "📥 Barcha audiolarni yuklab olish";
       }
     }
 
+    // Har bir qori uchun keshda nechta fayl borligini sanash (blob o'qimasdan — tez)
+    async function countAllReciters() {
+      try {
+        const cache = await caches.open(AUDIO_CACHE);
+        const urls = (await cache.keys()).map(k => k.url);
+        Object.entries(RECITERS).forEach(([id, r]) => {
+          if (id === currentReciter) return;
+          reciterCounts[id] = urls.filter(u => u.includes(`/${r.folder}/056`)).length;
+        });
+      } catch (e) {}
+    }
+
     async function loadCachedAudio() {
       if (!("caches" in window)) {
         offlineText.textContent = "Bu brauzer offline saqlashni qo'llab-quvvatlamaydi.";
         downloadAllBtn.style.display = "none";
+        renderReciterOptions();
         return;
       }
+      const reciterId = currentReciter;
+      const map = new Map();
       try {
         const cache = await caches.open(AUDIO_CACHE);
         for (let v = 1; v <= TOTAL_VERSES; v++) {
-          const res = await cache.match(getAudioUrl(v));
-          if (res && res.ok) await rememberBlob(v, res);
+          const res = await cache.match(getAudioUrl(v, reciterId));
+          if (res && res.ok) await rememberBlob(v, res, map);
         }
       } catch (e) {}
+      if (reciterId !== currentReciter) {
+        map.forEach(u => URL.revokeObjectURL(u)); // bu orada qori almashtirilgan
+        return;
+      }
+      offlineBlobUrls.forEach(u => URL.revokeObjectURL(u));
+      offlineBlobUrls = map;
+      await countAllReciters();
       renderOfflineState();
+    }
+
+    // Qorini almashtirish: eski qori fayllari xotiradan bo'shatiladi, yangisi keshdan yuklanadi
+    async function switchReciter(reciterId) {
+      if (!RECITERS[reciterId] || reciterId === currentReciter) return;
+      currentReciter = reciterId;
+      offlineBlobUrls.forEach(u => URL.revokeObjectURL(u));
+      offlineBlobUrls = new Map();
+      renderOfflineState();
+      await loadCachedAudio();
     }
 
     async function downloadAllAudio() {
       if (isDownloading) return;
       isDownloading = true;
       downloadAllBtn.disabled = true;
+      reciterSelect.disabled = true; // yuklash tugaguncha qori almashtirilmaydi
       offlineProgress.style.display = "block";
       if (navigator.storage && navigator.storage.persist) {
         navigator.storage.persist().catch(() => {});
@@ -780,7 +851,7 @@
         const update = () => {
           const done = offlineBlobUrls.size;
           offlineProgressFill.style.width = `${Math.round((done / TOTAL_VERSES) * 100)}%`;
-          offlineTitle.textContent = "Yuklanmoqda…";
+          offlineTitle.textContent = `Yuklanmoqda — ${RECITERS[currentReciter].short}…`;
           offlineText.textContent = `${done} / ${TOTAL_VERSES} oyat yuklandi`;
           downloadAllBtn.textContent = `⏳ ${Math.round((done / TOTAL_VERSES) * 100)}%`;
         };
@@ -813,6 +884,7 @@
       }
 
       isDownloading = false;
+      reciterSelect.disabled = false;
       offlineProgress.style.display = "none";
       renderOfflineState();
       if (failed > 0 && offlineBlobUrls.size < TOTAL_VERSES) {
@@ -1002,7 +1074,7 @@
 
     const SETTINGS_KEY = "voqea_settings";
     const settings = Object.assign(
-      { repeat: 1, pause: 0, rate: 1, hide: false },
+      { repeat: 1, pause: 0, rate: 1, hide: false, reciter: currentReciter },
       (() => { try { return JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {}; } catch (e) { return {}; } })()
     );
     function saveSettings() {
@@ -1020,6 +1092,24 @@
       });
     }
     renderSpeedButtons();
+
+    reciterSelect.addEventListener("change", async () => {
+      settings.reciter = reciterSelect.value;
+      saveSettings();
+      const v = currentVerse;
+      const wasPlaying = v !== null && !audio.paused && !inGap;
+      await switchReciter(settings.reciter);
+      // Ijro davom etayotgan bo'lsa — shu oyat yangi qori ovozida qaytadan boshlanadi
+      if (v !== null && currentVerse === v && !inGap) {
+        if (wasPlaying) {
+          playVerseAudio(v);
+        } else {
+          audio.src = resolveAudioSrc(v);
+          applyRate();
+          updateMediaSession();
+        }
+      }
+    });
 
     repeatSelect.addEventListener("change", () => {
       settings.repeat = parseInt(repeatSelect.value, 10) || 1;
@@ -1310,7 +1400,7 @@
       try {
         navigator.mediaSession.metadata = new MediaMetadata({
           title: `${currentVerse}-oyat`,
-          artist: "Mishary Rashid Alafasy",
+          artist: RECITERS[currentReciter].name,
           album: "Voqea surasi (56)",
           artwork: [
             { src: "icon-192.png", sizes: "192x192", type: "image/png" },
