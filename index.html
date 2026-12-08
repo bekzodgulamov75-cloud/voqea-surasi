@@ -2397,7 +2397,16 @@
     }
 
     document.getElementById("playRangeBtn").addEventListener("click", playSelectedRange);
-    [startSelect, endSelect, startPart, endPart].forEach(sel => sel.addEventListener("change", setIdleStatus));
+    // Qism yoki oyat o'zgartirilsa: ketayotgan audio to'xtaydi, sahifa tanlangan oyatga o'tadi,
+    // pleyerdagi ▶️ bosilganda yangi oraliq boshlanadi
+    function onRangeSelectionChanged() {
+      if (currentVerse !== null) stopAudio();
+      else setIdleStatus();
+      const [s] = getSelectedRange();
+      const card = document.getElementById(`verse-${s}`);
+      if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    [startSelect, endSelect, startPart, endPart].forEach(sel => sel.addEventListener("change", onRangeSelectionChanged));
     setIdleStatus();
 
     function formatArabicWords(arText) {
