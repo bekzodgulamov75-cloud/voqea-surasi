@@ -782,8 +782,22 @@
 
 
     if ("serviceWorker" in navigator) {
+      // Yangi versiya o'rnatilganda sahifa o'zi yangilanadi (audio o'ynamayotgan bo'lsa)
+      const hadController = !!navigator.serviceWorker.controller;
+      let reloading = false;
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (!hadController || reloading) return;
+        if (typeof audio !== "undefined" && !audio.paused) return; // ijro bo'layotganda xalaqit bermaymiz
+        reloading = true;
+        location.reload();
+      });
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
+        navigator.serviceWorker.register("./sw.js").then((reg) => {
+          // Ilova qayta ochilganda (fondan qaytganda) yangi versiya bormi — tekshiriladi
+          document.addEventListener("visibilitychange", () => {
+            if (document.visibilityState === "visible") reg.update().catch(() => {});
+          });
+        }).catch(() => {});
       });
     }
 
