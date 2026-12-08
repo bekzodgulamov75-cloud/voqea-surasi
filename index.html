@@ -92,6 +92,27 @@
       color: var(--text);
     }
 
+    .range-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 12px;
+    }
+
+    .range-bar .range-field {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 4px;
+      font-size: 12.5px;
+      min-width: 0;
+    }
+
+    .range-bar .range-field select {
+      width: 100%;
+      min-width: 0;
+    }
+
     .btn {
       border: 1px solid var(--border);
       background: #fff;
@@ -649,14 +670,24 @@
     </div>
     <div class="sheet-body">
       <div class="range-bar">
-        <label>
-          Qaysi oyatdan:
-          <select id="startVerse"></select>
-        </label>
-        <label>
-          Qaysi oyatgacha:
-          <select id="endVerse"></select>
-        </label>
+        <div class="range-grid">
+          <label class="range-field">
+            <span>Qaysi qismdan</span>
+            <select id="startPart"></select>
+          </label>
+          <label class="range-field">
+            <span>Qaysi qismgacha</span>
+            <select id="endPart"></select>
+          </label>
+          <label class="range-field">
+            <span>Qaysi oyatdan</span>
+            <select id="startVerse"></select>
+          </label>
+          <label class="range-field">
+            <span>Qaysi oyatgacha</span>
+            <select id="endVerse"></select>
+          </label>
+        </div>
         <button class="btn btn-primary" id="playRangeBtn">▶ Belgilangan oraliqni eshitish</button>
         <label class="check-label">
           <input type="checkbox" id="rangeLoopCheckbox" />
@@ -907,6 +938,48 @@
     }
     startSelect.value = 1;
     endSelect.value = 10;
+
+    // ===== Qismdan qismgacha: tanlanganda oyat oralig'i avtomatik to'ldiriladi =====
+    const startPart = document.getElementById("startPart");
+    const endPart = document.getElementById("endPart");
+    const PART_RANGES = SECTIONS.map(sec => [sec.verses[0][0], sec.verses[sec.verses.length - 1][0]]);
+    [startPart, endPart].forEach(sel => {
+      sel.add(new Option("Tanlang", ""));
+      PART_RANGES.forEach(([a, b], i) => sel.add(new Option(`${i + 1}-qism (${a}–${b})`, i)));
+    });
+
+    function syncPartsFromVerses() {
+      const s = parseInt(startSelect.value, 10);
+      const e = parseInt(endSelect.value, 10);
+      const si = PART_RANGES.findIndex(([a]) => a === s);
+      const ei = PART_RANGES.findIndex(([, b]) => b === e);
+      startPart.value = si >= 0 ? String(si) : "";
+      endPart.value = ei >= 0 ? String(ei) : "";
+    }
+
+    startPart.addEventListener("change", () => {
+      if (startPart.value === "") return;
+      const si = parseInt(startPart.value, 10);
+      startSelect.value = PART_RANGES[si][0];
+      const ei = endPart.value === "" ? -1 : parseInt(endPart.value, 10);
+      if (ei < si) {
+        endPart.value = String(si);
+        endSelect.value = PART_RANGES[si][1];
+      }
+    });
+    endPart.addEventListener("change", () => {
+      if (endPart.value === "") return;
+      const ei = parseInt(endPart.value, 10);
+      endSelect.value = PART_RANGES[ei][1];
+      const si = startPart.value === "" ? -1 : parseInt(startPart.value, 10);
+      if (si < 0 || si > ei) {
+        startPart.value = String(ei);
+        startSelect.value = PART_RANGES[ei][0];
+      }
+    });
+    startSelect.addEventListener("change", syncPartsFromVerses);
+    endSelect.addEventListener("change", syncPartsFromVerses);
+    syncPartsFromVerses();
 
     const audio = new Audio();
     audio.crossOrigin = "anonymous";
