@@ -385,6 +385,91 @@
       user-select: none;
     }
 
+    /* ===== Pastdan ochiladigan sozlamalar paneli ===== */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 190;
+    }
+
+    .sheet {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      max-width: 860px;
+      margin: 0 auto;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      border-radius: 20px 20px 0 0;
+      box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.2);
+      transform: translateY(105%);
+      transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+      z-index: 200;
+    }
+
+    body.sheet-open .sheet { transform: translateY(0); }
+    body.sheet-open .sheet-backdrop { opacity: 1; pointer-events: auto; }
+    body.sheet-open { overflow: hidden; }
+
+    .sheet-head {
+      padding: 8px 16px 6px;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    .sheet-handle {
+      width: 42px;
+      height: 5px;
+      border-radius: 3px;
+      background: #cfcac0;
+      margin: 0 auto 8px;
+    }
+
+    .sheet-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sheet-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .sheet-close {
+      border: 0;
+      background: #e9e6de;
+      color: var(--text);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .sheet-body {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 6px 14px 18px;
+    }
+
+    .sheet-body .range-bar,
+    .sheet-body .settings-bar {
+      margin-bottom: 12px;
+    }
+
+    .p-btn-settings {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
     .sticky-player {
       position: fixed;
       left: 0;
@@ -422,7 +507,7 @@
     .player-controls {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
 
     .p-btn {
@@ -452,68 +537,6 @@
   </header>
 
   <div class="container">
-    <div class="range-bar">
-      <label>
-        Qaysi oyatdan:
-        <select id="startVerse"></select>
-      </label>
-      <label>
-        Qaysi oyatgacha:
-        <select id="endVerse"></select>
-      </label>
-      <button class="btn btn-primary" id="playRangeBtn">▶ Belgilangan oraliqni eshitish</button>
-      <label class="check-label">
-        <input type="checkbox" id="rangeLoopCheckbox" />
-        Takrorlash
-      </label>
-    </div>
-
-    <div class="settings-bar">
-      <div class="settings-title">🎯 Yodlash sozlamalari</div>
-      <div class="settings-grid">
-        <label>
-          Qori:
-          <select id="reciterSelect">
-            <option value="alafasy">Alafasy</option>
-            <option value="husary">Husoriy</option>
-            <option value="minshawi">Minshoviy</option>
-          </select>
-        </label>
-        <label>
-          Har oyatni:
-          <select id="repeatSelect">
-            <option value="1">1 marta</option>
-            <option value="3">3 marta</option>
-            <option value="5">5 marta</option>
-            <option value="7">7 marta</option>
-            <option value="10">10 marta</option>
-          </select>
-        </label>
-        <label>
-          Keyin pauza:
-          <select id="pauseSelect">
-            <option value="0">Yo‘q</option>
-            <option value="2">2 soniya</option>
-            <option value="3">3 soniya</option>
-            <option value="5">5 soniya</option>
-            <option value="8">8 soniya</option>
-          </select>
-        </label>
-        <div class="speed-group">
-          Tezlik:
-          <div class="seg" id="speedGroup">
-            <button class="seg-btn" data-rate="0.75">0.75×</button>
-            <button class="seg-btn" data-rate="1">1×</button>
-            <button class="seg-btn" data-rate="1.25">1.25×</button>
-          </div>
-        </div>
-        <label class="check-label hide-toggle">
-          <input type="checkbox" id="hideModeCb" />
-          🙈 Tekshirish rejimi — arabcha matnni yashirish
-        </label>
-      </div>
-    </div>
-
     <div class="offline-bar" id="offlineBar">
       <div class="offline-info">
         <strong id="offlineTitle">Offline rejim</strong><br />
@@ -526,6 +549,80 @@
     <div id="sectionsContainer"></div>
   </div>
 
+  <div class="sheet-backdrop" id="sheetBackdrop"></div>
+  <div class="sheet" id="settingsSheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-head" id="sheetHead">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title-row">
+        <span class="sheet-title" id="sheetTitle">⚙️ Sozlamalar</span>
+        <button class="sheet-close" id="sheetCloseBtn" aria-label="Yopish">✕</button>
+      </div>
+    </div>
+    <div class="sheet-body">
+      <div class="range-bar">
+        <label>
+          Qaysi oyatdan:
+          <select id="startVerse"></select>
+        </label>
+        <label>
+          Qaysi oyatgacha:
+          <select id="endVerse"></select>
+        </label>
+        <button class="btn btn-primary" id="playRangeBtn">▶ Belgilangan oraliqni eshitish</button>
+        <label class="check-label">
+          <input type="checkbox" id="rangeLoopCheckbox" />
+          Takrorlash
+        </label>
+      </div>
+
+      <div class="settings-bar">
+        <div class="settings-title">🎯 Yodlash sozlamalari</div>
+        <div class="settings-grid">
+          <label>
+            Qori:
+            <select id="reciterSelect">
+              <option value="alafasy">Alafasy</option>
+              <option value="husary">Husoriy</option>
+              <option value="minshawi">Minshoviy</option>
+            </select>
+          </label>
+          <label>
+            Har oyatni:
+            <select id="repeatSelect">
+              <option value="1">1 marta</option>
+              <option value="3">3 marta</option>
+              <option value="5">5 marta</option>
+              <option value="7">7 marta</option>
+              <option value="10">10 marta</option>
+            </select>
+          </label>
+          <label>
+            Keyin pauza:
+            <select id="pauseSelect">
+              <option value="0">Yo‘q</option>
+              <option value="2">2 soniya</option>
+              <option value="3">3 soniya</option>
+              <option value="5">5 soniya</option>
+              <option value="8">8 soniya</option>
+            </select>
+          </label>
+          <div class="speed-group">
+            Tezlik:
+            <div class="seg" id="speedGroup">
+              <button class="seg-btn" data-rate="0.75">0.75×</button>
+              <button class="seg-btn" data-rate="1">1×</button>
+              <button class="seg-btn" data-rate="1.25">1.25×</button>
+            </div>
+          </div>
+          <label class="check-label hide-toggle">
+            <input type="checkbox" id="hideModeCb" />
+            🙈 Tekshirish rejimi — arabcha matnni yashirish
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="sticky-player">
     <div class="player-info">
       <div class="player-status" id="playerStatus">Audio tayyor — istalgan oyatni bosing</div>
@@ -533,9 +630,10 @@
     </div>
     <div class="player-controls">
       <button class="p-btn" id="prevBtn" aria-label="Oldingi oyat">⏮</button>
-      <button class="p-btn" id="togglePlayBtn" aria-label="Pauza / Davom">⏯</button>
+      <button class="p-btn" id="togglePlayBtn" aria-label="Eshitish">▶️</button>
       <button class="p-btn" id="nextBtn" aria-label="Keyingi oyat">⏭</button>
       <button class="p-btn" id="stopBtn" aria-label="To‘xtatish">■</button>
+      <button class="p-btn p-btn-settings" id="settingsBtn" aria-label="Sozlamalar">⚙️</button>
     </div>
   </div>
 
@@ -1390,6 +1488,14 @@
     }
 
     togglePlayBtn.addEventListener("click", togglePlay);
+
+    // O'ynatish tugmasi belgisi: ijro bo'layotganda ⏸️ (pauza qilish), to'xtaganda ▶️ (davom ettirish)
+    function syncPlayIcon() {
+      const playing = !audio.paused && !audio.ended;
+      togglePlayBtn.textContent = playing ? "⏸️" : "▶️";
+      togglePlayBtn.setAttribute("aria-label", playing ? "Pauza" : "Eshitish");
+    }
+    ["play", "playing", "pause", "ended", "emptied"].forEach(ev => audio.addEventListener(ev, syncPlayIcon));
     stopBtn.addEventListener("click", stopAudio);
     prevBtn.addEventListener("click", () => stepVerse(-1));
     nextBtn.addEventListener("click", () => stepVerse(1));
@@ -1513,6 +1619,47 @@
       });
 
       sectionsContainer.appendChild(secEl);
+    });
+
+    // ===== Sozlamalar paneli (pastdan ochiladi) =====
+    const settingsSheet = document.getElementById("settingsSheet");
+    const sheetHead = document.getElementById("sheetHead");
+    const settingsBtn = document.getElementById("settingsBtn");
+
+    function openSheet() {
+      settingsSheet.style.transform = "";
+      document.body.classList.add("sheet-open");
+    }
+    function closeSheet() {
+      settingsSheet.style.transform = "";
+      document.body.classList.remove("sheet-open");
+    }
+    settingsBtn.addEventListener("click", () => {
+      document.body.classList.contains("sheet-open") ? closeSheet() : openSheet();
+    });
+    document.getElementById("sheetCloseBtn").addEventListener("click", closeSheet);
+    document.getElementById("sheetBackdrop").addEventListener("click", closeSheet);
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
+    // Oraliqni eshitish bosilganda panel yopiladi — oyatlar ko'rinib tursin
+    document.getElementById("playRangeBtn").addEventListener("click", closeSheet);
+
+    // Panel tepasini pastga surib yopish
+    let dragStartY = null;
+    sheetHead.addEventListener("touchstart", (e) => {
+      dragStartY = e.touches[0].clientY;
+      settingsSheet.style.transition = "none";
+    }, { passive: true });
+    sheetHead.addEventListener("touchmove", (e) => {
+      if (dragStartY === null) return;
+      const dy = Math.max(0, e.touches[0].clientY - dragStartY);
+      settingsSheet.style.transform = `translateY(${dy}px)`;
+    }, { passive: true });
+    sheetHead.addEventListener("touchend", (e) => {
+      if (dragStartY === null) return;
+      const dy = e.changedTouches[0].clientY - dragStartY;
+      dragStartY = null;
+      settingsSheet.style.transition = "";
+      if (dy > 70) closeSheet(); else settingsSheet.style.transform = "";
     });
   </script>
 </body>
