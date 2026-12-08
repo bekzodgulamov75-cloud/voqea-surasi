@@ -1477,7 +1477,7 @@
       let reloading = false;
       navigator.serviceWorker.addEventListener("controllerchange", () => {
         if (!hadController || reloading) return;
-        if (typeof audio !== "undefined" && !audio.paused) return; // ijro bo'layotganda xalaqit bermaymiz
+        if (typeof currentVerse !== "undefined" && currentVerse !== null) return; // ijro davomida xalaqit bermaymiz
         reloading = true;
         location.reload();
       });
@@ -1572,6 +1572,8 @@
     const TOTAL_VERSES = 96;
     // Faqat tanlangan qori uchun: oyat raqami -> blob: URL (keshdagi fayl)
     let offlineBlobUrls = new Map();
+    let offlineBlobs = new Map();   // oyat raqami -> Blob (uzluksiz ijro uchun)
+    let mp3Info = new Map();        // oyat raqami -> MP3 kadrlar ma'lumoti
     const reciterCounts = {}; // har bir qori uchun nechta oyat yuklangan
     const offlineBar = document.getElementById("offlineBar");
     const offlineTitle = document.getElementById("offlineTitle");
@@ -1588,10 +1590,13 @@
       return offlineBlobUrls.get(verseNum) || getAudioUrl(verseNum);
     }
 
-    async function rememberBlob(verseNum, response, map = offlineBlobUrls) {
+    async function rememberBlob(verseNum, response, map = offlineBlobUrls, blobMap = offlineBlobs) {
       if (map.has(verseNum)) return;
       const blob = await response.blob();
-      if (blob.size > 0) map.set(verseNum, URL.createObjectURL(blob));
+      if (blob.size > 0) {
+        map.set(verseNum, URL.createObjectURL(blob));
+        blobMap.set(verseNum, blob);
+      }
     }
 
     function renderReciterOptions() {
@@ -1650,11 +1655,12 @@
       }
       const reciterId = currentReciter;
       const map = new Map();
+      const blobMap = new Map();
       try {
         const cache = await caches.open(AUDIO_CACHE);
         for (let v = 1; v <= TOTAL_VERSES; v++) {
           const res = await cache.match(getAudioUrl(v, reciterId));
-          if (res && res.ok) await rememberBlob(v, res, map);
+          if (res && res.ok) await rememberBlob(v, res, map, blobMap);
         }
       } catch (e) {}
       if (reciterId !== currentReciter) {
@@ -1663,8 +1669,10 @@
       }
       offlineBlobUrls.forEach(u => URL.revokeObjectURL(u));
       offlineBlobUrls = map;
+      blobMap.forEach((b, v) => { if (!offlineBlobs.has(v)) offlineBlobs.set(v, b); });
       await countAllReciters();
       renderOfflineState();
+      primeMp3Info();
     }
 
     // Qorini almashtirish: eski qori fayllari xotiradan bo'shatiladi, yangisi keshdan yuklanadi
@@ -1673,6 +1681,8 @@
       currentReciter = reciterId;
       offlineBlobUrls.forEach(u => URL.revokeObjectURL(u));
       offlineBlobUrls = new Map();
+      offlineBlobs = new Map();
+      mp3Info = new Map();
       renderOfflineState();
       await loadCachedAudio();
     }
@@ -1731,11 +1741,128 @@
 
       isDownloading = false;
       reciterSelect.disabled = false;
+      primeMp3Info();
       offlineProgress.style.display = "none";
       renderOfflineState();
       if (failed > 0 && offlineBlobUrls.size < TOTAL_VERSES) {
         offlineText.textContent = `${failed} ta oyat yuklanmadi (internetni tekshiring). Tugmani qayta bosing.`;
       }
+    }
+
+    // ===== MP3 kadrlarini o'qish (uzluksiz ijro uchun) =====
+    // Ekran qulflanganda iOS yangi faylga o'tishga ruxsat bermaydi. Shuning uchun tanlangan
+    // oyatlar (takror va pauzalari bilan) bitta uzluksiz MP3 qilib yig'iladi.
+    const MP3_BR1 = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320];
+    const MP3_BR2 = [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160];
+    const MP3_SR = { 3: [44100, 48000, 32000], 2: [22050, 24000, 16000], 0: [11025, 12000, 8000] };
+
+    function mp3FrameAt(b, p) {
+      if (p + 4 > b.length || b[p] !== 0xFF || (b[p + 1] & 0xE0) !== 0xE0) return null;
+      const ver = (b[p + 1] >> 3) & 3, layer = (b[p + 1] >> 1) & 3;
+      const bi = b[p + 2] >> 4, si = (b[p + 2] >> 2) & 3, pad = (b[p + 2] >> 1) & 1, mode = b[p + 3] >> 6;
+      if (ver === 1 || layer !== 1 || bi === 0 || bi === 15 || si === 3) return null;
+      const mpeg1 = ver === 3;
+      const br = (mpeg1 ? MP3_BR1 : MP3_BR2)[bi] * 1000;
+      const sr = MP3_SR[ver][si];
+      return {
+        len: Math.floor((mpeg1 ? 144 : 72) * br / sr) + pad,
+        sr, br, mpeg1,
+        spf: mpeg1 ? 1152 : 576,
+        side: mpeg1 ? (mode === 3 ? 17 : 32) : (mode === 3 ? 9 : 17)
+      };
+    }
+
+    async function parseMp3Blob(blob) {
+      const b = new Uint8Array(await blob.arrayBuffer());
+      let p = 0;
+      if (b.length > 10 && b[0] === 0x49 && b[1] === 0x44 && b[2] === 0x33) {
+        p = 10 + (((b[6] & 0x7f) << 21) | ((b[7] & 0x7f) << 14) | ((b[8] & 0x7f) << 7) | (b[9] & 0x7f));
+        if (b[5] & 0x10) p += 10;
+      }
+      let end = b.length;
+      if (end - 128 >= p && b[end - 128] === 0x54 && b[end - 127] === 0x41 && b[end - 126] === 0x47) end -= 128;
+      const limit = Math.min(end, p + 65536);
+      while (p < limit && !(mp3FrameAt(b, p) && mp3FrameAt(b, p + mp3FrameAt(b, p).len))) p++;
+      let start = p, frames = 0, hdr = null, ref = null;
+      while (p + 4 <= end) {
+        const f = mp3FrameAt(b, p);
+        if (!f || p + f.len > end) break;
+        if (!ref) {
+          ref = f;
+          hdr = b.slice(p, p + 4);
+          const o = p + 4 + f.side;
+          const tag = String.fromCharCode(b[o], b[o + 1], b[o + 2], b[o + 3]);
+          const vbri = String.fromCharCode(b[p + 36], b[p + 37], b[p + 38], b[p + 39]);
+          if (tag === "Xing" || tag === "Info" || vbri === "VBRI") { p += f.len; start = p; continue; }
+        } else if (f.sr !== ref.sr || f.mpeg1 !== ref.mpeg1) break;
+        frames++;
+        p += f.len;
+      }
+      if (!ref || frames < 2) return null;
+      return {
+        blob, start, end: p, frames,
+        sr: ref.sr, spf: ref.spf, br: ref.br, mpeg1: ref.mpeg1, hdr,
+        key: `${hdr[1] & 0x1E}-${(hdr[2] >> 2) & 3}-${hdr[3] >> 6}`
+      };
+    }
+
+    // Keshdagi barcha oyatlar oldindan tahlil qilinadi — ▶️ bosilganda darhol boshlanishi uchun
+    let primeRunning = false;
+    async function primeMp3Info() {
+      if (primeRunning) return;
+      primeRunning = true;
+      try {
+        for (let v = 1; v <= TOTAL_VERSES; v++) {
+          const blob = offlineBlobs.get(v);
+          if (!blob || mp3Info.has(v)) continue;
+          const reciter = currentReciter;
+          const info = await parseMp3Blob(blob).catch(() => null);
+          if (info && reciter === currentReciter && offlineBlobs.get(v) === blob) mp3Info.set(v, info);
+        }
+      } finally {
+        primeRunning = false;
+      }
+    }
+
+    // Kerakli oyatlarni tayyorlash: keshda bo'lmasa internetdan yuklab, keshga ham saqlaydi
+    async function ensureMp3Info(verses, onProgress) {
+      const reciter = currentReciter;
+      let done = 0, next = 0, netFail = false, parseFail = false, fetched = 0;
+      let cache = null;
+      try { if ("caches" in window) cache = await caches.open(AUDIO_CACHE); } catch (e) {}
+      const worker = async () => {
+        while (next < verses.length) {
+          const v = verses[next++];
+          let blob = offlineBlobs.get(v);
+          if (!blob) {
+            const url = getAudioUrl(v, reciter);
+            for (let attempt = 0; attempt < 2 && !blob; attempt++) {
+              try {
+                const res = await fetch(url, { mode: "cors" });
+                if (res.ok && res.status === 200) {
+                  if (cache) await cache.put(url, res.clone()).catch(() => {});
+                  const b = await res.blob();
+                  if (b.size > 0) blob = b;
+                }
+              } catch (e) {}
+            }
+            if (reciter !== currentReciter) return;
+            if (!blob) { netFail = true; onProgress(++done, verses.length); continue; }
+            if (!offlineBlobs.has(v)) {
+              offlineBlobs.set(v, blob);
+              offlineBlobUrls.set(v, URL.createObjectURL(blob));
+              fetched++;
+            }
+          }
+          const info = await parseMp3Blob(blob).catch(() => null);
+          if (reciter !== currentReciter) return;
+          if (info) mp3Info.set(v, info); else parseFail = true;
+          onProgress(++done, verses.length);
+        }
+      };
+      await Promise.all([worker(), worker(), worker(), worker()]);
+      if (fetched && reciter === currentReciter && !isDownloading) renderOfflineState();
+      return { ok: !netFail && !parseFail && reciter === currentReciter, netFail };
     }
 
     downloadAllBtn.addEventListener("click", downloadAllAudio);
@@ -1845,9 +1972,15 @@
       let lastEnergy = 0;
 
       const updateActiveWord = () => {
-        if (audio.paused) return;
-        const dur = audio.duration;
-        const cur = audio.currentTime || 0;
+        if (audio.paused || engine === "loading") return;
+        let dur = audio.duration;
+        let cur = audio.currentTime || 0;
+        if (engine === "seq") {
+          const s = seqSegs[seqSegIdx];
+          if (!s || s.v !== verseNum) return;
+          dur = s.end - s.start;
+          cur = seqTime() - s.start;
+        }
 
         let idx = 0;
         if (dur && isFinite(dur) && dur > 0) {
@@ -1943,6 +2076,15 @@
       settings.reciter = reciterSelect.value;
       saveSettings();
       const v = currentVerse;
+      if (engine === "seq" || engine === "loading") {
+        const wasPaused = audio.paused && engine === "seq";
+        if (!wasPaused) audio.pause();
+        await switchReciter(settings.reciter);
+        if (currentVerse === null) return;
+        if (wasPaused) { needsRebuild = true; updateMediaSession(); }
+        else startSequence(queueIndex);
+        return;
+      }
       const wasPlaying = v !== null && !audio.paused && !inGap;
       await switchReciter(settings.reciter);
       // Ijro davom etayotgan bo'lsa — shu oyat yangi qori ovozida qaytadan boshlanadi
@@ -1960,10 +2102,12 @@
     repeatSelect.addEventListener("change", () => {
       settings.repeat = parseInt(repeatSelect.value, 10) || 1;
       saveSettings();
+      if (repeatSingleVerse === null) rebuildSequence();
     });
     pauseSelect.addEventListener("change", () => {
       settings.pause = parseInt(pauseSelect.value, 10) || 0;
       saveSettings();
+      rebuildSequence();
     });
     speedGroup.addEventListener("click", (e) => {
       const b = e.target.closest(".seg-btn");
@@ -2078,6 +2222,8 @@
     let afterGap = null;       // pauzadan keyin nima qilinadi
 
     function playVerseAudio(vNum) {
+      engine = "legacy";
+      audio.loop = false;
       inGap = false;
       afterGap = null;
       currentVerse = vNum;
@@ -2089,6 +2235,192 @@
       highlightVerse(vNum);
       updateStatus();
       updateMediaSession();
+    }
+
+    // ===== Uzluksiz ijro (bitta MP3: oyatlar + takrorlar + pauzalar) =====
+    let engine = null;          // "seq" | "loading" | "legacy" | null
+    let seqUrl = null;
+    let seqSegs = [];           // [{v, qi, rep, start, end}] — soniyalarda
+    let seqTotal = 0;
+    let seqSegIdx = -1;
+    let seqToken = 0;
+    let pendingSeek = 0;
+    let needsRebuild = false;
+    const silenceMp3Cache = new Map();
+
+    function silenceMp3(info, frames) {
+      const key = `${info.key}:${info.br}:${frames}`;
+      if (silenceMp3Cache.has(key)) return silenceMp3Cache.get(key);
+      const len = Math.floor((info.mpeg1 ? 144 : 72) * info.br / info.sr);
+      const frame = new Uint8Array(len);
+      frame[0] = info.hdr[0];
+      frame[1] = info.hdr[1] | 1;        // CRC yo'q
+      frame[2] = info.hdr[2] & ~0x02;    // padding yo'q
+      frame[3] = info.hdr[3];
+      const all = new Uint8Array(len * frames);
+      for (let i = 0; i < frames; i++) all.set(frame, i * len);
+      const blob = new Blob([all]);
+      silenceMp3Cache.set(key, blob);
+      return blob;
+    }
+
+    function buildSequence() {
+      if (!queue.length) return null;
+      const ref = mp3Info.get(queue[0]);
+      if (!ref) return null;
+      for (const v of queue) {
+        const info = mp3Info.get(v);
+        if (!info || info.key !== ref.key) return null;
+      }
+      const loopAll = repeatSingleVerse !== null || (isRangeMode && rangeLoopCheckbox.checked);
+      const reps = repeatSingleVerse !== null ? 1 : Math.max(1, settings.repeat);
+      const fdur = ref.spf / ref.sr;
+      // Pauza tezlikka moslanadi — haqiqiy vaqtda aynan tanlangan soniya bo'lishi uchun
+      const gapFrames = settings.pause > 0 ? Math.max(1, Math.round((settings.pause * settings.rate) / fdur)) : 0;
+      const gap = gapFrames ? silenceMp3(ref, gapFrames) : null;
+      const parts = [], segs = [];
+      let t = 0;
+      queue.forEach((v, qi) => {
+        const info = mp3Info.get(v);
+        const d = info.frames * fdur;
+        for (let r = 0; r < reps; r++) {
+          parts.push(info.blob.slice(info.start, info.end));
+          segs.push({ v, qi, rep: r, start: t, end: t + d });
+          t += d;
+          const isLast = qi === queue.length - 1 && r === reps - 1;
+          if (gap && (!isLast || loopAll)) {
+            parts.push(gap);
+            t += gapFrames * fdur;
+          }
+        }
+      });
+      return { blob: new Blob(parts, { type: "audio/mpeg" }), segs, total: t, loop: loopAll };
+    }
+
+    function seqScale() {
+      const d = audio.duration;
+      if (d && isFinite(d) && seqTotal > 0 && Math.abs(d / seqTotal - 1) < 0.08) return d / seqTotal;
+      return 1;
+    }
+    function seqTime() {
+      return (audio.currentTime || 0) / seqScale();
+    }
+
+    function enterSegment(i) {
+      const s = seqSegs[i];
+      if (!s) return;
+      seqSegIdx = i;
+      inGap = false;
+      currentVerse = s.v;
+      queueIndex = s.qi;
+      repeatCounter = s.rep;
+      highlightVerse(s.v);
+      updateStatus();
+      updateMediaSession();
+      syncPlayIcon();
+    }
+
+    function seqSync() {
+      if (engine !== "seq" || pendingSeek || !seqSegs.length) return;
+      const t = seqTime();
+      let i = seqSegs.length - 1;
+      while (i > 0 && seqSegs[i].start > t + 0.02) i--;
+      if (i !== seqSegIdx) enterSegment(i);
+      const gap = t > seqSegs[i].end + 0.05;
+      if (gap !== inGap) {
+        inGap = gap;
+        if (gap) {
+          clearWordHighlights();
+          playerStatus.textContent = `🗣 Takrorlang · ${settings.pause} s`;
+        } else {
+          updateStatus();
+          if (!audio.paused) startWordProgression(currentVerse);
+        }
+      }
+    }
+
+    function playComposite(startIdx) {
+      const seq = buildSequence();
+      if (!seq) return false;
+      const oldUrl = seqUrl;
+      seqUrl = URL.createObjectURL(seq.blob);
+      seqSegs = seq.segs;
+      seqTotal = seq.total;
+      seqSegIdx = -1;
+      engine = "seq";
+      inGap = false;
+      afterGap = null;
+      needsRebuild = false;
+      let first = seqSegs.findIndex(s => s.qi === startIdx);
+      if (first < 0) first = 0;
+      pendingSeek = first > 0 ? seqSegs[first].start : 0;
+      audio.loop = seq.loop;
+      audio.src = seqUrl;
+      if (oldUrl) URL.revokeObjectURL(oldUrl);
+      applyRate();
+      audio.play().catch(() => {});
+      enterSegment(first);
+      return true;
+    }
+
+    function legacyStart(startIdx) {
+      engine = "legacy";
+      audio.loop = false;
+      queueIndex = startIdx;
+      startCurrentInQueue();
+    }
+
+    // Navbatni boshlash: tayyor bo'lsa darhol, bo'lmasa avval yuklab/tahlil qilib
+    function startSequence(startIdx = 0) {
+      const token = ++seqToken;
+      needsRebuild = false;
+      if (startIdx >= queue.length) startIdx = 0;
+      const need = [...new Set(queue)].filter(v => !mp3Info.has(v));
+      if (!need.length) {
+        if (!playComposite(startIdx)) legacyStart(startIdx);
+        return;
+      }
+      // iOS: foydalanuvchi bosgan paytda audio "ochiladi" (jim ovoz bilan), keyin tayyor MP3 qo'yiladi
+      engine = "loading";
+      inGap = true;
+      afterGap = null;
+      pendingSeek = 0;
+      currentVerse = queue[startIdx];
+      queueIndex = startIdx;
+      repeatCounter = 0;
+      clearWordHighlights();
+      playerStatus.textContent = "⏳ Tayyorlanmoqda…";
+      audio.loop = true;
+      audio.src = getSilenceUrl(1);
+      audio.playbackRate = 1;
+      audio.play().catch(() => {});
+      updateMediaSession();
+      syncPlayIcon();
+      ensureMp3Info(need, (d, n) => {
+        if (token === seqToken && n > 1) playerStatus.textContent = `⏳ Yuklanmoqda ${d}/${n}`;
+      }).then(res => {
+        if (token !== seqToken) return;
+        if (res.ok && playComposite(startIdx)) return;
+        if (res.netFail) {
+          stopAudio();
+          playerStatus.textContent = "Audio yuklanmadi — internet yo‘q";
+          return;
+        }
+        legacyStart(startIdx);
+      });
+    }
+
+    // Sozlama o'zgarsa (takror, pauza, qori, aylanish) — joriy oyatdan qayta yig'iladi
+    function rebuildSequence() {
+      if (engine !== "seq" && engine !== "loading") return;
+      if (audio.paused && engine === "seq") { needsRebuild = true; return; }
+      startSequence(queueIndex);
+    }
+
+    function resumePlayback() {
+      if (currentVerse === null) return;
+      if (needsRebuild) { startSequence(queueIndex); return; }
+      audio.play().catch(() => {});
     }
 
     function updateStatus() {
@@ -2115,7 +2447,7 @@
       resetPlayback();
       queue = [verseNum];
       queueIndex = 0;
-      startCurrentInQueue();
+      startSequence(0);
     }
 
     function playSection(start, end) {
@@ -2123,7 +2455,7 @@
       queue = [];
       for (let i = start; i <= end; i++) queue.push(i);
       queueIndex = 0;
-      startCurrentInQueue();
+      startSequence(0);
     }
 
     function startCurrentInQueue() {
@@ -2146,7 +2478,7 @@
       document.querySelectorAll(".loop-one-cb").forEach(cb => {
         cb.checked = cb.closest(".verse-card").id === `verse-${num}`;
       });
-      playVerseAudio(num);
+      startSequence(0);
     }
 
     // Oyat tugagach: kerak bo'lsa pauza qilib, keyin takrorlash yoki keyingi oyat
@@ -2170,6 +2502,10 @@
     }
 
     audio.addEventListener("loadedmetadata", () => {
+      if (engine === "seq" && pendingSeek) {
+        try { audio.currentTime = pendingSeek * seqScale(); } catch (e) {}
+        pendingSeek = 0;
+      }
       if (!isWordSyncActive()) return;
       applyRate();
       const playingCard = document.querySelector(".verse-card.playing");
@@ -2198,6 +2534,7 @@
     });
 
     audio.addEventListener("timeupdate", () => {
+      seqSync();
       if (!isWordSyncActive()) return;
       const playingCard = document.querySelector(".verse-card.playing");
       if (playingCard && !audio.paused && !wordHighlightTimer) {
@@ -2207,6 +2544,8 @@
     });
 
     audio.addEventListener("ended", () => {
+      if (engine === "seq") { stopAudio(); return; }
+      if (engine === "loading") return;
       if (inGap) {
         const action = afterGap;
         inGap = false;
@@ -2241,11 +2580,19 @@
     });
 
     function stopAudio() {
+      seqToken++;
+      engine = null;
+      needsRebuild = false;
+      pendingSeek = 0;
+      seqSegs = [];
+      seqSegIdx = -1;
       inGap = false;
       afterGap = null;
       audio.pause();
+      audio.loop = false;
       audio.removeAttribute("src");
       audio.load();
+      if (seqUrl) { URL.revokeObjectURL(seqUrl); seqUrl = null; }
       queue = [];
       queueIndex = 0;
       repeatSingleVerse = null;
@@ -2274,13 +2621,27 @@
       }
       repeatCounter = 0;
       if (queue.length > 1) {
-        queueIndex = Math.min(queue.length - 1, Math.max(0, queueIndex + delta));
-        playVerseAudio(queue[queueIndex]);
+        const qi = Math.min(queue.length - 1, Math.max(0, queueIndex + delta));
+        if (engine === "seq" && !needsRebuild) {
+          const i = seqSegs.findIndex(s => s.qi === qi && s.rep === 0);
+          if (i >= 0) {
+            try { audio.currentTime = seqSegs[i].start * seqScale() + 0.001; } catch (e) {}
+            enterSegment(i);
+            audio.play().catch(() => {});
+            return;
+          }
+        }
+        if (engine === "legacy") {
+          queueIndex = qi;
+          playVerseAudio(queue[queueIndex]);
+        } else {
+          startSequence(qi);
+        }
       } else {
         const v = Math.min(TOTAL_VERSES, Math.max(1, currentVerse + delta));
         queue = [v];
         queueIndex = 0;
-        playVerseAudio(v);
+        startSequence(0);
       }
     }
 
@@ -2291,7 +2652,7 @@
         return;
       }
       if (audio.paused) {
-        audio.play().catch(() => {});
+        resumePlayback();
       } else {
         audio.pause();
       }
@@ -2319,8 +2680,14 @@
     }
 
     function syncProgress() {
-      const d = audio.duration;
-      const pct = !inGap && currentVerse !== null && d && isFinite(d) ? Math.min(100, (audio.currentTime / d) * 100) : 0;
+      let pct = 0;
+      if (engine === "seq") {
+        const s = seqSegs[seqSegIdx];
+        if (s && !inGap) pct = Math.max(0, Math.min(100, ((seqTime() - s.start) / (s.end - s.start)) * 100));
+      } else {
+        const d = audio.duration;
+        pct = engine !== "loading" && !inGap && currentVerse !== null && d && isFinite(d) ? Math.min(100, (audio.currentTime / d) * 100) : 0;
+      }
       playerProgressFill.style.width = pct + "%";
     }
     audio.addEventListener("timeupdate", syncProgress);
@@ -2349,7 +2716,7 @@
 
     if ("mediaSession" in navigator) {
       const handlers = {
-        play: () => { if (currentVerse !== null) audio.play().catch(() => {}); },
+        play: () => { if (currentVerse === null) playSelectedRange(); else resumePlayback(); },
         pause: () => audio.pause(),
         stop: stopAudio,
         previoustrack: () => stepVerse(-1),
@@ -2378,7 +2745,7 @@
       queue = [];
       for (let i = s; i <= e; i++) queue.push(i);
       queueIndex = 0;
-      startCurrentInQueue();
+      startSequence(0);
     }
 
     // To'xtab turganda pleyerda ▶️ bosilsa nima o'ynashi yozib turiladi
@@ -2407,6 +2774,7 @@
       if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
     }
     [startSelect, endSelect, startPart, endPart].forEach(sel => sel.addEventListener("change", onRangeSelectionChanged));
+    rangeLoopCheckbox.addEventListener("change", () => { if (isRangeMode) rebuildSequence(); });
     setIdleStatus();
 
     function formatArabicWords(arText) {
@@ -2480,6 +2848,7 @@
             startLoopVerse(num);
           } else if (repeatSingleVerse === num) {
             repeatSingleVerse = null;
+            if (engine === "seq") audio.loop = false; // shu o'qishdan keyin to'xtaydi
             updateStatus();
           }
         });
