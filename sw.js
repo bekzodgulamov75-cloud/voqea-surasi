@@ -1,4 +1,5 @@
-const STATIC_CACHE = "voqea-pwa-static-v36";
+const STATIC_CACHE = "voqea-pwa-static-v37";
+const DATA_CACHE = "oqi-sura-data-v1"; // ochilgan suralar matni: versiya yangilansa ham saqlanib qoladi
 const AUDIO_CACHE = "voqea-pwa-audio-v5"; // nomi o'zgarmasin: yuklangan audiolar saqlanib qoladi
 const CORE_ASSETS = [
   "./",
@@ -25,7 +26,7 @@ self.addEventListener("activate", (event) => {
     caches.keys().then((keys) =>
       Promise.all(
         keys
-          .filter((k) => k !== STATIC_CACHE && k !== AUDIO_CACHE)
+          .filter((k) => k !== STATIC_CACHE && k !== AUDIO_CACHE && k !== DATA_CACHE)
           .map((k) => caches.delete(k))
       )
     )
@@ -49,6 +50,20 @@ self.addEventListener("fetch", (event) => {
         if (res && res.status === 200 && !req.headers.has("range")) {
           cache.put(req.url, res.clone()).catch(() => {});
         }
+        return res;
+      })
+    );
+    return;
+  }
+
+  // Suralar matni (data/sNNN.json): avval keshdan, bo'lmasa internetdan va keshga yoziladi
+  if (url.origin === self.location.origin && /\/data\/s\d{3}\.json$/.test(url.pathname)) {
+    event.respondWith(
+      caches.open(DATA_CACHE).then(async (cache) => {
+        const cached = await cache.match(req.url);
+        if (cached) return cached;
+        const res = await fetch(req);
+        if (res && res.ok) cache.put(req.url, res.clone()).catch(() => {});
         return res;
       })
     );

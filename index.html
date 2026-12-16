@@ -162,7 +162,18 @@
       min-width: 0;
     }
 
+    .brand-btn {
+      display: flex; align-items: center; gap: 12px; min-width: 0;
+      background: none; border: 0; padding: 0; margin: 0; color: inherit; font: inherit; text-align: left; cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .brand-btn:active .brand-mark { transform: scale(0.94); }
+    .brand-name { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .brand-name h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-chev { flex: 0 0 auto; width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; background: rgba(255,255,255,0.16); }
+    .brand-chev svg { width: 14px; height: 14px; }
     .brand-mark {
+      transition: transform 0.15s ease;
       flex: 0 0 auto;
       width: 46px;
       height: 46px;
@@ -1293,6 +1304,31 @@
       --tj-gh: #ffa552; --tj-ix: #c58cf0; --tj-ig: #52d17f; --tj-in: #44d0d2; --tj-iq: #ff7eb9; --tj-qq: #f5c84c;
       --tj-m2: #6cb4ff; --tj-m4: #9db2ff; --tj-m5: #ff6b5b; --tj-m6: #ff8fb1; --tj-sl: #7d8984;
     }
+    /* Boshqa suralar: Usmoniy yozuv, tarjimadagi izohlar, sura tanlash */
+    body.uth .arabic, body.uth .pr-opt, body.uth .pr-card .arabic { font-family: "Amiri Quran Local", "Amiri Quran", "Amiri", "KFGQPC Uthmanic Script HAFS", "Geeza Pro", serif; line-height: 2.3; }
+    .tr-note { color: var(--muted); font-size: 0.9em; }
+    .surah-note { margin: 0 0 14px; padding: 12px 14px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+    .surah-note strong { color: var(--text); }
+    .surah-note a { color: var(--accent); }
+    body.pick-open #pickSheet { transform: translateY(0); }
+    body.pick-open .sheet-backdrop { opacity: 1; pointer-events: auto; }
+    body.pick-open { overflow: hidden; }
+    #pickSheet { z-index: 220; height: 88vh; }
+    .pick-search { width: 100%; height: 44px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); color: var(--text); font: inherit; font-size: 16px; padding: 0 14px; outline: none; }
+    .pick-search:focus { border-color: var(--accent); }
+    .pick-list { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+    .pick-item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--border); background: var(--card); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+    .pick-item.cur { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+    .pick-num { flex: 0 0 auto; width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; font-weight: 800; font-size: 14px; background: var(--card-2); color: var(--accent); }
+    .pick-item.cur .pick-num { background: var(--accent); color: #fff; }
+    .pick-main { flex: 1; min-width: 0; }
+    .pick-main strong { display: block; font-size: 15.5px; }
+    .pick-main small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 1px; }
+    .pick-mem { color: var(--gold, #b8862b); font-weight: 700; }
+    .pick-ar { flex: 0 0 auto; font-family: "Amiri Quran Local", "Amiri", "Geeza Pro", serif; font-size: 21px; color: var(--arabic); direction: rtl; }
+    .pick-empty { text-align: center; color: var(--muted); padding: 30px 0; }
+    .surah-loading { position: fixed; inset: 0; display: grid; place-items: center; z-index: 400; background: var(--bg); color: var(--muted); font-size: 15px; text-align: center; padding: 24px; }
+    .surah-loading .btn { margin-top: 14px; }
     .arabic.tj { font-family: "Amiri Quran Local", "Amiri Quran", "Amiri", "KFGQPC Uthmanic Script HAFS", "Geeza Pro", serif; line-height: 2.3; }
     .tj-gh { color: var(--tj-gh); } .tj-ix { color: var(--tj-ix); } .tj-ig { color: var(--tj-ig); } .tj-in { color: var(--tj-in); }
     .tj-iq { color: var(--tj-iq); } .tj-qq { color: var(--tj-qq); } .tj-m2 { color: var(--tj-m2); } .tj-m4 { color: var(--tj-m4); }
@@ -1415,13 +1451,13 @@
   <header class="app-header">
     <div class="app-header-inner">
       <div class="brand-row">
-        <div class="brand">
-          <div class="brand-mark">56</div>
-          <div>
-            <h1>O‘qi</h1>
-            <p>Voqea surasi · 96 oyat · 7 qism</p>
+        <button class="brand brand-btn" id="surahBtn" type="button" aria-label="Surani tanlash">
+          <div class="brand-mark" id="brandNum">56</div>
+          <div style="min-width:0">
+            <div class="brand-name"><h1 id="brandName">Voqea surasi</h1><span class="brand-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></div>
+            <p id="brandSub">O‘qi · 96 oyat · 7 qism</p>
           </div>
-        </div>
+        </button>
         <div class="header-actions">
           <a class="icon-btn" href="namoz.html" aria-label="Namoz vaqtlari" title="Namoz vaqtlari">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5c-1 1.6-4.5 2.8-4.5 6.5h9c0-3.7-3.5-4.9-4.5-6.5z"/><path d="M6.5 10h11v10h-11z"/><path d="M10.5 20v-3.2a1.5 1.5 0 0 1 3 0V20"/><path d="M3.5 20V9.5M20.5 20V9.5"/><path d="M3.5 7.5v-.5M20.5 7.5v-.5"/><path d="M2.5 20h19"/></svg>
@@ -1680,6 +1716,18 @@
     </div>
   </div>
 
+  <div class="sheet" id="pickSheet" role="dialog" aria-modal="true" aria-labelledby="pickTitle">
+    <div class="sheet-head" id="pickHead">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title-row">
+        <span class="sheet-title" id="pickTitle">Surani tanlang</span>
+        <button class="sheet-close" id="pickCloseBtn" aria-label="Yopish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <input class="pick-search" id="pickSearch" type="search" placeholder="Nomi yoki raqami: Yosin, 67…" autocomplete="off" />
+    </div>
+    <div class="sheet-body" id="pickBody"><div class="pick-list" id="pickList"></div></div>
+  </div>
+
   <div class="sheet" id="practiceSheet" role="dialog" aria-modal="true" aria-labelledby="prTitle">
     <div class="sheet-head" id="prHead">
       <div class="sheet-handle"></div>
@@ -1707,8 +1755,21 @@
     </div>
   </div>
 
-  <script>
-    const SECTIONS = [
+  <script type="text/plain" id="appMain">
+    const SURAH = window.SURAH || 56;
+    const SD = window.SURAH_DATA || null;
+    const SURAH_INFO = SURAHS[SURAH - 1];
+    const SURAH_TITLE = `${SURAH_INFO[0]} surasi`;
+    const S3 = String(SURAH).padStart(3, "0");
+    // Yodlash ma'lumotlari har bir sura uchun alohida saqlanadi (Voqea surasi eski kalitlarda qoladi)
+    const SKEY = (k) => SURAH === 56 ? k : k.replace(/^voqea_/, `s${SURAH}_`);
+    const escText = (t) => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    // Tarjimadagi qavs ichidagi izohlar xiraroq ko'rsatiladi (matn o'zgarmaydi)
+    const noteHtml = (t) => escText(t).replace(/\([^()]*(?:\([^()]*\)[^()]*)*\)/g, m => `<span class="tr-note">${m}</span>`);
+    const SECTIONS = SD ? SD.parts.map(([a, b], i) => ({
+      title: `${i + 1}-qism:  (${a}–${b}-oyatlar)`,
+      verses: Array.from({ length: b - a + 1 }, (_, k) => { const v = a + k; return [v, SD.ar[v - 1], SD.tr[v - 1], noteHtml(SD.uz[v - 1])]; })
+    })) : [
       {
         title: "1-qism: Qiyomatning dahshati va insonlarning 3 toifaga bo‘linishi (1–14-oyatlar)",
         verses: [
@@ -1861,7 +1922,8 @@
         reloading = true;
         location.reload();
       });
-      window.addEventListener("load", () => {
+      const regSW = (fn) => document.readyState === "complete" ? fn() : window.addEventListener("load", fn);
+      regSW(() => {
         navigator.serviceWorker.register("./sw.js").then((reg) => {
           // Ilova qayta ochilganda (fondan qaytganda) yangi versiya bormi — tekshiriladi
           document.addEventListener("visibilitychange", () => {
@@ -1871,12 +1933,14 @@
       });
     }
 
-    for (let i = 1; i <= 96; i++) {
+    const TOTAL_VERSES = SECTIONS[SECTIONS.length - 1].verses.slice(-1)[0][0];
+    document.getElementById("brandSub").textContent = `O‘qi · ${TOTAL_VERSES} oyat · ${SECTIONS.length} qism`;
+    for (let i = 1; i <= TOTAL_VERSES; i++) {
       startSelect.add(new Option(`${i}-oyat`, i));
       endSelect.add(new Option(`${i}-oyat`, i));
     }
     startSelect.value = 1;
-    endSelect.value = 10;
+    endSelect.value = Math.min(10, TOTAL_VERSES);
 
     // ===== Qismdan qismgacha: tanlanganda oyat oralig'i avtomatik to'ldiriladi =====
     const startPart = document.getElementById("startPart");
@@ -1944,12 +2008,11 @@
 
     function getAudioUrl(verseNum, reciterId = currentReciter) {
       const padded = String(verseNum).padStart(3, "0");
-      return `https://everyayah.com/data/${RECITERS[reciterId].folder}/056${padded}.mp3`;
+      return `https://everyayah.com/data/${RECITERS[reciterId].folder}/${S3}${padded}.mp3`;
     }
 
     // ===== Offline audio: yuklab olish va keshdan ijro etish =====
     const AUDIO_CACHE = "voqea-pwa-audio-v5";
-    const TOTAL_VERSES = 96;
     // Faqat tanlangan qori uchun: oyat raqami -> blob: URL (keshdagi fayl)
     let offlineBlobUrls = new Map();
     let offlineBlobs = new Map();   // oyat raqami -> Blob (uzluksiz ijro uchun)
@@ -1993,7 +2056,7 @@
       const r = RECITERS[currentReciter];
       reciterCounts[currentReciter] = count;
       renderReciterOptions();
-      playerSub.textContent = `${r.short} · Voqea surasi`;
+      playerSub.textContent = `${r.short} · ${SURAH_TITLE}`;
       const sBtn = document.getElementById("settingsBtn");
       if (sBtn) sBtn.classList.toggle("has-dot", count < TOTAL_VERSES);
       if (count >= TOTAL_VERSES) {
@@ -2007,7 +2070,7 @@
         offlineTitle.textContent = `Offline rejim — ${r.short}`;
         offlineText.textContent = count > 0
           ? `${count} / ${TOTAL_VERSES} oyat yuklangan. Qolganini yuklab oling — internetsiz ham eshitasiz.`
-          : `${r.short} audiolarini telefonga yuklab olsangiz, internetsiz ham eshitasiz (${r.size}).`;
+          : `${r.short} audiolarini telefonga yuklab olsangiz, internetsiz ham eshitasiz (${audioSize(r)}).`;
         downloadAllBtn.style.display = "";
         downloadAllBtn.disabled = false;
         downloadAllBtn.textContent = count > 0 ? "📥 Qolganini yuklab olish" : "📥 Barcha audiolarni yuklab olish";
@@ -2021,7 +2084,7 @@
         const urls = (await cache.keys()).map(k => k.url);
         Object.entries(RECITERS).forEach(([id, r]) => {
           if (id === currentReciter) return;
-          reciterCounts[id] = urls.filter(u => u.includes(`/${r.folder}/056`)).length;
+          reciterCounts[id] = urls.filter(u => u.includes(`/${r.folder}/${S3}`)).length;
         });
       } catch (e) {}
     }
@@ -2254,7 +2317,13 @@
 
     // ===== Xotira: yuklangan audiolarni ko'rish va o'chirish =====
     // Har bir sura va qori alohida guruh — kelajakda boshqa suralar qo'shilsa ham shu yerda chiqadi
-    const SURAH_NAMES = { 56: "Voqea surasi" };
+    const SURAH_NAMES = Object.fromEntries(SURAHS.map((x, i) => [i + 1, `${x[0]} surasi`]));
+    // Taxminiy hajm: Voqea surasidagi hajmga nisbatan (matn uzunligi bo'yicha)
+    function audioSize(r) {
+      if (!SD) return r.size;
+      const mb = parseFloat(String(r.size).replace(/[^\d.]/g, "")) * SD.ar.join("").length / 3606;
+      return mb < 1 ? `~${Math.max(0.1, Math.round(mb * 10) / 10)} MB` : `~${Math.round(mb)} MB`;
+    }
     const storageList = document.getElementById("storageList");
     const storageUsed = document.getElementById("storageUsed");
     const storageFree = document.getElementById("storageFree");
@@ -2321,7 +2390,7 @@
       storageList.innerHTML = storageGroups.map(g => {
         const name = SURAH_NAMES[g.surah] || (g.surah ? `${g.surah}-sura` : "Boshqa fayllar");
         const rec = reciterByFolder(g.folder);
-        const countText = g.surah === 56 ? `${g.count} / ${TOTAL_VERSES} oyat` : `${g.count} oyat`;
+        const countText = g.surah === SURAH ? `${g.count} / ${TOTAL_VERSES} oyat` : `${g.count} oyat`;
         return `<div class="st-item">
             <div class="st-info"><strong>${name} · ${rec.short}</strong><small>${countText} · ${fmtSize(g.bytes)}</small></div>
             <button class="btn st-del" type="button" data-key="${g.key}" ${isDownloading || storageBusy ? "disabled" : ""}>O'chirish</button>
@@ -3167,7 +3236,7 @@
         navigator.mediaSession.metadata = new MediaMetadata({
           title: `${currentVerse}-oyat`,
           artist: RECITERS[currentReciter].name,
-          album: "Voqea surasi (56)",
+          album: `${SURAH_TITLE} (${SURAH})`,
           artwork: [
             { src: "icon-192.png", sizes: "192x192", type: "image/png" },
             { src: "icon-512.png", sizes: "512x512", type: "image/png" }
@@ -3263,7 +3332,7 @@
             navigator.mediaSession.metadata = new MediaMetadata({
               title: rangeLabel(),
               artist: RECITERS[currentReciter].name,
-              album: "Voqea surasi (56)",
+              album: `${SURAH_TITLE} (${SURAH})`,
               artwork: [
                 { src: "icon-192.png", sizes: "192x192", type: "image/png" },
                 { src: "icon-512.png", sizes: "512x512", type: "image/png" }
@@ -3329,6 +3398,15 @@
     const ICON_REPEAT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></svg>';
     const ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
+    if (SD) {
+      const note = document.createElement("div");
+      note.className = "panel surah-note";
+      note.innerHTML = `<strong>${SURAH_TITLE}</strong> · ${SURAH_INFO[4] ? "Makkiy" : "Madaniy"} · ${TOTAL_VERSES} oyat<br>` +
+        `Tarjima: Muhammad Sodiq Muhammad Yusuf (<a href="https://tanzil.net/trans/" target="_blank" rel="noopener">Tanzil.net</a>, kirill yozuvidan lotinga o‘girilgan). ` +
+        `O‘qilishi arabcha matndan <strong>avtomatik</strong> yasalgan — xato bo‘lishi mumkin, ustoz yoki qori tilovatiga tayaning. ` +
+        `Qur’on matni: <a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil.net</a> (Usmoniy).`;
+      sectionsContainer.appendChild(note);
+    }
     SECTIONS.forEach((sec, secIdx) => {
       const secEl = document.createElement("div");
       secEl.className = "section-block";
@@ -3341,13 +3419,14 @@
       const tm = sec.title.match(/^(\d+)-qism:\s*(.*?)\s*\([^)]*\)\s*$/);
       const partNo = tm ? tm[1] : secIdx + 1;
       const partName = tm ? tm[2] : sec.title;
+      const titleHtml = partName ? `<h2 class="section-title">${partName}</h2>` : "";
       header.innerHTML = `
         <div class="section-meta">
           <span class="chip chip-accent">${partNo}-qism</span>
           <span class="chip">${firstV}–${lastV}-oyatlar</span>
           <span class="chip chip-gold sec-mem" data-sec="${secIdx}"></span>
         </div>
-        <h2 class="section-title">${partName}</h2>
+        ${titleHtml}
         <button class="btn btn-soft" data-sec-start="${firstV}" data-sec-end="${lastV}">${ICON_PLAY_SM}Qismni ketma-ket eshitish</button>
       `;
       header.querySelector("button").addEventListener("click", () => playSection(firstV, lastV));
@@ -3395,7 +3474,7 @@
         });
 
         const memCb = card.querySelector(".memorized-cb");
-        const storageKey = `voqea_mem_${num}`;
+        const storageKey = SKEY(`voqea_mem_${num}`);
         memCb.checked = localStorage.getItem(storageKey) === "1";
         card.classList.toggle("memorized", memCb.checked);
         memCb.addEventListener("change", () => {
@@ -3415,7 +3494,7 @@
       let total = 0;
       SECTIONS.forEach((sec, idx) => {
         let n = 0;
-        sec.verses.forEach(([num]) => { if (localStorage.getItem(`voqea_mem_${num}`) === "1") n++; });
+        sec.verses.forEach(([num]) => { if (localStorage.getItem(SKEY(`voqea_mem_${num}`)) === "1") n++; });
         total += n;
         const el = document.querySelector(`.sec-mem[data-sec="${idx}"]`);
         if (el) el.textContent = `✓ ${n}/${sec.verses.length}`;
@@ -3467,7 +3546,7 @@
       if (dy > 70) closeSheet(); else settingsSheet.style.transform = "";
     });
   </script>
-  <script>
+  <script type="text/plain" id="appFeat">
     // ================= Qo'shimcha imkoniyatlar =================
     // Statistika, takrorlash jadvali, o'zini sinash, davom ettirish, uyqu taymeri, shrift kattaligi
     (function () {
@@ -3478,7 +3557,7 @@
       const pad = (n) => String(n).padStart(2, "0");
       const dayStr = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
       const addDays = (n, from = new Date()) => { const d = new Date(from); d.setDate(d.getDate() + n); return dayStr(d); };
-      const isMem = (v) => localStorage.getItem(`voqea_mem_${v}`) === "1";
+      const isMem = (v) => localStorage.getItem(SKEY(`voqea_mem_${v}`)) === "1";
       const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
       const practiceOpen = () => document.body.classList.contains("practice-open");
 
@@ -3553,7 +3632,7 @@
       }
 
       // ---------- Takrorlash jadvali (interval bilan takrorlash) ----------
-      const SRS_KEY = "voqea_srs";
+      const SRS_KEY = SKEY("voqea_srs");
       const INTERVALS = [1, 2, 4, 7, 15, 30, 60];
       const srs = loadJSON(SRS_KEY, {});
       const saveSrs = () => localStorage.setItem(SRS_KEY, JSON.stringify(srs));
@@ -3583,7 +3662,7 @@
       // ---------- Qiyin oyatlar ----------
       // voqea_hard = { v: { f: qiynalgan soni, n: jami javob, ok: ketma-ket to'g'ri, ts } }
       // Qiynalgan oyat ro'yxatga tushadi; ketma-ket 2 marta eslansa — ro'yxatdan chiqadi (tarix saqlanadi)
-      const HARD_KEY = "voqea_hard";
+      const HARD_KEY = SKEY("voqea_hard");
       const HARD_OUT = 2;
       const hard = loadJSON(HARD_KEY, {});
       function markHard(v, ok) {
@@ -3669,7 +3748,7 @@
       setInterval(renderToday, 15000);
 
       // ---------- Qolgan joydan davom ettirish ----------
-      const LAST_KEY = "voqea_last";
+      const LAST_KEY = SKEY("voqea_last");
       let last = loadJSON(LAST_KEY, null);
       let resumeHidden = false;
       function saveLast() {
@@ -3709,7 +3788,7 @@
       // ---------- Uyqu taymeri ----------
       let sleepEnd = null;
       const sleepSelect = $("sleepSelect");
-      function baseSub() { return `${RECITERS[currentReciter].short} · Voqea surasi`; }
+      function baseSub() { return `${RECITERS[currentReciter].short} · ${SURAH_TITLE}`; }
       function sleepTick() {
         if (!sleepEnd) return;
         const left = sleepEnd - Date.now();
@@ -3799,7 +3878,7 @@
         const hardN = hardList().length;
         if (hardN) opts = `<option value="hard">Qiyin oyatlar (${hardN})</option>` + opts;
         PART_RANGES.forEach(([a, b], i) => { opts += `<option value="p${i}">${i + 1}-qism (${a}–${b})</option>`; });
-        opts += `<option value="all">Butun sura (1–96)</option>`;
+        opts += `<option value="all">Butun sura (1–${TOTAL_VERSES})</option>`;
         prBody.innerHTML = `
           <div class="panel pr-setup">
             <div class="set-field"><span>Test turi</span>
@@ -4051,6 +4130,9 @@
         const on = !!settings.tajvid;
         $("tajvidCb").checked = on;
         $("tjLegend").hidden = !on;
+        if (on && !tjData && SD) {
+          tjData = { ayahs: Object.fromEntries(SD.ar.map((t, i) => [i + 1, { t, a: SD.tj[i] }])) };
+        }
         if (on && !tjData) {
           fetch("tajvid-56.json").then(r => r.json()).then(d => { tjData = d; applyTajvid(); })
             .catch(() => { $("tajvidCb").checked = false; settings.tajvid = false; saveSettings(); alert("Tajvid ma’lumotini yuklab bo‘lmadi. Internetga ulanib, qayta urinib ko‘ring."); });
@@ -4070,6 +4152,58 @@
       $("tajvidCb").addEventListener("change", (e) => { settings.tajvid = e.target.checked; saveSettings(); applyTajvid(); });
       applyTajvid();
 
+
+      // ---------- Sura tanlash ----------
+      const pickList = $("pickList"), pickSearch = $("pickSearch");
+      const normQ = (t) => t.toLowerCase().replace(/[‘’'`ʻʼ‘’-]/g, "").replace(/\s+/g, " ").trim();
+      function memCounts() {
+        const c = {};
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          let m = /^voqea_mem_\d+$/.test(k) ? [0, 56] : /^s(\d+)_mem_\d+$/.exec(k);
+          if (m && localStorage.getItem(k) === "1") c[m[1]] = (c[m[1]] || 0) + 1;
+        }
+        return c;
+      }
+      let pickMem = {};
+      function renderPick() {
+        const q = normQ(pickSearch.value);
+        const html = SURAHS.map((x, i) => {
+          const n = i + 1;
+          if (q && !(String(n) === q || normQ(x[0]).includes(q) || x[1].includes(pickSearch.value.trim()))) return "";
+          const mem = pickMem[n] ? ` · <span class="pick-mem">✓ ${pickMem[n]}/${x[2]}</span>` : "";
+          return `<button class="pick-item${n === SURAH ? " cur" : ""}" data-n="${n}" type="button">
+            <span class="pick-num">${n}</span>
+            <span class="pick-main"><strong>${x[0]}</strong><small>${x[2]} oyat · ${x[4] ? "Makkiy" : "Madaniy"}${mem}</small></span>
+            <span class="pick-ar">${x[1]}</span></button>`;
+        }).join("");
+        pickList.innerHTML = html || `<div class="pick-empty">Hech narsa topilmadi</div>`;
+      }
+      function openPick() {
+        if (document.body.classList.contains("sheet-open")) closeSheet();
+        pickMem = memCounts();
+        pickSearch.value = "";
+        renderPick();
+        document.body.classList.add("pick-open");
+        const cur = pickList.querySelector(".cur");
+        if (cur) cur.scrollIntoView({ block: "center" });
+      }
+      function closePick() { document.body.classList.remove("pick-open"); pickSearch.blur(); }
+      $("surahBtn").addEventListener("click", openPick);
+      $("pickCloseBtn").addEventListener("click", closePick);
+      $("sheetBackdrop").addEventListener("click", closePick);
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") closePick(); });
+      pickSearch.addEventListener("input", renderPick);
+      pickList.addEventListener("click", (e) => {
+        const b = e.target.closest(".pick-item");
+        if (!b) return;
+        const n = parseInt(b.dataset.n, 10);
+        if (n === SURAH) { closePick(); return; }
+        try { if (currentVerse !== null) stopAudio(); } catch (err) {}
+        saveStats(true);
+        localStorage.setItem("oqi_surah", String(n));
+        location.replace(location.pathname);
+      });
       $("hardRow").addEventListener("click", () => { renderHardView(); openPractice(); });
       $("testBtn").addEventListener("click", () => { renderSetup(); openPractice(); });
       $("reviewBtn").addEventListener("click", () => {
@@ -4079,6 +4213,43 @@
       });
 
       renderToday();
+    })();
+  </script>
+  <script>
+    // ================= Sura tanlash: kerakli sura ma'lumoti yuklanadi, so'ng ilova ishga tushadi =================
+    const SURAHS = [["Fotiha","الفاتحة",7,1,1],["Baqara","البقرة",286,40,0],["Oli Imron","آل عمران",200,20,0],["Niso","النساء",176,24,0],["Moida","المائدة",120,16,0],["An’om","الأنعام",165,20,1],["A’rof","الأعراف",206,24,1],["Anfol","الأنفال",75,10,0],["Tavba","التوبة",129,16,0],["Yunus","يونس",109,11,1],["Hud","هود",123,10,1],["Yusuf","يوسف",111,12,1],["Ra’d","الرعد",43,6,0],["Ibrohim","ابراهيم",52,7,1],["Hijr","الحجر",99,6,1],["Nahl","النحل",128,16,1],["Isro","الإسراء",111,12,1],["Kahf","الكهف",110,12,1],["Maryam","مريم",98,6,1],["Toha","طه",135,8,1],["Anbiyo","الأنبياء",112,7,1],["Haj","الحج",78,10,0],["Mu’minun","المؤمنون",118,6,1],["Nur","النور",64,9,0],["Furqon","الفرقان",77,6,1],["Shuaro","الشعراء",227,11,1],["Naml","النمل",93,7,1],["Qasas","القصص",88,8,1],["Ankabut","العنكبوت",69,7,1],["Rum","الروم",60,6,1],["Luqmon","لقمان",34,3,1],["Sajda","السجدة",30,3,1],["Ahzob","الأحزاب",73,9,0],["Saba","سبإ",54,6,1],["Fotir","فاطر",45,5,1],["Yosin","يس",83,5,1],["Soffot","الصافات",182,5,1],["Sod","ص",88,5,1],["Zumar","الزمر",75,8,1],["G‘ofir","غافر",85,9,1],["Fussilat","فصلت",54,6,1],["Shuro","الشورى",53,5,1],["Zuxruf","الزخرف",89,7,1],["Duxon","الدخان",59,3,1],["Josiya","الجاثية",37,4,1],["Ahqof","الأحقاف",35,4,1],["Muhammad","محمد",38,4,0],["Fath","الفتح",29,4,0],["Hujurot","الحجرات",18,2,0],["Qof","ق",45,3,1],["Zoriyot","الذاريات",60,3,1],["Tur","الطور",49,2,1],["Najm","النجم",62,3,1],["Qamar","القمر",55,3,1],["Rahmon","الرحمن",78,3,0],["Voqea","الواقعة",96,3,1],["Hadid","الحديد",29,4,0],["Mujodala","المجادلة",22,3,0],["Hashr","الحشر",24,3,0],["Mumtahana","الممتحنة",13,2,0],["Saff","الصف",14,2,0],["Juma","الجمعة",11,2,0],["Munofiqun","المنافقون",11,2,0],["Tag‘obun","التغابن",18,2,0],["Taloq","الطلاق",12,2,0],["Tahrim","التحريم",12,2,0],["Mulk","الملك",30,2,1],["Qalam","القلم",52,2,1],["Hoqqa","الحاقة",52,2,1],["Maorij","المعارج",44,2,1],["Nuh","نوح",28,2,1],["Jin","الجن",28,2,1],["Muzzammil","المزمل",20,2,1],["Muddassir","المدثر",56,2,1],["Qiyomat","القيامة",40,2,1],["Inson","الانسان",31,2,0],["Mursalot","المرسلات",50,2,1],["Naba","النبإ",40,2,1],["Nozi’ot","النازعات",46,2,1],["Abasa","عبس",42,1,1],["Takvir","التكوير",29,1,1],["Infitor","الإنفطار",19,1,1],["Mutoffifin","المطففين",36,1,1],["Inshiqoq","الإنشقاق",25,1,1],["Buruj","البروج",22,1,1],["Toriq","الطارق",17,1,1],["A’lo","الأعلى",19,1,1],["G‘oshiya","الغاشية",26,1,1],["Fajr","الفجر",30,1,1],["Balad","البلد",20,1,1],["Shams","الشمس",15,1,1],["Layl","الليل",21,1,1],["Zuho","الضحى",11,1,1],["Sharh","الشرح",8,1,1],["Tin","التين",8,1,1],["Alaq","العلق",19,1,1],["Qadr","القدر",5,1,1],["Bayyina","البينة",8,1,0],["Zalzala","الزلزلة",8,1,0],["Odiyot","العاديات",11,1,1],["Qori’a","القارعة",11,1,1],["Takosur","التكاثر",8,1,1],["Asr","العصر",3,1,1],["Humaza","الهمزة",9,1,1],["Fil","الفيل",5,1,1],["Quraysh","قريش",4,1,1],["Mo‘un","الماعون",7,1,1],["Kavsar","الكوثر",3,1,1],["Kofirun","الكافرون",6,1,1],["Nasr","النصر",3,1,0],["Masad","المسد",5,1,1],["Ixlos","الإخلاص",4,1,1],["Falaq","الفلق",5,1,1],["Nos","الناس",6,1,1]]; // [nomi, arabcha, oyat, ruku, makkiy]
+    (function () {
+      let S = 56;
+      try { const q = parseInt(new URLSearchParams(location.search).get("sura"), 10); if (q >= 1 && q <= 114) { S = q; localStorage.setItem("oqi_surah", String(q)); } else S = parseInt(localStorage.getItem("oqi_surah"), 10) || 56; } catch (e) {}
+      if (!(S >= 1 && S <= 114)) S = 56;
+      window.SURAH = S;
+      const info = SURAHS[S - 1];
+      document.getElementById("brandNum").textContent = S;
+      document.getElementById("brandName").textContent = info[0] + " surasi";
+      document.title = info[0] + " surasi — O‘qi";
+      function run() {
+        ["appMain", "appFeat"].forEach((id) => {
+          const src = document.getElementById(id);
+          const el = document.createElement("script");
+          el.textContent = src.textContent;
+          document.body.appendChild(el);
+        });
+      }
+      if (S === 56) { run(); return; }
+      document.body.classList.add("uth");
+      const box = document.createElement("div");
+      box.className = "surah-loading";
+      box.textContent = info[0] + " surasi yuklanmoqda…";
+      document.body.appendChild(box);
+      fetch("data/s" + String(S).padStart(3, "0") + ".json")
+        .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then((d) => { window.SURAH_DATA = d; box.remove(); run(); })
+        .catch(() => {
+          box.innerHTML = "<div><strong>" + info[0] + " surasini yuklab bo‘lmadi.</strong><br>Internetga ulanib, qayta urinib ko‘ring.<br>" +
+            '<button class="btn btn-primary" id="slRetry">Qayta urinish</button> <button class="btn btn-soft" id="slBack">Voqea surasiga qaytish</button></div>';
+          document.getElementById("slRetry").onclick = () => location.reload();
+          document.getElementById("slBack").onclick = () => { localStorage.setItem("oqi_surah", "56"); location.replace(location.pathname); };
+        });
     })();
   </script>
 </body>
