@@ -303,6 +303,133 @@
       background: var(--glass-strong);
       border-color: var(--glass-border);
     }
+    /* ===== Bo'limlar (tablar) ===== */
+    .tabs {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px;
+      padding: 3px; margin-bottom: 12px; border-radius: 15px;
+      background: var(--card-2); border: 1px solid var(--border);
+    }
+    .tab {
+      border: 0; border-radius: 12px; background: transparent; color: var(--text-2);
+      padding: 7px 2px 6px; cursor: pointer; font-size: 12px; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .tab svg { width: 20px; height: 20px; }
+    .tab.active { background: var(--card); color: var(--accent); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+    .view[hidden] { display: none; }
+
+    /* ===== Qibla ===== */
+    .qibla { text-align: center; }
+    .compass-wrap { position: relative; width: min(290px, 78vw); aspect-ratio: 1; margin: 10px auto 6px; }
+    .compass-wrap::before {
+      content: ""; position: absolute; left: 50%; top: -8px; transform: translateX(-50%);
+      border-left: 10px solid transparent; border-right: 10px solid transparent;
+      border-top: 16px solid var(--text); z-index: 2; opacity: 0.85;
+    }
+    .compass {
+      position: absolute; inset: 0; border-radius: 50%;
+      background: radial-gradient(circle at 50% 50%, var(--card) 0 58%, var(--card-2) 59% 100%);
+      border: 1px solid var(--border);
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.06), 0 6px 22px rgba(0, 0, 0, 0.08);
+      transition: transform 0.12s linear;
+    }
+    .compass svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .compass .tick { stroke: var(--muted); stroke-width: 1; opacity: 0.6; }
+    .compass .tick.major { stroke: var(--text-2); stroke-width: 2; opacity: 1; }
+    .compass .lbl { fill: var(--text-2); font-size: 11px; font-weight: 750; text-anchor: middle; dominant-baseline: middle; }
+    .compass .lbl.n { fill: #c0392b; font-size: 13px; }
+    .compass .q-line { stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 2 7; }
+    .compass .kaaba rect { fill: #1d2421; stroke: var(--gold); stroke-width: 1.6; }
+    .compass .kaaba path { stroke: var(--gold); stroke-width: 1.6; fill: none; }
+    .compass-wrap.aligned .compass { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft), 0 6px 22px rgba(0, 0, 0, 0.1); }
+    .compass-wrap.aligned::before { border-top-color: var(--accent); opacity: 1; }
+    .q-center { position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--text); opacity: 0.75; z-index: 2; }
+    .q-deg { font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums; margin-top: 4px; }
+    .q-status { font-size: 14.5px; font-weight: 650; color: var(--text-2); min-height: 22px; }
+    .q-status.ok { color: var(--accent); }
+    .q-info { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0 12px; }
+    .q-info div { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 8px; }
+    .q-info small { display: block; font-size: 11.5px; color: var(--muted); font-weight: 600; }
+    .q-info b { font-size: 15px; }
+    .btn-main {
+      width: 100%; height: 46px; justify-content: center; border-color: var(--accent);
+      background: var(--accent); color: var(--on-accent); font-size: 15px;
+    }
+    .q-help { text-align: left; }
+
+    /* ===== Tasbeh ===== */
+    .tasbeh { text-align: center; }
+    .dhikr-list { display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 8px; margin: 0 -4px 4px; scrollbar-width: none; }
+    .dhikr-list::-webkit-scrollbar { display: none; }
+    .dchip {
+      flex: 0 0 auto; border: 1px solid var(--border); background: var(--card-2); color: var(--text-2);
+      border-radius: 999px; padding: 7px 13px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .dchip.active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+    .dhikr-ar { font-family: "Amiri Quran", "Amiri", "Scheherazade New", "Geeza Pro", "Traditional Arabic", serif; font-size: 30px; line-height: 1.7; direction: rtl; margin-top: 6px; }
+    .dhikr-uz { font-size: 13.5px; color: var(--muted); margin-bottom: 6px; }
+    .tap {
+      position: relative; width: min(250px, 66vw); aspect-ratio: 1; margin: 10px auto 12px; display: block;
+      border-radius: 50%; border: 0; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none;
+      background: radial-gradient(circle at 50% 35%, var(--card) 0%, var(--card-2) 100%);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+      color: var(--text); transition: transform 0.08s ease;
+    }
+    .tap:active { transform: scale(0.97); }
+    .tap svg.tring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+    .tap svg.tring circle { fill: none; stroke-width: 9; }
+    .tap .tr-bg { stroke: var(--border); }
+    .tap .tr-fg { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset 0.15s ease; }
+    .tap.done .tr-fg { stroke: var(--gold); }
+    .tap-count { position: relative; font-size: 64px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
+    .tap-target { position: relative; display: block; font-size: 15px; color: var(--muted); font-weight: 650; margin-top: 6px; }
+    .tap-hint { position: relative; display: block; font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+    .t-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .t-tools .btn { height: 42px; justify-content: center; padding: 0 8px; font-size: 13.5px; }
+    .btn.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .btn.off { color: var(--muted); }
+    .t-stats { display: flex; justify-content: center; gap: 18px; font-size: 13px; color: var(--muted); margin-top: 12px; }
+    .t-stats b { color: var(--text); font-size: 15px; }
+    .flow { display: flex; justify-content: center; gap: 6px; margin: 2px 0 4px; }
+    .flow span { font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--card-2); color: var(--muted); border: 1px solid var(--border); }
+    .flow span.cur { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+    .flow span.fin { color: var(--accent); }
+
+    /* ===== Ramazon ===== */
+    .ram-head { text-align: center; }
+    .ram-head h2 { margin: 0; font-size: 19px; }
+    .ram-head .sub { color: var(--muted); font-size: 13.5px; }
+    .ram-big { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .ram-big div { border-radius: 14px; padding: 12px 8px; background: var(--card-2); border: 1px solid var(--border); }
+    .ram-big small { display: block; color: var(--muted); font-size: 12px; font-weight: 650; }
+    .ram-big b { font-size: 26px; font-variant-numeric: tabular-nums; }
+    .ram-big .next { background: var(--accent-soft); border-color: var(--accent); }
+    .ram-count { margin-top: 10px; font-size: 14.5px; font-weight: 650; color: var(--text-2); }
+    .ram-count b { color: var(--accent); font-variant-numeric: tabular-nums; }
+    table.ram td:nth-child(2) { text-align: left; }
+    table.ram tr.past td { color: var(--muted); }
+    table.ram tr.qadr td:first-child { color: var(--gold); }
+    .dua { border-left: 3px solid var(--accent); padding: 2px 0 2px 12px; margin: 12px 0; }
+    .dua b { display: block; font-size: 14px; margin-bottom: 4px; }
+    .dua p { margin: 0 0 4px; font-size: 14.5px; font-style: italic; color: var(--text); }
+    .dua small { display: block; font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+    html.glass .tabs,
+    html.glass .q-info div,
+    html.glass .ram-big div,
+    html.glass .dchip:not(.active),
+    html.glass .flow span:not(.cur) {
+      background: var(--glass-strong);
+      border-color: var(--glass-border);
+    }
+    html.glass .btn-main { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+    html.glass .btn.on { background: var(--accent-soft); border-color: var(--accent); }
+    html.glass .ram-big .next { background: var(--accent-soft); border-color: var(--accent); }
+    html.glass .tab.active { background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.6)); }
+    html.glass[data-theme="dark"] .tab.active { background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.06)); }
+    html.glass .compass { background: radial-gradient(circle at 50% 50%, var(--glass-card) 0 58%, var(--glass-strong) 59% 100%); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-color: var(--glass-border); }
+    html.glass .tap { background: radial-gradient(circle at 50% 35%, var(--glass-strong) 0%, var(--glass-card) 100%); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: var(--glass-edge), 0 10px 30px rgba(0, 0, 0, 0.1); }
   </style>
 </head>
 <body>
@@ -312,7 +439,7 @@
         <a class="icon-btn" href="index.html" aria-label="Voqea surasiga qaytish">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
         </a>
-        <h1>Namoz vaqtlari</h1>
+        <h1 id="pageTitle">Namoz vaqtlari</h1>
         <button class="icon-btn" id="themeBtn" aria-label="Tungi rejim"></button>
       </div>
       <div class="hero">
@@ -325,6 +452,13 @@
   </header>
 
   <main class="container">
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-view="times" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Vaqtlar</button>
+      <button class="tab" data-view="qibla" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>Qibla</button>
+      <button class="tab" data-view="tasbeh" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="1.6"/><circle cx="17.3" cy="6.7" r="1.6"/><circle cx="19.5" cy="12" r="1.6"/><circle cx="17.3" cy="17.3" r="1.6"/><circle cx="6.7" cy="6.7" r="1.6"/><circle cx="4.5" cy="12" r="1.6"/><circle cx="6.7" cy="17.3" r="1.6"/><path d="M12 17.5v4M10.5 21.5h3"/></svg>Tasbeh</button>
+      <button class="tab" data-view="ramazon" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 3.5a8.5 8.5 0 1 0 6 13.5 7 7 0 0 1-6-13.5z"/><path d="M18 5l.6 1.4L20 7l-1.4.6L18 9l-.6-1.4L16 7l1.4-.6z"/></svg>Ramazon</button>
+    </nav>
+    <div class="view" id="view-times">
     <section class="panel">
       <div class="day-nav">
         <button id="prevDay" aria-label="Oldingi kun">‹</button>
@@ -377,6 +511,81 @@
       Vaqtlar telefonning o'zida, Quyosh holatiga qarab hisoblanadi — internet shart emas.
       «O'zbekiston taqvimi» usuli 2026-yil bosma taqvimi bilan solishtirilgan: Toshkentda farq 0–2 daqiqa.
     </p>
+    </div>
+
+    <div class="view" id="view-qibla" hidden>
+      <section class="panel qibla">
+        <div class="compass-wrap" id="compassWrap">
+          <div class="compass" id="compass"><svg id="compassSvg" viewBox="0 0 200 200"></svg></div>
+          <div class="q-center"></div>
+        </div>
+        <div class="q-deg" id="qDeg">—</div>
+        <div class="q-status" id="qStatus"></div>
+        <div class="q-info">
+          <div><small>Joylashuv</small><b id="qPlace">—</b></div>
+          <div><small>Makkagacha</small><b id="qDist">—</b></div>
+        </div>
+        <button class="btn btn-main" id="qStart" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>Kompasni yoqish</button>
+        <p class="hint q-help" id="qHelp">Telefonni tekis (ekrani tepaga qaragan holda) ushlang va <b>Kompasni yoqish</b> tugmasini bosing. Ka’ba belgisi tepadagi uchburchak ro‘parasiga kelguncha aylaning.</p>
+      </section>
+      <p class="note">Yo‘nalish tanlangan shahar yoki joylashuvingiz bo‘yicha hisoblanadi (internet shart emas). Telefon kompasi temir buyumlar, magnitli g‘iloflar va elektr asboblari yonida adashishi mumkin — aniqlik uchun telefonni havoda «8» shaklida bir necha marta aylantiring.</p>
+    </div>
+
+    <div class="view" id="view-tasbeh" hidden>
+      <section class="panel tasbeh">
+        <div class="dhikr-list" id="dhikrList"></div>
+        <div class="flow" id="tFlow" hidden></div>
+        <div class="dhikr-ar" id="dhikrAr"></div>
+        <div class="dhikr-uz" id="dhikrUz"></div>
+        <button class="tap" id="tapBtn" type="button" aria-label="Sanash">
+          <svg class="tring" viewBox="0 0 100 100"><circle class="tr-bg" cx="50" cy="50" r="44"/><circle class="tr-fg" id="tArc" cx="50" cy="50" r="44" stroke-dasharray="276.5" stroke-dashoffset="276.5"/></svg>
+          <span class="tap-count" id="tCount">0</span>
+          <span class="tap-target" id="tTarget">/ 33</span>
+          <span class="tap-hint">bosing</span>
+        </button>
+        <div class="field" style="margin-bottom:0">
+          <div class="seg" id="tTargetGroup">
+            <button class="seg-btn" data-t="33" type="button">33</button>
+            <button class="seg-btn" data-t="99" type="button">99</button>
+            <button class="seg-btn" data-t="100" type="button">100</button>
+            <button class="seg-btn" data-t="0" type="button">∞</button>
+          </div>
+        </div>
+        <div class="t-tools">
+          <button class="btn" id="tUndo" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>−1</button>
+          <button class="btn" id="tReset" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Nolga</button>
+          <button class="btn" id="tVib" type="button" aria-pressed="true"></button>
+          <button class="btn" id="tAfter" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h10M4 18h6"/><path d="M17 15l2 2 3-4"/></svg>Namozdan keyin</button>
+        </div>
+        <div class="t-stats">
+          <span>Davra: <b id="tRounds">0</b></span>
+          <span>Bugun jami: <b id="tToday">0</b></span>
+        </div>
+      </section>
+      <p class="note" id="tNote">«Namozdan keyin» rejimi: Subhanalloh 33, Alhamdulillah 33, Allohu akbar 33 — ketma-ket, o‘zi keyingisiga o‘tadi. Tebranish Android’da va iPhone’da (iOS 18 va undan yangi) ishlaydi.</p>
+    </div>
+
+    <div class="view" id="view-ramazon" hidden>
+      <section class="panel ram-head" id="ramHead"></section>
+      <section class="panel">
+        <h2 class="panel-title"><span class="pt-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span><span id="ramTitle">Ramazon taqvimi</span></h2>
+        <div class="month-wrap"><table class="month ram" id="ramTable"></table></div>
+      </section>
+      <section class="panel">
+        <h2 class="panel-title"><span class="pt-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V6a2 2 0 0 1 2-2h12v15.5"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H18v-3H5.5A1.5 1.5 0 0 0 4 19.5z"/></svg></span>Duolar</h2>
+        <div class="dua">
+          <b>Saharlik (ro‘za tutish) niyati</b>
+          <p>Navaytu an asuma sovma shahri Ramazona minal fajri ilal mag‘ribi, xolisan lillahi ta’ala. Allohu akbar.</p>
+          <small>Ma’nosi: Ramazon oyining ro‘zasini subhdan to kun botguncha xolis Alloh uchun tutishni niyat qildim. Alloh buyukdir.</small>
+        </div>
+        <div class="dua">
+          <b>Iftorlik duosi</b>
+          <p>Allohumma laka sumtu va bika amantu va ‘alayka tavakkaltu va ‘ala rizqika aftartu, fag‘firli ya G‘offaru ma qoddamtu va ma axxortu.</p>
+          <small>Ma’nosi: Allohim, Sen uchun ro‘za tutdim, Senga iymon keltirdim, Senga tavakkul qildim va bergan rizqing bilan iftor qildim. Ey gunohlarni kechiruvchi Zot, avvalgi va keyingi gunohlarimni mag‘firat qil.</small>
+        </div>
+      </section>
+      <p class="note">Saharlik — bomdod vaqti kirguncha; iftorlik — shom vaqti. Vaqtlar tanlangan shahar, usul va «Daqiqalarni to‘g‘rilash» sozlamalari bo‘yicha. Ramazon boshlanishi Umm al-Quro hijriy taqvimi bo‘yicha olingan — O‘zbekiston musulmonlari idorasi e’lon qilgan sana bilan 1 kun farq qilishi mumkin.</p>
+    </div>
   </main>
 
   <script>
@@ -652,6 +861,10 @@
       renderHero();
       renderAdj();
       if (el("monthPanel").open) renderMonth();
+      if (typeof curView !== "undefined") {
+        if (curView === "qibla") renderQibla();
+        if (curView === "ramazon") { ramCache = null; renderRamazon(); }
+      }
     }
 
     // ===== Hodisalar =====
@@ -697,6 +910,341 @@
       }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 });
     });
 
+
+    // ===== Bo'limlar: Vaqtlar / Qibla / Tasbeh / Ramazon =====
+    const VIEWS = { times: "Namoz vaqtlari", qibla: "Qibla", tasbeh: "Tasbeh", ramazon: "Ramazon taqvimi" };
+    let curView = "times";
+    function showView(v) {
+      if (!VIEWS[v]) v = "times";
+      curView = v;
+      Object.keys(VIEWS).forEach(x => { el("view-" + x).hidden = x !== v; });
+      document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.view === v));
+      el("pageTitle").textContent = VIEWS[v];
+      try { history.replaceState(null, "", v === "times" ? location.pathname + location.search : "#" + v); } catch (e) {}
+      if (v === "qibla") renderQibla();
+      if (v === "tasbeh") renderTasbeh();
+      if (v === "ramazon") renderRamazon();
+    }
+    el("tabs").addEventListener("click", e => {
+      const b = e.target.closest(".tab");
+      if (b) showView(b.dataset.view);
+    });
+    window.addEventListener("hashchange", () => showView(location.hash.slice(1)));
+
+    // ===== Tebranish (Android: vibrate; iPhone iOS 18+: tizim "switch" haptikasi) =====
+    function hapticTick() {
+      if (navigator.vibrate) { navigator.vibrate(12); return; }
+      try {
+        const l = document.createElement("label");
+        l.setAttribute("aria-hidden", "true");
+        l.style.display = "none";
+        const i = document.createElement("input");
+        i.type = "checkbox";
+        i.setAttribute("switch", "");
+        l.appendChild(i);
+        document.head.appendChild(l);
+        l.click();
+        l.remove();
+      } catch (e) {}
+    }
+    function haptic(strong) {
+      if (!strong) { hapticTick(); return; }
+      if (navigator.vibrate) { navigator.vibrate([45, 70, 45, 70, 90]); return; }
+      hapticTick(); setTimeout(hapticTick, 150); setTimeout(hapticTick, 300);
+    }
+
+    // ===== Qibla =====
+    const KAABA = [21.4225, 39.8262];
+    const qiblaBearing = (lat, lng) => {
+      const b = atan2(sin(KAABA[1] - lng), cos(lat) * tan(KAABA[0]) - sin(lat) * cos(KAABA[1] - lng));
+      return fix(b, 360);
+    };
+    const distKm = (lat, lng) => {
+      const a = sin((KAABA[0] - lat) / 2) ** 2 + cos(lat) * cos(KAABA[0]) * sin((KAABA[1] - lng) / 2) ** 2;
+      return 2 * 6371 * Math.asin(Math.sqrt(a));
+    };
+    const DIRS = ["shimol", "shimoli-sharq", "sharq", "janubi-sharq", "janub", "janubi-g‘arb", "g‘arb", "shimoli-g‘arb"];
+    let qibla = 0, heading = null, dispRot = 0, compassOn = false, wasAligned = false;
+
+    (function buildCompass() {
+      let s = "";
+      for (let a = 0; a < 360; a += 5) {
+        const major = a % 30 === 0;
+        const r1 = 96, r2 = major ? 86 : 91;
+        s += `<line class="tick${major ? " major" : ""}" x1="${100 + r1 * sin(a)}" y1="${100 - r1 * cos(a)}" x2="${100 + r2 * sin(a)}" y2="${100 - r2 * cos(a)}"/>`;
+      }
+      [["Shimol", 0, " n"], ["Sharq", 90, ""], ["Janub", 180, ""], ["G‘arb", 270, ""]].forEach(([t, a, c]) => {
+        s += `<text class="lbl${c}" x="${100 + 74 * sin(a)}" y="${100 - 74 * cos(a)}">${t}</text>`;
+      });
+      s += `<g id="kaabaG"><line class="q-line" x1="100" y1="100" x2="100" y2="58"/>
+        <g class="kaaba"><rect x="91" y="34" width="18" height="18" rx="2"/><path d="M91 40h18"/></g></g>`;
+      el("compassSvg").innerHTML = s;
+    })();
+
+    function renderQibla() {
+      const p = place();
+      qibla = qiblaBearing(p.lat, p.lng);
+      el("kaabaG").setAttribute("transform", `rotate(${qibla.toFixed(1)} 100 100)`);
+      el("qPlace").textContent = p.name.replace(" (joylashuvim)", "");
+      el("qDist").textContent = Math.round(distKm(p.lat, p.lng)).toLocaleString("ru-RU") + " km";
+      el("qDeg").textContent = `${Math.round(qibla)}°`;
+      renderCompass();
+    }
+
+    function renderCompass() {
+      const wrap = el("compassWrap"), status = el("qStatus");
+      const dir = DIRS[Math.round(qibla / 45) % 8];
+      if (heading === null) {
+        el("compass").style.transform = "";
+        wrap.classList.remove("aligned");
+        status.className = "q-status";
+        if (!compassOn) status.textContent = `Shimoldan soat mili bo‘yicha · ${dir}`;
+        return;
+      }
+      // Eng qisqa yo'l bilan aylanadi (359° → 1° da to'liq aylanib ketmasin)
+      const target = -heading;
+      let d = ((target - dispRot) % 360 + 540) % 360 - 180;
+      dispRot += d;
+      el("compass").style.transform = `rotate(${dispRot}deg)`;
+      const diff = ((qibla - heading) % 360 + 540) % 360 - 180;
+      const aligned = Math.abs(diff) <= 5;
+      wrap.classList.toggle("aligned", aligned);
+      status.className = "q-status" + (aligned ? " ok" : "");
+      status.textContent = aligned ? "✓ Qibla tomonga qaragansiz" : `${diff > 0 ? "O‘ngga" : "Chapga"} ${Math.round(Math.abs(diff))}° buriling`;
+      if (aligned && !wasAligned) haptic(false);
+      wasAligned = aligned;
+    }
+
+    function onOrientation(e) {
+      let h = null;
+      if (typeof e.webkitCompassHeading === "number" && !isNaN(e.webkitCompassHeading)) h = e.webkitCompassHeading;
+      else if (e.absolute && typeof e.alpha === "number") h = 360 - e.alpha;
+      if (h === null) return;
+      const so = (screen.orientation && typeof screen.orientation.angle === "number") ? screen.orientation.angle : (window.orientation || 0);
+      heading = fix(h + so, 360);
+      if (curView === "qibla") renderCompass();
+    }
+
+    el("qStart").addEventListener("click", async () => {
+      const status = el("qStatus");
+      if (typeof DeviceOrientationEvent === "undefined") {
+        status.textContent = "Bu qurilmada kompas yo‘q — yuqoridagi gradusdan foydalaning.";
+        return;
+      }
+      try {
+        if (typeof DeviceOrientationEvent.requestPermission === "function") {
+          const r = await DeviceOrientationEvent.requestPermission();
+          if (r !== "granted") {
+            status.textContent = "Kompasga ruxsat berilmadi. Ilovani yopib qayta ochib, «Ruxsat berish»ni bosing.";
+            return;
+          }
+        }
+      } catch (err) {
+        status.textContent = "Kompasga ruxsat so‘rab bo‘lmadi.";
+        return;
+      }
+      if (!compassOn) {
+        window.addEventListener("ondeviceorientationabsolute" in window ? "deviceorientationabsolute" : "deviceorientation", onOrientation, true);
+        compassOn = true;
+      }
+      el("qStart").hidden = true;
+      el("qHelp").innerHTML = "Telefonni tekis ushlang. Ka’ba belgisi tepadagi uchburchak ro‘parasiga kelganda telefon qibla tomonga qaragan bo‘ladi.";
+      status.textContent = "Kompas yoqilmoqda…";
+      setTimeout(() => {
+        if (heading === null) status.textContent = "Kompas ma’lumoti kelmadi — bu qurilmada kompas bo‘lmasligi mumkin. Gradusdan foydalaning.";
+      }, 3000);
+    });
+
+    // ===== Tasbeh =====
+    const DHIKRS = [
+      ["Subhanalloh", "سُبْحَانَ ٱللَّٰهِ", "Alloh barcha nuqsonlardan pokdir"],
+      ["Alhamdulillah", "ٱلْحَمْدُ لِلَّٰهِ", "Barcha hamdlar Allohga xosdir"],
+      ["Allohu akbar", "ٱللَّٰهُ أَكْبَرُ", "Alloh eng buyukdir"],
+      ["La ilaha illalloh", "لَا إِلَٰهَ إِلَّا ٱللَّٰهُ", "Allohdan o‘zga iloh yo‘q"],
+      ["Astag‘firulloh", "أَسْتَغْفِرُ ٱللَّٰهَ", "Allohdan mag‘firat so‘rayman"],
+      ["Salovat", "ٱللَّٰهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ", "Allohim, Muhammadga salovot yo‘lla"]
+    ];
+    const T_KEY = "tasbeh";
+    const ts = Object.assign(
+      { d: 0, target: 33, count: 0, rounds: 0, vib: true, after: false, step: 0, day: "", today: 0, finished: false },
+      (() => { try { return JSON.parse(localStorage.getItem(T_KEY)) || {}; } catch (e) { return {}; } })()
+    );
+    const tSave = () => localStorage.setItem(T_KEY, JSON.stringify(ts));
+    const todayKey = () => { const n = new Date(); return `${n.getFullYear()}-${n.getMonth() + 1}-${n.getDate()}`; };
+    const ICON_VIB = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="7.5" y="3.5" width="9" height="17" rx="2"/><path d="M3.5 9v6M20.5 9v6"/></svg>';
+    const ICON_VIB_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="7.5" y="3.5" width="9" height="17" rx="2"/><path d="M3 3l18 18"/></svg>';
+
+    el("dhikrList").innerHTML = DHIKRS.map((x, i) => `<button class="dchip" data-i="${i}" type="button">${x[0]}</button>`).join("");
+
+    function curDhikr() { return ts.after ? ts.step : ts.d; }
+    function curTarget() { return ts.after ? 33 : ts.target; }
+
+    function renderTasbeh() {
+      if (ts.day !== todayKey()) { ts.day = todayKey(); ts.today = 0; tSave(); }
+      const di = curDhikr(), tg = curTarget();
+      el("dhikrList").querySelectorAll(".dchip").forEach(b => b.classList.toggle("active", +b.dataset.i === di));
+      el("dhikrList").style.display = ts.after ? "none" : "";
+      const flow = el("tFlow");
+      flow.hidden = !ts.after;
+      if (ts.after) {
+        flow.innerHTML = [0, 1, 2].map(i => `<span class="${i === ts.step && !ts.finished ? "cur" : (i < ts.step || ts.finished ? "fin" : "")}">${i < ts.step || ts.finished ? "✓ " : ""}${DHIKRS[i][0]}</span>`).join("");
+      }
+      el("dhikrAr").textContent = DHIKRS[di][1];
+      el("dhikrUz").textContent = ts.after && ts.finished ? "Tasbeh tugadi — Alloh qabul qilsin! Qayta boshlash uchun bosing." : `${DHIKRS[di][0]} — ${DHIKRS[di][2]}`;
+      el("tCount").textContent = ts.count;
+      el("tTarget").textContent = tg ? `/ ${tg}` : "∞";
+      const frac = tg ? Math.min(1, ts.count / tg) : (ts.count % 33) / 33;
+      el("tArc").style.strokeDashoffset = String(276.5 * (1 - frac));
+      el("tapBtn").classList.toggle("done", !!tg && ts.count >= tg);
+      el("tTargetGroup").querySelectorAll(".seg-btn").forEach(b => b.classList.toggle("active", +b.dataset.t === ts.target && !ts.after));
+      el("tTargetGroup").parentElement.style.display = ts.after ? "none" : "";
+      el("tRounds").textContent = ts.rounds;
+      el("tToday").textContent = ts.today;
+      const vb = el("tVib");
+      vb.innerHTML = (ts.vib ? ICON_VIB : ICON_VIB_OFF) + (ts.vib ? "Tebranish: yoqiq" : "Tebranish: o‘chiq");
+      vb.className = "btn " + (ts.vib ? "on" : "off");
+      vb.setAttribute("aria-pressed", ts.vib ? "true" : "false");
+      el("tAfter").classList.toggle("on", ts.after);
+    }
+
+    function tap() {
+      if (ts.day !== todayKey()) { ts.day = todayKey(); ts.today = 0; }
+      const tg = curTarget();
+      if (ts.after && ts.finished) { ts.step = 0; ts.count = 0; ts.finished = false; }
+      else if (tg && ts.count >= tg) ts.count = 0;
+      ts.count++;
+      ts.today++;
+      let strong = false;
+      if (tg && ts.count === tg) {
+        strong = true;
+        if (ts.after) {
+          if (ts.step < 2) { ts.step++; ts.count = 0; }
+          else { ts.finished = true; ts.rounds++; }
+        } else {
+          ts.rounds++;
+        }
+      }
+      if (ts.vib) haptic(strong);
+      tSave();
+      renderTasbeh();
+    }
+    el("tapBtn").addEventListener("click", tap);
+    document.addEventListener("keydown", e => {
+      if (curView === "tasbeh" && (e.key === " " || e.key === "Enter") && e.target === document.body) { e.preventDefault(); tap(); }
+    });
+    el("tUndo").addEventListener("click", () => {
+      if (ts.count > 0) { ts.count--; ts.today = Math.max(0, ts.today - 1); ts.finished = false; tSave(); renderTasbeh(); }
+    });
+    el("tReset").addEventListener("click", () => {
+      ts.count = 0; ts.step = 0; ts.finished = false; ts.rounds = 0; tSave(); renderTasbeh();
+    });
+    el("tVib").addEventListener("click", () => { ts.vib = !ts.vib; tSave(); renderTasbeh(); if (ts.vib) haptic(false); });
+    el("tAfter").addEventListener("click", () => {
+      ts.after = !ts.after; ts.count = 0; ts.step = 0; ts.finished = false; tSave(); renderTasbeh();
+    });
+    el("dhikrList").addEventListener("click", e => {
+      const b = e.target.closest(".dchip");
+      if (!b || +b.dataset.i === ts.d) return;
+      ts.d = +b.dataset.i; ts.count = 0; tSave(); renderTasbeh();
+    });
+    el("tTargetGroup").addEventListener("click", e => {
+      const b = e.target.closest(".seg-btn");
+      if (!b) return;
+      ts.target = +b.dataset.t; ts.count = 0; tSave(); renderTasbeh();
+    });
+
+    // ===== Ramazon taqvimi =====
+    const MON_SHORT = ["yan", "fev", "mar", "apr", "may", "iyun", "iyul", "avg", "sen", "okt", "noy", "dek"];
+    const WD_SHORT = ["Ya", "Du", "Se", "Ch", "Pa", "Ju", "Sh"];
+    function hijriParts(date) {
+      for (const cal of ["islamic-umalqura", "islamic-civil", "islamic"]) {
+        try {
+          const parts = new Intl.DateTimeFormat("en-u-ca-" + cal, { day: "numeric", month: "numeric", year: "numeric" }).formatToParts(new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12));
+          const get = t => parseInt((parts.find(p => p.type === t) || {}).value, 10);
+          const d = get("day"), m = get("month"), y = get("year") || get("relatedYear");
+          if (d && m && y) return { d, m, y };
+        } catch (e) {}
+      }
+      return null;
+    }
+    let ramCache = null;
+    function findRamadan() {
+      const today = dayOnly(cityNow());
+      const key = today.toDateString();
+      if (ramCache && ramCache.key === key) return ramCache;
+      const h0 = hijriParts(today);
+      if (!h0) return null;
+      let start = null;
+      if (h0.m === 9) {
+        start = today;
+        while (hijriParts(addDays(start, -1)).m === 9) start = addDays(start, -1);
+      } else {
+        // Keyingi Ramazon: taxminan sakrab borib, keyin kunma-kun
+        let x = today;
+        for (let i = 0; i < 400; i++) { x = addDays(today, i); if (hijriParts(x).m === 9) { start = x; break; } }
+      }
+      if (!start) return null;
+      const days = [];
+      let x = start;
+      while (hijriParts(x).m === 9 && days.length < 31) { days.push(x); x = addDays(x, 1); }
+      ramCache = { key, start, days, eid: x, year: hijriParts(start).y };
+      return ramCache;
+    }
+    const dLabel = d => `${d.getDate()}-${MONTHS[d.getMonth()]}`;
+    const left = ms => {
+      let s = Math.max(0, Math.floor(ms / 1000));
+      const h = Math.floor(s / 3600); s -= h * 3600;
+      const m = Math.floor(s / 60); s -= m * 60;
+      return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    };
+
+    function renderRamHead() {
+      const r = findRamadan();
+      const head = el("ramHead");
+      if (!r) { head.innerHTML = "<p>Hijriy taqvimni hisoblab bo‘lmadi.</p>"; return; }
+      const today = dayOnly(cityNow());
+      const idx = r.days.findIndex(d => sameDay(d, today));
+      const last = r.days[r.days.length - 1];
+      const range = `${dLabel(r.start)} – ${dLabel(last)} ${last.getFullYear()} · ${r.days.length} kun`;
+      if (idx < 0) {
+        const n = Math.round((r.start - today) / 86400000);
+        const t = timesFor(r.start);
+        head.innerHTML = `<h2>Ramazon ${r.year}</h2><div class="sub">${range}</div>
+          <div class="ram-count">Ramazongacha <b>${n} kun</b> qoldi</div>
+          <div class="ram-big"><div><small>1-kun saharlik</small><b>${fmt(t.fajr && t.fajr.mins)}</b></div><div><small>1-kun iftorlik</small><b>${fmt(t.maghrib && t.maghrib.mins)}</b></div></div>
+          <div class="sub" style="margin-top:10px">Ramazon hayiti: ${dLabel(r.eid)} (taxminan)</div>`;
+        return;
+      }
+      const t = timesFor(today);
+      const now = new Date();
+      let nextLabel, nextDate, nextIs;
+      if (t.fajr && now < t.fajr.date) { nextIs = "s"; nextLabel = "Saharlik tugashiga"; nextDate = t.fajr.date; }
+      else if (t.maghrib && now < t.maghrib.date) { nextIs = "i"; nextLabel = "Iftorgacha"; nextDate = t.maghrib.date; }
+      else {
+        const tm = timesFor(addDays(today, 1));
+        const tomorrowIn = r.days.some(d => sameDay(d, addDays(today, 1)));
+        nextIs = "s"; nextLabel = tomorrowIn ? "Ertangi saharlik tugashiga" : null; nextDate = tm.fajr && tm.fajr.date;
+      }
+      head.innerHTML = `<h2>Ramazonning ${idx + 1}-kuni</h2><div class="sub">Ramazon ${r.year} · ${range}</div>
+        <div class="ram-big"><div class="${nextIs === "s" ? "next" : ""}"><small>Saharlik</small><b>${fmt(t.fajr && t.fajr.mins)}</b></div><div class="${nextIs === "i" ? "next" : ""}"><small>Iftorlik</small><b>${fmt(t.maghrib && t.maghrib.mins)}</b></div></div>
+        ${nextLabel && nextDate ? `<div class="ram-count">${nextLabel}: <b>${left(nextDate - now)}</b></div>` : `<div class="ram-count">Ramazon hayiti muborak bo‘lsin! 🌙</div>`}`;
+    }
+
+    function renderRamazon() {
+      renderRamHead();
+      const r = findRamadan();
+      if (!r) return;
+      const today = dayOnly(cityNow());
+      el("ramTitle").textContent = `Ramazon ${r.year} taqvimi — ${place().name.replace(" (joylashuvim)", "")}`;
+      let html = "<thead><tr><th>Kun</th><th>Sana</th><th>Saharlik</th><th>Iftorlik</th></tr></thead><tbody>";
+      r.days.forEach((d, i) => {
+        const t = timesFor(d);
+        const cls = sameDay(d, today) ? "today" : (d < today ? "past" : "");
+        html += `<tr class="${cls}"><td>${i + 1}</td><td>${d.getDate()}-${MON_SHORT[d.getMonth()]}, ${WD_SHORT[d.getDay()]}</td><td>${fmt(t.fajr && t.fajr.mins)}</td><td>${fmt(t.maghrib && t.maghrib.mins)}</td></tr>`;
+      });
+      el("ramTable").innerHTML = html + "</tbody>";
+    }
+
     // ===== Mavzu (asosiy ilova bilan umumiy) =====
     const ICON_SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
     const ICON_MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
@@ -725,9 +1273,11 @@
 
     // ===== Ishga tushirish =====
     renderAll();
+    showView(location.hash.slice(1));
     let lastMinute = -1;
     setInterval(() => {
       renderHero();
+      if (curView === "ramazon") renderRamHead();
       const n = new Date();
       if (n.getMinutes() !== lastMinute) { lastMinute = n.getMinutes(); renderList(); }
     }, 1000);

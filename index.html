@@ -21,6 +21,8 @@
         document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
         var g = (JSON.parse(localStorage.getItem("voqea_settings")) || {}).glass;
         if (g !== false) document.documentElement.classList.add("glass");
+        var a = (JSON.parse(localStorage.getItem("voqea_settings")) || {}).arScale;
+        if (a) document.documentElement.style.setProperty("--ar-scale", a);
       } catch (e) {}
     })();
   </script>
@@ -462,7 +464,7 @@
 
     .arabic {
       font-family: "Amiri Quran", "Amiri", "KFGQPC Uthmanic Script HAFS", "Scheherazade New", "Geeza Pro", "Traditional Arabic", serif;
-      font-size: 30px;
+      font-size: calc(30px * var(--ar-scale, 1));
       line-height: 2.15;
       text-align: right;
       direction: rtl;
@@ -574,7 +576,7 @@
       z-index: 200;
     }
 
-    body.sheet-open .sheet { transform: translateY(0); }
+    body.sheet-open #settingsSheet { transform: translateY(0); }
     body.sheet-open .sheet-backdrop { opacity: 1; pointer-events: auto; }
     body.sheet-open { overflow: hidden; }
 
@@ -1185,6 +1187,165 @@
       html.glass .p-btn:hover { background: var(--glass-line); }
       html.glass .p-btn-main:hover { filter: brightness(1.05); }
     }
+
+    /* ================= Bugungi holat paneli ================= */
+    .today { padding: 14px; margin-bottom: 18px; }
+    .resume {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 6px 9px 10px;
+      margin-bottom: 14px;
+      border-radius: 14px;
+      background: var(--accent-soft);
+    }
+    .resume[hidden] { display: none; }
+    .resume-ico {
+      width: 34px; height: 34px; flex: 0 0 auto;
+      border-radius: 10px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--accent); color: var(--on-accent);
+    }
+    .resume-ico svg { width: 18px; height: 18px; }
+    .resume-text { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+    .resume-text strong { font-size: 14px; }
+    .resume-text small { font-size: 12px; color: var(--muted); }
+    .resume .btn { height: 36px; padding: 0 12px; font-size: 13.5px; flex: 0 0 auto; }
+    .resume-x {
+      border: 0; background: transparent; color: var(--muted);
+      width: 28px; height: 28px; border-radius: 50%; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
+    }
+    .resume-x svg { width: 14px; height: 14px; }
+
+    .today-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .stat {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; padding: 10px 4px; border-radius: 14px;
+      background: var(--card-2); border: 1px solid var(--border);
+      text-align: center; min-width: 0;
+    }
+    .stat strong { font-size: 20px; font-weight: 800; line-height: 1.1; color: var(--text); }
+    .stat small { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+    .stat-ico {
+      width: 30px; height: 30px; border-radius: 10px; margin-bottom: 2px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--accent-soft); color: var(--accent);
+    }
+    .stat-ico svg { width: 17px; height: 17px; }
+    .stat-ico.gold { background: var(--gold-soft); color: var(--gold); }
+    .stat.hot .stat-ico.gold { background: var(--gold); color: #fff; }
+    .ring { position: relative; width: 54px; height: 54px; }
+    .ring svg { width: 54px; height: 54px; transform: rotate(-90deg); }
+    .ring circle { fill: none; stroke-width: 6; }
+    .ring .ring-bg { stroke: var(--border); }
+    .ring .ring-fg { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset 0.5s ease; }
+    .ring.full .ring-fg { stroke: var(--gold); }
+    .ring span {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 800; color: var(--text);
+    }
+
+    .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 14px 2px 4px; }
+    .wk { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .wk-bar {
+      width: 100%; max-width: 26px; height: 46px; border-radius: 7px;
+      background: var(--card-2); border: 1px solid var(--border);
+      display: flex; align-items: flex-end; overflow: hidden;
+    }
+    .wk-bar i { display: block; width: 100%; background: var(--accent); opacity: 0.8; border-radius: 6px 6px 0 0; }
+    .wk.met .wk-bar i { background: var(--gold); opacity: 1; }
+    .wk small { font-size: 10.5px; color: var(--muted); font-weight: 700; }
+    .wk.now small { color: var(--accent); }
+
+    .today-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .today-actions .btn { height: 44px; }
+    .today-actions .btn svg { width: 17px; height: 17px; }
+    .badge {
+      min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px;
+      background: rgba(255, 255, 255, 0.25); font-size: 12px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+
+    /* Arabcha matn kattaligi */
+    .size-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .size-row .switch-text { flex: 1; }
+    .size-ctl { display: flex; align-items: center; gap: 4px; padding: 3px; border-radius: 12px; background: var(--card-2); border: 1px solid var(--border); }
+    .size-ctl button {
+      width: 38px; height: 34px; border: 0; border-radius: 9px; cursor: pointer;
+      background: var(--card); color: var(--accent); font-weight: 800; font-size: 15px;
+      box-shadow: var(--shadow-sm);
+    }
+    .size-ctl button:disabled { opacity: 0.4; cursor: default; }
+    .size-ctl span { min-width: 46px; text-align: center; font-size: 13.5px; font-weight: 700; }
+    .size-preview { margin: 8px 0 0; text-align: center; line-height: 1.8; }
+
+    /* Uyqu taymeri */
+    .sleep-left { color: var(--accent); font-weight: 700; }
+
+    /* ================= Mashq paneli (takrorlash / test) ================= */
+    body.practice-open #practiceSheet { transform: translateY(0); }
+    body.practice-open .sheet-backdrop { opacity: 1; pointer-events: auto; }
+    body.practice-open { overflow: hidden; }
+    #practiceSheet { max-height: 92vh; min-height: 62vh; z-index: 210; }
+    #prBody [hidden] { display: none !important; }
+    .pr-top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .pr-count { font-size: 13px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+    .pr-track { flex: 1; height: 7px; border-radius: 4px; background: var(--card-2); border: 1px solid var(--border); overflow: hidden; }
+    .pr-track i { display: block; height: 100%; background: var(--accent); border-radius: 4px; transition: width 0.3s ease; }
+    .pr-card { padding: 16px; }
+    .pr-meta { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .pr-label { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; margin: 10px 0 4px; }
+    .pr-meaning { font-size: 15px; line-height: 1.5; color: var(--text-2); }
+    .pr-hint { opacity: 0.95; }
+    .pr-hint .dots { color: var(--muted); }
+    .pr-translit { font-size: 14.5px; color: var(--muted); font-style: italic; margin-top: -4px; }
+    .pr-q { font-size: 15.5px; font-weight: 750; margin: 14px 0 8px; }
+    .pr-row { display: flex; gap: 8px; margin-top: 14px; }
+    .pr-row .btn { flex: 1; height: 48px; font-size: 15px; }
+    .pr-row .btn svg { width: 18px; height: 18px; }
+    .btn-bad { background: rgba(192, 57, 43, 0.1); border-color: rgba(192, 57, 43, 0.25); color: #c0392b; }
+    .btn-good { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+    .pr-opts { display: flex; flex-direction: column; gap: 8px; }
+    .pr-opt {
+      width: 100%; text-align: right; direction: rtl; cursor: pointer;
+      padding: 8px 14px; border-radius: 14px; border: 1.5px solid var(--border);
+      background: var(--card); color: var(--arabic);
+      font-family: "Amiri Quran", "Amiri", "KFGQPC Uthmanic Script HAFS", "Scheherazade New", "Geeza Pro", "Traditional Arabic", serif;
+      font-size: calc(22px * var(--ar-scale, 1)); line-height: 1.9;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .pr-opt:disabled { cursor: default; }
+    .pr-opt.ok { border-color: var(--accent); background: var(--accent-soft); }
+    .pr-opt.bad { border-color: #c0392b; background: rgba(192, 57, 43, 0.08); }
+    .pr-opt.dim { opacity: 0.5; }
+    .pr-feedback { margin-top: 10px; font-weight: 700; font-size: 14.5px; }
+    .pr-feedback.ok { color: var(--accent); }
+    .pr-feedback.bad { color: #c0392b; }
+    .pr-setup .set-field { margin-bottom: 12px; }
+    .pr-setup .seg { height: 44px; }
+    .pr-empty { text-align: center; padding: 26px 12px; color: var(--muted); font-size: 14.5px; line-height: 1.5; }
+    .pr-empty strong { display: block; color: var(--text); font-size: 16px; margin-bottom: 6px; }
+    .pr-result { text-align: center; padding: 10px 4px 4px; }
+    .pr-score { font-size: 44px; font-weight: 850; color: var(--accent); line-height: 1; }
+    .pr-score small { font-size: 18px; color: var(--muted); font-weight: 700; }
+    .pr-result p { color: var(--muted); font-size: 14px; margin: 8px 0 14px; }
+    .pr-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-bottom: 14px; }
+    .pr-chips button { border: 1px solid rgba(192, 57, 43, 0.3); background: rgba(192, 57, 43, 0.07); color: #c0392b; border-radius: 999px; padding: 6px 12px; font-weight: 700; font-size: 13px; cursor: pointer; }
+    .pr-info { font-size: 12.5px; color: var(--muted); line-height: 1.5; margin-top: 4px; }
+
+    html.glass .stat,
+    html.glass .size-ctl,
+    html.glass .pr-opt,
+    html.glass .wk-bar,
+    html.glass .pr-track {
+      background: var(--glass-strong);
+      border-color: var(--glass-border);
+      box-shadow: var(--glass-edge);
+    }
+    html.glass .resume { background: var(--glass-active); box-shadow: var(--glass-edge); }
+    html.glass .pr-opt.ok { background: var(--glass-active); border-color: var(--accent); }
+    html.glass .pr-opt.bad { background: rgba(192, 57, 43, 0.12); border-color: #c0392b; }
   </style>
 </head>
 <body>
@@ -1216,6 +1377,38 @@
   </header>
 
   <div class="container">
+    <div class="panel today" id="todayPanel">
+      <div class="resume" id="resumeBar" hidden>
+        <span class="resume-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 8v4l3 2"/></svg></span>
+        <span class="resume-text"><strong id="resumeTitle"></strong><small id="resumeSub"></small></span>
+        <button class="btn btn-primary" id="resumeBtn" type="button"><svg class="i" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>Davom</button>
+        <button class="resume-x" id="resumeClose" type="button" aria-label="Yopish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div class="today-grid">
+        <div class="stat">
+          <div class="ring" id="goalRing">
+            <svg viewBox="0 0 54 54"><circle class="ring-bg" cx="27" cy="27" r="23"/><circle class="ring-fg" id="goalArc" cx="27" cy="27" r="23" stroke-dasharray="144.5" stroke-dashoffset="144.5"/></svg>
+            <span id="todayMin">0</span>
+          </div>
+          <small id="goalLabel">/ 15 daq bugun</small>
+        </div>
+        <div class="stat" id="streakStat">
+          <span class="stat-ico gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c.5 3.5 5 5.5 5 10.5a5 5 0 0 1-10 0c0-2.2 1-3.7 2.2-4.8.3 1.6 1.2 2.6 2.3 2.8C11 9 11.2 5.6 12 3z"/></svg></span>
+          <strong id="streakNum">0</strong>
+          <small>kun ketma-ket</small>
+        </div>
+        <div class="stat">
+          <span class="stat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M9 15l2 2 4-4"/></svg></span>
+          <strong id="dueNum">0</strong>
+          <small>takrorlash</small>
+        </div>
+      </div>
+      <div class="week" id="weekChart"></div>
+      <div class="today-actions">
+        <button class="btn btn-primary" id="reviewBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></svg>Takrorlash <span class="badge" id="reviewBadge">0</span></button>
+        <button class="btn btn-soft" id="testBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .8c0 1.8-2.5 2.2-2.5 3.8"/><path d="M12 17h.01"/></svg>O‘zini sinash</button>
+      </div>
+    </div>
     <div id="sectionsContainer"></div>
   </div>
 
@@ -1303,6 +1496,30 @@
               <button class="seg-btn" data-rate="1.25">1.25×</button>
             </div>
           </div>
+          <div class="set-field">
+            <span>Kunlik maqsad</span>
+            <select id="goalSelect">
+              <option value="5">5 daqiqa</option>
+              <option value="10">10 daqiqa</option>
+              <option value="15">15 daqiqa</option>
+              <option value="20">20 daqiqa</option>
+              <option value="30">30 daqiqa</option>
+              <option value="45">45 daqiqa</option>
+              <option value="60">1 soat</option>
+            </select>
+          </div>
+          <div class="set-field">
+            <span>Uyqu taymeri <b class="sleep-left" id="sleepLeft"></b></span>
+            <select id="sleepSelect">
+              <option value="0">O‘chiq</option>
+              <option value="5">5 daqiqa</option>
+              <option value="10">10 daqiqa</option>
+              <option value="15">15 daqiqa</option>
+              <option value="30">30 daqiqa</option>
+              <option value="45">45 daqiqa</option>
+              <option value="60">1 soat</option>
+            </select>
+          </div>
           <label class="switch-row">
             <span class="switch-text">
               <strong>Tekshirish rejimi</strong>
@@ -1330,6 +1547,18 @@
           </span>
           <input type="checkbox" class="switch" id="glassCb" />
         </label>
+        <div class="size-row">
+          <span class="switch-text">
+            <strong>Arabcha matn kattaligi</strong>
+            <small>Oyatlar va testdagi arabcha yozuv</small>
+          </span>
+          <div class="size-ctl">
+            <button type="button" id="arMinus" aria-label="Kichraytirish">A−</button>
+            <span id="arVal">100%</span>
+            <button type="button" id="arPlus" aria-label="Kattalashtirish">A+</button>
+          </div>
+        </div>
+        <div class="arabic size-preview">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
       </div>
 
       <div class="panel offline-bar" id="offlineBar">
@@ -1355,6 +1584,17 @@
         <button class="btn btn-block btn-danger" id="clearAllAudioBtn" type="button">🗑 Barcha audiolarni o'chirish</button>
       </div>
     </div>
+  </div>
+
+  <div class="sheet" id="practiceSheet" role="dialog" aria-modal="true" aria-labelledby="prTitle">
+    <div class="sheet-head" id="prHead">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title-row">
+        <span class="sheet-title" id="prTitle">O‘zini sinash</span>
+        <button class="sheet-close" id="prCloseBtn" aria-label="Yopish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+    </div>
+    <div class="sheet-body" id="prBody"></div>
   </div>
 
   <div class="sticky-player" id="stickyPlayer">
@@ -3125,6 +3365,507 @@
       settingsSheet.style.transition = "";
       if (dy > 70) closeSheet(); else settingsSheet.style.transform = "";
     });
+  </script>
+  <script>
+    // ================= Qo'shimcha imkoniyatlar =================
+    // Statistika, takrorlash jadvali, o'zini sinash, davom ettirish, uyqu taymeri, shrift kattaligi
+    (function () {
+      const $ = (id) => document.getElementById(id);
+      const VERSE = new Map();
+      SECTIONS.forEach((sec, si) => sec.verses.forEach(([n, ar, tr, uz]) => VERSE.set(n, { n, ar, tr, uz, part: si })));
+      const loadJSON = (k, def) => { try { return JSON.parse(localStorage.getItem(k)) || def; } catch (e) { return def; } };
+      const pad = (n) => String(n).padStart(2, "0");
+      const dayStr = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      const addDays = (n, from = new Date()) => { const d = new Date(from); d.setDate(d.getDate() + n); return dayStr(d); };
+      const isMem = (v) => localStorage.getItem(`voqea_mem_${v}`) === "1";
+      const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+      const practiceOpen = () => document.body.classList.contains("practice-open");
+
+      // ---------- Arabcha matn kattaligi ----------
+      const AR_MIN = 0.8, AR_MAX = 1.6;
+      function applyArScale() {
+        const s = settings.arScale || 1;
+        document.documentElement.style.setProperty("--ar-scale", s);
+        $("arVal").textContent = Math.round(s * 100) + "%";
+        $("arMinus").disabled = s <= AR_MIN + 0.001;
+        $("arPlus").disabled = s >= AR_MAX - 0.001;
+      }
+      function stepAr(d) {
+        const s = Math.round(Math.min(AR_MAX, Math.max(AR_MIN, (settings.arScale || 1) + d)) * 10) / 10;
+        settings.arScale = s;
+        saveSettings();
+        applyArScale();
+      }
+      $("arMinus").addEventListener("click", () => stepAr(-0.1));
+      $("arPlus").addEventListener("click", () => stepAr(0.1));
+      applyArScale();
+
+      // ---------- Statistika: kunlik tinglash vaqti ----------
+      const STATS_KEY = "voqea_stats";
+      const stats = loadJSON(STATS_KEY, {});
+      stats.days = stats.days || {};
+      if (!settings.goal) settings.goal = 15;
+      function today() {
+        const k = dayStr();
+        if (!stats.days[k]) stats.days[k] = { s: 0, r: 0, t: 0 };
+        return stats.days[k];
+      }
+      let statsDirty = false;
+      function saveStats(force) {
+        if (!statsDirty && !force) return;
+        // 1 yildan eski kunlar o'chiriladi
+        const cut = addDays(-370);
+        Object.keys(stats.days).forEach(k => { if (k < cut) delete stats.days[k]; });
+        localStorage.setItem(STATS_KEY, JSON.stringify(stats));
+        statsDirty = false;
+      }
+      let lastTick = 0;
+      function trackListening() {
+        const now = performance.now();
+        if (!audio.paused && currentVerse !== null) {
+          if (lastTick) {
+            const dt = (now - lastTick) / 1000;
+            if (dt > 0 && dt < 3) { today().s += dt; statsDirty = true; }
+          }
+          lastTick = now;
+        } else {
+          lastTick = 0;
+        }
+      }
+      audio.addEventListener("timeupdate", trackListening);
+      audio.addEventListener("pause", () => { trackListening(); lastTick = 0; saveStats(); renderToday(); });
+      audio.addEventListener("play", () => { lastTick = performance.now(); });
+      setInterval(() => { trackListening(); saveStats(); }, 10000);
+      document.addEventListener("visibilitychange", () => { if (document.hidden) { trackListening(); saveStats(true); } else renderToday(); });
+      window.addEventListener("pagehide", () => saveStats(true));
+
+      function activeDay(k) {
+        const d = stats.days[k];
+        return !!d && (d.s >= 60 || d.r > 0 || d.t > 0);
+      }
+      function streak() {
+        let n = 0;
+        const d = new Date();
+        if (!activeDay(dayStr(d))) d.setDate(d.getDate() - 1); // bugun hali boshlanmagan bo'lsa — kechagidan sanaladi
+        while (activeDay(dayStr(d))) { n++; d.setDate(d.getDate() - 1); }
+        return n;
+      }
+
+      // ---------- Takrorlash jadvali (interval bilan takrorlash) ----------
+      const SRS_KEY = "voqea_srs";
+      const INTERVALS = [1, 2, 4, 7, 15, 30, 60];
+      const srs = loadJSON(SRS_KEY, {});
+      const saveSrs = () => localStorage.setItem(SRS_KEY, JSON.stringify(srs));
+      (function migrate() {
+        // Avval belgilangan oyatlar bir haftaga taqsimlanadi — bir kunda hammasi to'planib qolmasin
+        let k = 0, changed = false;
+        for (let v = 1; v <= TOTAL_VERSES; v++) {
+          if (isMem(v) && !srs[v]) { srs[v] = { l: 0, d: addDays(k % 7) }; k++; changed = true; }
+          if (!isMem(v) && srs[v]) { delete srs[v]; changed = true; }
+        }
+        if (changed) saveSrs();
+      })();
+      function dueList() {
+        const t = dayStr();
+        const out = [];
+        for (let v = 1; v <= TOTAL_VERSES; v++) if (isMem(v) && srs[v] && srs[v].d <= t) out.push(v);
+        return out;
+      }
+      function grade(v, ok) {
+        if (!isMem(v)) return;
+        const e = srs[v] || { l: 0 };
+        if (ok) { e.l = Math.min(e.l + 1, INTERVALS.length - 1); e.d = addDays(INTERVALS[e.l]); }
+        else { e.l = 0; e.d = addDays(1); }
+        srs[v] = e;
+        saveSrs();
+      }
+      function fmtDue(d) {
+        const t = dayStr();
+        if (d <= t) return "bugun";
+        if (d === addDays(1)) return "ertaga";
+        const [y, m, dd] = d.split("-").map(Number);
+        const diff = Math.round((new Date(y, m - 1, dd) - new Date(t.replace(/-/g, "/"))) / 86400000);
+        return `${diff} kundan keyin`;
+      }
+      // "Yodladim" belgilansa — ertaga birinchi takrorlash; olib tashlansa — jadvaldan chiqadi
+      sectionsContainer.addEventListener("change", (e) => {
+        if (!e.target.classList.contains("memorized-cb")) return;
+        const v = parseInt(e.target.closest(".verse-card").id.replace("verse-", ""), 10);
+        if (e.target.checked) srs[v] = { l: 0, d: addDays(1) };
+        else delete srs[v];
+        saveSrs();
+        renderToday();
+      });
+
+      // ---------- Bugungi panel ----------
+      const WD = ["Ya", "Du", "Se", "Ch", "Pa", "Ju", "Sh"];
+      function renderToday() {
+        const t = today();
+        const goalSec = settings.goal * 60;
+        const mins = Math.floor(t.s / 60);
+        const frac = Math.min(1, t.s / goalSec);
+        $("todayMin").textContent = mins;
+        $("goalLabel").textContent = `/ ${settings.goal} daq bugun`;
+        $("goalArc").style.strokeDashoffset = String(144.5 * (1 - frac));
+        $("goalRing").classList.toggle("full", frac >= 1);
+        const st = streak();
+        $("streakNum").textContent = st;
+        $("streakStat").classList.toggle("hot", activeDay(dayStr()));
+        const due = dueList().length;
+        $("dueNum").textContent = due;
+        $("reviewBadge").textContent = due;
+        $("reviewBadge").style.display = due ? "" : "none";
+        // 7 kunlik grafik
+        const wk = $("weekChart");
+        let html = "";
+        for (let i = 6; i >= 0; i--) {
+          const d = new Date(); d.setDate(d.getDate() - i);
+          const k = dayStr(d);
+          const s = (stats.days[k] && stats.days[k].s) || 0;
+          const h = Math.min(100, (s / goalSec) * 100);
+          const cls = ["wk", s >= goalSec ? "met" : "", i === 0 ? "now" : ""].join(" ");
+          html += `<div class="${cls}" title="${k}: ${Math.floor(s / 60)} daq"><div class="wk-bar"><i style="height:${h > 0 ? Math.max(6, h) : 0}%"></i></div><small>${WD[d.getDay()]}</small></div>`;
+        }
+        wk.innerHTML = html;
+        renderResume();
+      }
+      $("goalSelect").value = String(settings.goal);
+      $("goalSelect").addEventListener("change", (e) => { settings.goal = parseInt(e.target.value, 10); saveSettings(); renderToday(); });
+      setInterval(renderToday, 15000);
+
+      // ---------- Qolgan joydan davom ettirish ----------
+      const LAST_KEY = "voqea_last";
+      let last = loadJSON(LAST_KEY, null);
+      let resumeHidden = false;
+      function saveLast() {
+        if (currentVerse === null || practiceOpen() || !queue.length) return;
+        const s = Math.min(...queue), e = Math.max(...queue);
+        if (last && last.v === currentVerse && last.s === s && last.e === e) return;
+        last = { v: currentVerse, s, e, ts: Date.now() };
+        localStorage.setItem(LAST_KEY, JSON.stringify(last));
+        resumeHidden = false;
+      }
+      audio.addEventListener("timeupdate", saveLast);
+      function partOf(v) { return PART_RANGES.findIndex(([a, b]) => v >= a && v <= b); }
+      function renderResume() {
+        const bar = $("resumeBar");
+        const show = !!last && currentVerse === null && !resumeHidden && VERSE.has(last.v);
+        bar.hidden = !show;
+        if (!show) return;
+        const p = partOf(last.v);
+        $("resumeTitle").textContent = `${last.v}-oyatda to‘xtagansiz`;
+        const ago = Math.round((Date.now() - last.ts) / 60000);
+        const when = ago < 1 ? "hozirgina" : ago < 60 ? `${ago} daqiqa oldin` : ago < 1440 ? `${Math.round(ago / 60)} soat oldin` : `${Math.round(ago / 1440)} kun oldin`;
+        $("resumeSub").textContent = `${p + 1}-qism · ${when}`;
+      }
+      ["play", "pause", "emptied"].forEach(ev => audio.addEventListener(ev, () => setTimeout(renderResume, 0)));
+      $("resumeBtn").addEventListener("click", () => {
+        if (!last) return;
+        let { v, s, e } = last;
+        if (s === e) { s = v; e = PART_RANGES[partOf(v)][1]; } // bitta oyat bo'lsa — qism oxirigacha
+        resetPlayback();
+        queue = [];
+        for (let i = s; i <= e; i++) queue.push(i);
+        queueIndex = 0;
+        startSequence(Math.max(0, v - s));
+      });
+      $("resumeClose").addEventListener("click", () => { resumeHidden = true; renderResume(); });
+
+      // ---------- Uyqu taymeri ----------
+      let sleepEnd = null;
+      const sleepSelect = $("sleepSelect");
+      function baseSub() { return `${RECITERS[currentReciter].short} · Voqea surasi`; }
+      function sleepTick() {
+        if (!sleepEnd) return;
+        const left = sleepEnd - Date.now();
+        if (left <= 0) {
+          sleepEnd = null;
+          sleepSelect.value = "0";
+          $("sleepLeft").textContent = "";
+          playerSub.textContent = baseSub();
+          if (!audio.paused) {
+            audio.pause();
+            playerStatus.textContent = "⏾ Uyqu taymeri to‘xtatdi";
+          }
+          return;
+        }
+        const m = Math.floor(left / 60000), s = Math.floor((left % 60000) / 1000);
+        const txt = `${m}:${pad(s)}`;
+        $("sleepLeft").textContent = `· ${txt}`;
+        playerSub.textContent = `⏾ ${txt} · ${RECITERS[currentReciter].short}`;
+      }
+      sleepSelect.addEventListener("change", () => {
+        const m = parseInt(sleepSelect.value, 10);
+        sleepEnd = m ? Date.now() + m * 60000 : null;
+        if (!sleepEnd) { $("sleepLeft").textContent = ""; playerSub.textContent = baseSub(); }
+        sleepTick();
+      });
+      setInterval(sleepTick, 1000);
+      audio.addEventListener("timeupdate", sleepTick); // qulflangan ekranda ham tekshiriladi
+
+      // ---------- Mashq paneli: takrorlash va o'zini sinash ----------
+      const prBody = $("prBody");
+      const prTitle = $("prTitle");
+      let pr = null;
+      const prefs = loadJSON("voqea_test", { mode: "recall", src: "mem", count: "10" });
+      const ICON_SPEAK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
+      const ICON_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+      const ICON_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+      const ICON_EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>';
+      const words = (ar) => ar.trim().split(/\s+/);
+
+      function openPractice() {
+        if (document.body.classList.contains("sheet-open")) closeSheet();
+        $("practiceSheet").style.transform = "";
+        document.body.classList.add("practice-open");
+      }
+      function closePractice() {
+        $("practiceSheet").style.transform = "";
+        document.body.classList.remove("practice-open");
+        if (pr && pr.audio && currentVerse !== null) stopAudio();
+        pr = null;
+        renderToday();
+      }
+      $("prCloseBtn").addEventListener("click", closePractice);
+      $("sheetBackdrop").addEventListener("click", () => { if (practiceOpen()) closePractice(); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && practiceOpen()) closePractice(); });
+      // Tepasini pastga surib yopish
+      let prDragY = null;
+      const prSheet = $("practiceSheet");
+      $("prHead").addEventListener("touchstart", (e) => { prDragY = e.touches[0].clientY; prSheet.style.transition = "none"; }, { passive: true });
+      $("prHead").addEventListener("touchmove", (e) => {
+        if (prDragY === null) return;
+        prSheet.style.transform = `translateY(${Math.max(0, e.touches[0].clientY - prDragY)}px)`;
+      }, { passive: true });
+      $("prHead").addEventListener("touchend", (e) => {
+        if (prDragY === null) return;
+        const dy = e.changedTouches[0].clientY - prDragY;
+        prDragY = null;
+        prSheet.style.transition = "";
+        if (dy > 70) closePractice(); else prSheet.style.transform = "";
+      });
+
+      function sourceVerses(src) {
+        if (src === "due") return dueList();
+        if (src === "mem") { const a = []; for (let v = 1; v <= TOTAL_VERSES; v++) if (isMem(v)) a.push(v); return a; }
+        if (src === "all") return Array.from({ length: TOTAL_VERSES }, (_, i) => i + 1);
+        const p = parseInt(src.slice(1), 10);
+        const [a, b] = PART_RANGES[p];
+        return Array.from({ length: b - a + 1 }, (_, i) => a + i);
+      }
+
+      function renderSetup() {
+        pr = null;
+        prTitle.textContent = "O‘zini sinash";
+        const memN = sourceVerses("mem").length, dueN = dueList().length;
+        let opts = `<option value="mem">Yodlanganlar (${memN})</option>`;
+        if (dueN) opts = `<option value="due">Takrorlash vaqti kelganlar (${dueN})</option>` + opts;
+        PART_RANGES.forEach(([a, b], i) => { opts += `<option value="p${i}">${i + 1}-qism (${a}–${b})</option>`; });
+        opts += `<option value="all">Butun sura (1–96)</option>`;
+        prBody.innerHTML = `
+          <div class="panel pr-setup">
+            <div class="set-field"><span>Test turi</span>
+              <div class="seg" id="prMode">
+                <button class="seg-btn" data-v="recall">Davomini eslash</button>
+                <button class="seg-btn" data-v="next">Keyingi oyat</button>
+              </div>
+            </div>
+            <label class="set-field"><span>Qaysi oyatlardan</span><select id="prSrc">${opts}</select></label>
+            <div class="set-field"><span>Savollar soni</span>
+              <div class="seg" id="prCount">
+                <button class="seg-btn" data-v="5">5</button>
+                <button class="seg-btn" data-v="10">10</button>
+                <button class="seg-btn" data-v="20">20</button>
+                <button class="seg-btn" data-v="all">Hammasi</button>
+              </div>
+            </div>
+            <p class="pr-info" id="prDesc"></p>
+            <button class="btn btn-primary btn-block" id="prStart" style="height:48px;margin-top:8px">Boshlash</button>
+          </div>`;
+        const srcSel = $("prSrc");
+        if (![...srcSel.options].some(o => o.value === prefs.src)) prefs.src = memN ? "mem" : "p0";
+        srcSel.value = prefs.src;
+        const sync = () => {
+          prBody.querySelectorAll("#prMode .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.v === prefs.mode));
+          prBody.querySelectorAll("#prCount .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.v === prefs.count));
+          $("prDesc").textContent = prefs.mode === "recall"
+            ? "Oyat ma’nosi va boshlanishi ko‘rsatiladi — davomini ichingizda o‘qing, so‘ng javobni ochib, o‘zingizni baholang."
+            : "Bir oyat ko‘rsatiladi — 4 ta variantdan undan keyin keladigan oyatni tanlang.";
+          localStorage.setItem("voqea_test", JSON.stringify(prefs));
+        };
+        prBody.querySelectorAll("#prMode .seg-btn").forEach(b => b.addEventListener("click", () => { prefs.mode = b.dataset.v; sync(); }));
+        prBody.querySelectorAll("#prCount .seg-btn").forEach(b => b.addEventListener("click", () => { prefs.count = b.dataset.v; sync(); }));
+        srcSel.addEventListener("change", () => { prefs.src = srcSel.value; sync(); });
+        sync();
+        $("prStart").addEventListener("click", () => startSession(prefs.mode, prefs.src, prefs.count, false));
+      }
+
+      function startSession(mode, src, count, review) {
+        let items = sourceVerses(src);
+        if (!items.length) { renderEmpty(src); return; }
+        items = review ? items : shuffle(items.slice());
+        if (count !== "all") items = items.slice(0, parseInt(count, 10));
+        pr = { mode, src, count, review, items, i: 0, good: 0, bad: [], audio: false };
+        renderQuestion();
+      }
+
+      function renderEmpty(src) {
+        prTitle.textContent = src === "due" ? "Takrorlash" : "O‘zini sinash";
+        const msg = src === "due"
+          ? (sourceVerses("mem").length
+              ? `<strong>Bugun takrorlash yo‘q ✨</strong>Keyingi takrorlash: ${nextDueText()}.`
+              : `<strong>Hali yodlangan oyat yo‘q</strong>Oyatni yodlagach, «Yodladim» belgisini bosing — ilova uni 1, 2, 4, 7, 15, 30 va 60 kundan keyin takrorlashni eslatadi.`)
+          : `<strong>Bu yerda oyat yo‘q</strong>Avval oyatlarni «Yodladim» deb belgilang yoki qismni tanlang.`;
+        prBody.innerHTML = `<div class="panel pr-empty">${msg}</div>
+          <button class="btn btn-soft btn-block" id="prToSetup" style="height:46px">O‘zini sinashga o‘tish</button>`;
+        $("prToSetup").addEventListener("click", renderSetup);
+      }
+      function nextDueText() {
+        let min = null;
+        for (let v = 1; v <= TOTAL_VERSES; v++) if (isMem(v) && srs[v] && (!min || srs[v].d < min)) min = srs[v].d;
+        return min ? fmtDue(min) : "—";
+      }
+
+      function header() {
+        const n = pr.items.length;
+        const pct = (pr.i / n) * 100;
+        const v = VERSE.get(pr.items[pr.i]);
+        return `<div class="pr-top"><span class="pr-count">${pr.i + 1} / ${n}</span><div class="pr-track"><i style="width:${pct}%"></i></div></div>
+          <div class="pr-meta"><span class="chip chip-accent">${v.n}-oyat</span><span class="chip">${v.part + 1}-qism</span>${isMem(v.n) ? '<span class="chip chip-gold">✓ yodlangan</span>' : ""}</div>`;
+      }
+
+      function stopPrAudio() { if (pr && pr.audio && currentVerse !== null) stopAudio(); if (pr) pr.audio = false; }
+      function listen(v) { pr.audio = true; playVerse(v); }
+
+      function renderQuestion() {
+        stopPrAudio();
+        if (pr.i >= pr.items.length) { renderResult(); return; }
+        prTitle.textContent = pr.review ? "Takrorlash" : (pr.mode === "recall" ? "Davomini eslang" : "Keyingi oyat qaysi?");
+        const v = VERSE.get(pr.items[pr.i]);
+        if (pr.mode === "recall") renderRecall(v); else renderNext(v);
+        prBody.scrollTop = 0;
+      }
+
+      function renderRecall(v) {
+        const w = words(v.ar);
+        const k = w.length <= 3 ? 1 : 2;
+        const hint = w.slice(0, k).join(" ");
+        prBody.innerHTML = `${header()}
+          <div class="panel pr-card">
+            <div class="pr-label">Ma’nosi</div>
+            <div class="pr-meaning">${v.uz}</div>
+            <div class="pr-label" id="prArLabel">Boshlanishi</div>
+            <div class="arabic pr-hint" id="prAr">${hint} <span class="dots">…</span></div>
+            <div id="prMore" hidden>
+              <div class="pr-translit">${v.tr}</div>
+            </div>
+            <div class="pr-row" id="prReveal"><button class="btn btn-primary" id="prShow">${ICON_EYE}Javobni ko‘rsatish</button></div>
+            <div id="prGrade" hidden>
+              <div class="pr-row"><button class="btn btn-soft" id="prListen">${ICON_SPEAK}Eshitish</button></div>
+              <div class="pr-row">
+                <button class="btn btn-bad" id="prBad">${ICON_X}Qiynaldim</button>
+                <button class="btn btn-good" id="prGood">${ICON_OK}Esladim</button>
+              </div>
+            </div>
+          </div>`;
+        $("prShow").addEventListener("click", () => {
+          $("prAr").classList.remove("pr-hint");
+          $("prAr").innerHTML = v.ar;
+          $("prArLabel").textContent = "To‘liq oyat";
+          $("prMore").hidden = false;
+          $("prReveal").hidden = true;
+          $("prGrade").hidden = false;
+        });
+        $("prListen").addEventListener("click", () => listen(v.n));
+        $("prBad").addEventListener("click", () => answer(v.n, false));
+        $("prGood").addEventListener("click", () => answer(v.n, true));
+      }
+
+      function renderNext(v) {
+        // v — to'g'ri javob; savol: undan oldingi oyat (1-oyat uchun — sura boshlanishi)
+        const prev = v.n > 1 ? VERSE.get(v.n - 1) : null;
+        const pool = [];
+        for (let d = 1; d <= 14 && pool.length < 12; d++) {
+          [v.n + d, v.n - d].forEach(x => { if (x >= 1 && x <= TOTAL_VERSES && x !== v.n && (!prev || x !== prev.n)) pool.push(x); });
+        }
+        const opts = shuffle([v.n, ...shuffle(pool).slice(0, 3)]);
+        prBody.innerHTML = `${header()}
+          <div class="panel pr-card">
+            ${prev
+              ? `<div class="pr-label">${prev.n}-oyat</div><div class="arabic">${prev.ar}</div><div class="pr-q">Undan keyin qaysi oyat keladi?</div>`
+              : `<div class="pr-q">Suraning birinchi oyati qaysi?</div>`}
+            <div class="pr-opts">${opts.map(x => `<button class="pr-opt" data-v="${x}">${VERSE.get(x).ar}</button>`).join("")}</div>
+            <div class="pr-feedback" id="prFb"></div>
+            <div class="pr-row" id="prAfter" hidden>
+              <button class="btn btn-soft" id="prListen">${ICON_SPEAK}Eshitish</button>
+              <button class="btn btn-primary" id="prNext">Keyingisi →</button>
+            </div>
+          </div>`;
+        prBody.querySelectorAll(".pr-opt").forEach(b => b.addEventListener("click", () => {
+          const ok = parseInt(b.dataset.v, 10) === v.n;
+          prBody.querySelectorAll(".pr-opt").forEach(o => {
+            o.disabled = true;
+            if (parseInt(o.dataset.v, 10) === v.n) o.classList.add("ok");
+            else if (o === b) o.classList.add("bad");
+            else o.classList.add("dim");
+          });
+          const fb = $("prFb");
+          fb.className = "pr-feedback " + (ok ? "ok" : "bad");
+          fb.textContent = ok ? "✓ To‘g‘ri!" : `✗ Noto‘g‘ri — to‘g‘ri javob: ${v.n}-oyat`;
+          record(v.n, ok);
+          $("prAfter").hidden = false;
+          $("prListen").addEventListener("click", () => listen(v.n));
+          $("prNext").addEventListener("click", () => { pr.i++; renderQuestion(); });
+        }));
+      }
+
+      function record(v, ok) {
+        if (ok) pr.good++; else pr.bad.push(v);
+        grade(v, ok);
+        const t = today();
+        if (pr.review) t.r++; else t.t++;
+        statsDirty = true;
+        saveStats();
+      }
+      function answer(v, ok) { record(v, ok); pr.i++; renderQuestion(); }
+
+      function renderResult() {
+        const n = pr.items.length;
+        const pct = Math.round((pr.good / n) * 100);
+        prTitle.textContent = pr.review ? "Takrorlash tugadi" : "Natija";
+        const msg = pct === 100 ? "Barakalla! Hammasini to‘g‘ri esladingiz 🌟" : pct >= 70 ? "Yaxshi natija! Qiynalgan oyatlarni yana takrorlang." : "Qiynalgan oyatlarni qayta tinglab, takrorlang.";
+        prBody.innerHTML = `
+          <div class="panel pr-result">
+            <div class="pr-score">${pr.good}<small> / ${n}</small></div>
+            <p>${msg}</p>
+            ${pr.bad.length ? `<div class="pr-label" style="margin-top:0">Qiynalgan oyatlar</div><div class="pr-chips">${pr.bad.map(v => `<button data-v="${v}">${v}-oyat</button>`).join("")}</div>` : ""}
+            <p class="pr-info">Yodlangan oyatlarning keyingi takrorlash sanasi javoblaringizga qarab yangilandi: esladingiz — oraliq uzayadi, qiynaldingiz — ertaga yana so‘raladi.</p>
+          </div>
+          <div class="pr-row">
+            <button class="btn btn-soft" id="prAgain">Qaytadan</button>
+            <button class="btn btn-primary" id="prDone">Yopish</button>
+          </div>`;
+        prBody.querySelectorAll(".pr-chips button").forEach(b => b.addEventListener("click", () => {
+          const v = parseInt(b.dataset.v, 10);
+          closePractice();
+          const card = document.getElementById(`verse-${v}`);
+          if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
+        }));
+        const { mode, src, count, review } = pr;
+        $("prAgain").addEventListener("click", () => { if (review) renderSetup(); else startSession(mode, src, count, false); });
+        $("prDone").addEventListener("click", closePractice);
+        renderToday();
+      }
+
+      $("testBtn").addEventListener("click", () => { renderSetup(); openPractice(); });
+      $("reviewBtn").addEventListener("click", () => {
+        prTitle.textContent = "Takrorlash";
+        if (dueList().length) startSession("recall", "due", "all", true); else renderEmpty("due");
+        openPractice();
+      });
+
+      renderToday();
+    })();
   </script>
 </body>
 </html>

@@ -39,6 +39,39 @@
           "sizes": "192x192"
         }
       ]
+    },
+    {
+      "name": "Qibla",
+      "short_name": "Qibla",
+      "url": "./namoz.html#qibla",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Tasbeh",
+      "short_name": "Tasbeh",
+      "url": "./namoz.html#tasbeh",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Ramazon taqvimi",
+      "short_name": "Ramazon",
+      "url": "./namoz.html#ramazon",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ]
 }
