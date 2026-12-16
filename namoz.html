@@ -1165,8 +1165,33 @@
     // tayyor zikrlar soni o'zgarsa, tanlangan o'z zikri boshqasiga almashib qolmasin
     const prevNb = ts.nb || 6;
     if (prevNb !== DHIKRS.length && ts.d >= prevNb) ts.d += DHIKRS.length - prevNb;
+    // O'z zikri tayyor zikr bilan bir xil bo'lsa (nomi, o'qilishi yoki arabchasi), takrorini olib tashlaymiz;
+    // hisobi tayyor zikrga o'tadi, tanlangan bo'lsa tayyor zikr tanlanadi
+    const normLat = t => String(t || "").toLowerCase().replace(/[‘’'ʻʼ`´]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+    const normAr = t => String(t || "").replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, "").replace(/[ٱأإآ]/g, "ا").replace(/[^\u0621-\u064A]+/g, " ").trim();
+    function builtinMatch(c) {
+      const n = normLat(c.name), r = normLat(c.tr), a = normAr(c.ar);
+      return DHIKRS.findIndex(b => {
+        const bn = normLat(b[0]), br = normLat(b[3]);
+        return (n && (n === bn || n === br)) || (r && (r === bn || r === br)) || (a && a === normAr(b[1]));
+      });
+    }
+    let dedup = false;
+    for (let k = ts.custom.length - 1; k >= 0; k--) {
+      const bi = builtinMatch(ts.custom[k]);
+      if (bi < 0) continue;
+      const c = ts.custom[k], ci = DHIKRS.length + k;
+      if (ts.d === ci && !ts.after) ts.counts[c.id] = ts.count;
+      const moved = ts.counts[c.id] || 0;
+      if (moved > (ts.counts["b" + bi] || 0)) ts.counts["b" + bi] = moved;
+      delete ts.counts[c.id];
+      ts.custom.splice(k, 1);
+      if (ts.d === ci) { ts.d = bi; ts.count = ts.after ? ts.count : (ts.counts["b" + bi] || 0); }
+      else if (ts.d > ci) ts.d--;
+      dedup = true;
+    }
     if (ts.d >= allDhikrs().length) ts.d = 0;
-    if (ts.nb !== DHIKRS.length) { ts.nb = DHIKRS.length; tSave(); }
+    if (ts.nb !== DHIKRS.length || dedup) { ts.nb = DHIKRS.length; tSave(); }
     function renderChips() {
       el("dhikrList").innerHTML = allDhikrs().map((x, i) => `<button class="dchip" data-i="${i}" type="button"><span class="nm">${esc(x[0])}</span><span class="cnt"></span></button>`).join("") +
         `<button class="dchip add" data-add="1" type="button">＋ O‘z zikrim</button>`;
@@ -1321,6 +1346,12 @@
       const name = el("dzName").value.trim().replace(/\s+/g, " ");
       if (!name) { el("dzName").focus(); return; }
       const item = { name, ar: el("dzAr").value.trim(), uz: el("dzUz").value.trim(), tr: el("dzTr").value.trim().replace(/\s+/g, " ") };
+      const dup = builtinMatch(item);
+      if (dup >= 0) {
+        alert(`«${DHIKRS[dup][0]}» zikri ro‘yxatda allaqachon bor — o‘shani tanladim.`);
+        if (dzEditing >= 0) { closeDz(); return; }
+        closeDz(); selectDhikr(dup); tSave(); renderTasbeh(); showActiveChip(true); return;
+      }
       if (dzEditing >= 0) { item.id = ts.custom[dzEditing].id || newId(); ts.custom[dzEditing] = item; }
       else { item.id = newId(); syncCount(); ts.custom.push(item); ts.d = DHIKRS.length + ts.custom.length - 1; ts.count = 0; }
       tSave();
