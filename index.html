@@ -1616,7 +1616,7 @@
     <div class="sheet-head" id="sheetHead">
       <div class="sheet-handle"></div>
       <div class="sheet-title-row">
-        <span class="sheet-title" id="sheetTitle">Sozlamalar</span>
+        <span class="sheet-title" id="sheetTitle">Player sozlamalari</span>
         <button class="sheet-close" id="sheetCloseBtn" aria-label="Yopish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
     </div>
@@ -1752,19 +1752,6 @@
         <button class="btn btn-block btn-danger" id="clearAllAudioBtn" type="button">🗑 Barcha audiolarni o'chirish</button>
       </div>
 
-      <div class="panel" id="backupPanel">
-        <div class="panel-title">
-          <span class="pt-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg></span>
-          Zaxira nusxa
-        </div>
-        <p class="bk-text">Yodlangan oyatlar, ⭐ belgilar, takrorlash jadvali, statistika, sozlamalar va namoz qaydlari bitta faylga saqlanadi. Telefon almashsa yoki ma’lumot o‘chib ketsa — shu fayldan tiklaysiz.</p>
-        <small class="st-free" id="bkLast">Hali zaxira olinmagan</small>
-        <div class="bk-row">
-          <button class="btn btn-primary" id="bkExport" type="button">📤 Saqlab olish</button>
-          <button class="btn btn-soft" id="bkImport" type="button">📥 Fayldan tiklash</button>
-        </div>
-        <input type="file" id="bkFile" accept=".json,application/json,text/plain" hidden />
-      </div>
     </div>
   </div>
 
@@ -1859,6 +1846,20 @@
           <select id="nzMethod"></select>
         </label>
       </div>
+
+      <div class="panel" id="backupPanel">
+        <div class="panel-title">
+          <span class="pt-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg></span>
+          Zaxira nusxa
+        </div>
+        <p class="bk-text">Yodlangan oyatlar, ⭐ belgilar, takrorlash jadvali, statistika, sozlamalar va namoz qaydlari bitta faylga saqlanadi. Telefon almashsa yoki ma’lumot o‘chib ketsa — shu fayldan tiklaysiz.</p>
+        <small class="st-free" id="bkLast">Hali zaxira olinmagan</small>
+        <div class="bk-row">
+          <button class="btn btn-primary" id="bkExport" type="button">📤 Saqlab olish</button>
+          <button class="btn btn-soft" id="bkImport" type="button">📥 Fayldan tiklash</button>
+        </div>
+        <input type="file" id="bkFile" accept=".json,application/json,text/plain" hidden />
+      </div>
     </div>
   </div>
 
@@ -1902,7 +1903,7 @@
       <button class="p-btn p-btn-main" id="togglePlayBtn" aria-label="Eshitish"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button>
       <button class="p-btn" id="nextBtn" aria-label="Keyingi oyat"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg></button>
       <button class="p-btn p-btn-sm" id="stopBtn" aria-label="To‘xtatish"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg></button>
-      <button class="p-btn p-btn-sm" id="settingsBtn" aria-label="Sozlamalar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg><span class="dot"></span></button>
+      <button class="p-btn p-btn-sm" id="settingsBtn" aria-label="Player sozlamalari"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg><span class="dot"></span></button>
     </div>
   </div>
 
