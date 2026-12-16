@@ -1028,6 +1028,27 @@
       .p-btn { width: 40px; height: 40px; }
     }
 
+    /* Takror tugmasi (o'chiq / qism-oraliq / bitta oyat) */
+    .p-rep { opacity: 0.55; }
+    .p-rep svg { width: 20px; height: 20px; }
+    .p-rep.on { opacity: 1; background: rgba(255, 255, 255, 0.18); }
+    html.glass .p-rep.on { color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, transparent); }
+    @media (max-width: 479px) {
+      .sticky-player { padding-right: 8px; gap: 8px; }
+      .player-controls { gap: 1px; }
+      .p-btn { width: 31px; height: 31px; }
+      .p-btn-main { width: 44px; height: 44px; margin: 0 2px; }
+    }
+    .rep-toast {
+      position: fixed; left: 50%; bottom: calc(max(10px, env(safe-area-inset-bottom, 0px) - 12px) + 84px);
+      transform: translate(-50%, 8px); z-index: 101; opacity: 0; pointer-events: none;
+      padding: 8px 14px; border-radius: 99px; background: var(--card-2); border: 1px solid var(--border);
+      color: var(--text); font-size: 13.5px; font-weight: 650; white-space: nowrap;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18); transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .rep-toast.show { opacity: 1; transform: translate(-50%, 0); }
+    html.glass .rep-toast { background: var(--glass-strong); border-color: var(--glass-border); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+
     @media (prefers-reduced-motion: reduce) {
       * { transition: none !important; }
     }
@@ -1891,6 +1912,7 @@
     <div class="sheet-body" id="prBody"></div>
   </div>
 
+  <div class="rep-toast" id="repToast" role="status" aria-live="polite"></div>
   <div class="sticky-player" id="stickyPlayer">
     <div class="player-progress"><div id="playerProgressFill"></div></div>
     <div class="player-badge" id="playerBadge">56</div>
@@ -1899,6 +1921,7 @@
       <div class="player-sub" id="playerSub">Alafasy · Voqea surasi</div>
     </div>
     <div class="player-controls">
+      <button class="p-btn p-btn-sm p-rep" id="repBtn" type="button" aria-label="Takror: o‘chiq" aria-pressed="false"></button>
       <button class="p-btn" id="prevBtn" aria-label="Oldingi oyat"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 6h2v12H6zM9.5 12 18 6v12z"/></svg></button>
       <button class="p-btn p-btn-main" id="togglePlayBtn" aria-label="Eshitish"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button>
       <button class="p-btn" id="nextBtn" aria-label="Keyingi oyat"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg></button>
@@ -2059,6 +2082,10 @@
     const startSelect = document.getElementById("startVerse");
     const endSelect = document.getElementById("endVerse");
     const rangeLoopCheckbox = document.getElementById("rangeLoopCheckbox");
+    const repBtn = document.getElementById("repBtn");
+    let oneCtx = null;        // bitta oyat takroriga o'tishdan oldingi navbat
+    let continueAfter = null; // bitta oyat takroridan chiqilgach, shu o'rindan davom etiladi
+    let repShown = "";
     const playerStatus = document.getElementById("playerStatus");
     const togglePlayBtn = document.getElementById("togglePlayBtn");
     const stopBtn = document.getElementById("stopBtn");
@@ -2969,7 +2996,7 @@
         const info = mp3Info.get(v);
         if (!info || info.key !== ref.key) return null;
       }
-      const loopAll = repeatSingleVerse !== null || (isRangeMode && rangeLoopCheckbox.checked);
+      const loopAll = repeatSingleVerse !== null || rangeLoopCheckbox.checked;
       const reps = repeatSingleVerse !== null ? 1 : Math.max(1, settings.repeat);
       const fdur = ref.spf / ref.sr;
       // Pauza tezlikka moslanadi — haqiqiy vaqtda aynan tanlangan soniya bo'lishi uchun
@@ -3070,6 +3097,7 @@
 
     // Navbatni boshlash: tayyor bo'lsa darhol, bo'lmasa avval yuklab/tahlil qilib
     function startSequence(startIdx = 0) {
+      continueAfter = null;
       const token = ++seqToken;
       needsRebuild = false;
       preparedKey = null;
@@ -3124,6 +3152,7 @@
     }
 
     function updateStatus() {
+      renderRep();
       if (currentVerse === null) return;
       if (repeatSingleVerse !== null) {
         playerStatus.textContent = `${currentVerse}-oyat · 🔁`;
@@ -3136,6 +3165,8 @@
 
     function resetPlayback() {
       repeatSingleVerse = null;
+      oneCtx = null;
+      continueAfter = null;
       isRangeMode = false;
       repeatCounter = 0;
       inGap = false;
@@ -3160,7 +3191,7 @@
 
     function startCurrentInQueue() {
       if (queueIndex >= queue.length) {
-        if (isRangeMode && rangeLoopCheckbox.checked && queue.length > 0) {
+        if (rangeLoopCheckbox.checked && queue.length > 0) {
           queueIndex = 0;
         } else {
           stopAudio();
@@ -3244,7 +3275,11 @@
     });
 
     audio.addEventListener("ended", () => {
-      if (engine === "seq") { stopAudio(); return; }
+      if (engine === "seq") {
+        if (continueAfter !== null && continueAfter < queue.length) { startSequence(continueAfter); return; }
+        stopAudio();
+        return;
+      }
       if (engine === "loading") return;
       if (inGap) {
         const action = afterGap;
@@ -3267,7 +3302,7 @@
       }
       repeatCounter = 0;
       const isLast = queueIndex + 1 >= queue.length;
-      const willLoop = isRangeMode && rangeLoopCheckbox.checked;
+      const willLoop = rangeLoopCheckbox.checked;
       if (isLast && !willLoop) {
         queueIndex++;
         startCurrentInQueue(); // to'xtatadi
@@ -3294,6 +3329,8 @@
       queue = [];
       queueIndex = 0;
       repeatSingleVerse = null;
+      oneCtx = null;
+      continueAfter = null;
       isRangeMode = false;
       repeatCounter = 0;
       currentVerse = null;
@@ -3317,7 +3354,9 @@
       }
       if (repeatSingleVerse !== null) {
         const v = Math.min(TOTAL_VERSES, Math.max(1, currentVerse + delta));
+        const ctx = oneCtx;
         startLoopVerse(v);
+        oneCtx = ctx;
         return;
       }
       repeatCounter = 0;
@@ -3535,6 +3574,7 @@
 
     // To'xtab turganda pleyerda ▶️ bosilsa nima o'ynashi yozib turiladi
     function setIdleStatus() {
+      renderRep();
       if (currentVerse !== null) return;
       playerStatus.textContent = `▶ ${rangeLabel()}`;
     }
@@ -3552,8 +3592,78 @@
     [startSelect, endSelect, startPart, endPart].forEach(sel => sel.addEventListener("change", onRangeSelectionChanged));
     rangeLoopCheckbox.addEventListener("change", () => {
       if (currentVerse === null) prepareSelectedRange(false);
-      else if (isRangeMode) rebuildSequence();
+      else if (repeatSingleVerse === null) {
+        // Pauza bo'lsa oxirgi oyatdan keyingi pauza ham kerak — qayta yig'iladi; aks holda shunchaki aylanadi
+        if (engine === "seq" && settings.pause > 0) rebuildSequence();
+        else if (engine === "seq") audio.loop = rangeLoopCheckbox.checked;
+      }
+      renderRep();
     });
+
+    // ===== Pleyerdagi «Takror» tugmasi: o'chiq → qism/oraliq → bitta oyat → o'chiq =====
+    function repMode() {
+      return repeatSingleVerse !== null ? "one" : rangeLoopCheckbox.checked ? "all" : "off";
+    }
+    function renderRep() {
+      const m = repMode();
+      if (m === repShown) return;
+      repShown = m;
+      const arrows = '<path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/>';
+      repBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        arrows + (m === "one" ? '<path d="M11 10.5l1.6-1v5.2" stroke-width="2"/>' : "") + "</svg>";
+      repBtn.classList.toggle("on", m !== "off");
+      repBtn.setAttribute("aria-pressed", m !== "off" ? "true" : "false");
+      repBtn.setAttribute("aria-label", m === "one" ? "Takror: bitta oyat" : m === "all" ? "Takror: qism / oraliq" : "Takror: o‘chiq");
+    }
+    let repToastTimer = null;
+    function repToast(text) {
+      const t = document.getElementById("repToast");
+      t.textContent = text;
+      t.classList.add("show");
+      clearTimeout(repToastTimer);
+      repToastTimer = setTimeout(() => t.classList.remove("show"), 1700);
+    }
+    function leaveOne() {
+      const ctx = oneCtx, v = repeatSingleVerse;
+      oneCtx = null;
+      repeatSingleVerse = null;
+      document.querySelectorAll(".loop-one-cb").forEach(cb => { cb.checked = false; });
+      if (ctx && ctx.queue.length > 1 && v !== null && ctx.queue.includes(v)) {
+        // Shu oyat oxirigacha o'qiladi, keyin avvalgi navbat keyingi oyatdan davom etadi
+        queue = ctx.queue;
+        isRangeMode = ctx.isRangeMode;
+        queueIndex = queue.indexOf(v);
+        repeatCounter = Math.max(0, settings.repeat - 1);
+        if (engine === "seq") { continueAfter = queueIndex + 1; audio.loop = false; }
+      } else if (engine === "seq") {
+        audio.loop = false; // shu o'qishdan keyin to'xtaydi
+      }
+    }
+    repBtn.addEventListener("click", () => {
+      const m = repMode();
+      if (m === "off") {
+        rangeLoopCheckbox.checked = true;
+        rangeLoopCheckbox.dispatchEvent(new Event("change"));
+        repToast(currentVerse === null ? "🔁 Oraliq takrorlanadi" : (isRangeMode ? "🔁 Oraliq takrorlanadi" : "🔁 Qism takrorlanadi"));
+      } else if (m === "all") {
+        rangeLoopCheckbox.checked = false;
+        if (currentVerse !== null) {
+          const ctx = { queue: queue.slice(), isRangeMode };
+          startLoopVerse(currentVerse);
+          oneCtx = ctx;
+          repToast(`🔂 ${currentVerse}-oyat takrorlanadi`);
+        } else {
+          rangeLoopCheckbox.dispatchEvent(new Event("change"));
+          repToast("Takror o‘chirildi");
+        }
+      } else {
+        leaveOne();
+        repToast("Takror o‘chirildi");
+      }
+      updateStatus();
+      renderRep();
+    });
+    renderRep();
     setIdleStatus();
 
     function formatArabicWords(arText) {
