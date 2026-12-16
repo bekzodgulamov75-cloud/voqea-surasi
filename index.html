@@ -340,6 +340,31 @@
 
     .btn-block { width: 100%; }
 
+    .btn-danger {
+      background: transparent;
+      border-color: rgba(192, 57, 43, 0.35);
+      color: #c0392b;
+    }
+    :root[data-theme="dark"] .btn-danger { color: #ff8a7a; border-color: rgba(255, 138, 122, 0.35); }
+
+    /* Xotira */
+    .st-usage { display: flex; align-items: baseline; justify-content: space-between; font-size: 13.5px; color: var(--muted); }
+    .st-usage strong { color: var(--text); font-size: 16px; }
+    .st-free { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .storage-list { margin: 12px 0; display: flex; flex-direction: column; gap: 8px; }
+    .st-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 10px 10px 12px; border-radius: 14px;
+      background: var(--card-2); border: 1px solid var(--border);
+    }
+    .st-info { flex: 1; min-width: 0; font-size: 14px; }
+    .st-info strong { display: block; font-weight: 650; }
+    .st-info small { color: var(--muted); font-size: 12.5px; }
+    .st-del { height: 36px; padding: 0 12px; font-size: 13px; color: #c0392b; border-color: rgba(192, 57, 43, 0.3); background: transparent; }
+    :root[data-theme="dark"] .st-del { color: #ff8a7a; border-color: rgba(255, 138, 122, 0.3); }
+    .st-empty { font-size: 13px; color: var(--muted); padding: 6px 2px; }
+    html.glass .st-item { background: var(--glass-strong); border-color: var(--glass-border); }
+
     /* Belgilash chiplari (checkbox) */
     .toggle-chip {
       position: relative;
@@ -1315,6 +1340,20 @@
         <button class="btn btn-primary" id="downloadAllBtn">📥 Barcha audiolarni yuklab olish</button>
         <div class="offline-progress" id="offlineProgress"><div id="offlineProgressFill"></div></div>
       </div>
+
+      <div class="panel" id="storagePanel">
+        <div class="panel-title">
+          <span class="pt-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/><path d="M4 11.5v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg></span>
+          Xotira
+        </div>
+        <div class="st-usage">
+          <span>Yuklangan audiolar</span>
+          <strong id="storageUsed">…</strong>
+        </div>
+        <small class="st-free" id="storageFree"></small>
+        <div class="storage-list" id="storageList"></div>
+        <button class="btn btn-block btn-danger" id="clearAllAudioBtn" type="button">🗑 Barcha audiolarni o'chirish</button>
+      </div>
     </div>
   </div>
 
@@ -1750,6 +1789,7 @@
       isDownloading = false;
       reciterSelect.disabled = false;
       primeMp3Info();
+      renderStorage();
       offlineProgress.style.display = "none";
       renderOfflineState();
       if (failed > 0 && offlineBlobUrls.size < TOTAL_VERSES) {
@@ -1877,6 +1917,130 @@
     }
 
     downloadAllBtn.addEventListener("click", downloadAllAudio);
+
+    // ===== Xotira: yuklangan audiolarni ko'rish va o'chirish =====
+    // Har bir sura va qori alohida guruh — kelajakda boshqa suralar qo'shilsa ham shu yerda chiqadi
+    const SURAH_NAMES = { 56: "Voqea surasi" };
+    const storageList = document.getElementById("storageList");
+    const storageUsed = document.getElementById("storageUsed");
+    const storageFree = document.getElementById("storageFree");
+    const clearAllAudioBtn = document.getElementById("clearAllAudioBtn");
+    let storageGroups = [];
+    let storageBusy = false;
+
+    function fmtSize(bytes) {
+      if (bytes >= 1e9) return (bytes / 1073741824).toFixed(2) + " GB";
+      if (bytes >= 1048576) return (bytes / 1048576).toFixed(1) + " MB";
+      return Math.max(0, Math.round(bytes / 1024)) + " KB";
+    }
+    function reciterByFolder(folder) {
+      const e = Object.entries(RECITERS).find(([, r]) => r.folder === folder);
+      return e ? { id: e[0], short: e[1].short } : { id: null, short: folder };
+    }
+
+    async function scanAudioCache() {
+      const cache = await caches.open(AUDIO_CACHE);
+      const reqs = await cache.keys();
+      const groups = new Map();
+      for (const req of reqs) {
+        const m = req.url.match(/\/([^/]+)\/(\d{3})(\d{3})\.mp3(?:\?.*)?$/);
+        const folder = m ? m[1] : "boshqa";
+        const surah = m ? parseInt(m[2], 10) : 0;
+        const key = `${surah}|${folder}`;
+        if (!groups.has(key)) groups.set(key, { key, surah, folder, count: 0, bytes: 0, reqs: [] });
+        const g = groups.get(key);
+        g.count++;
+        g.reqs.push(req);
+        try {
+          const res = await cache.match(req);
+          let n = res ? parseInt(res.headers.get("content-length"), 10) || 0 : 0;
+          if (!n && res) n = (await res.blob()).size;
+          g.bytes += n;
+        } catch (e) {}
+      }
+      return [...groups.values()].sort((a, b) => a.surah - b.surah || a.folder.localeCompare(b.folder));
+    }
+
+    async function renderStorage() {
+      if (!("caches" in window)) {
+        storageList.innerHTML = `<div class="st-empty">Bu brauzer audiolarni saqlashni qo'llab-quvvatlamaydi.</div>`;
+        clearAllAudioBtn.style.display = "none";
+        return;
+      }
+      try { storageGroups = await scanAudioCache(); } catch (e) { storageGroups = []; }
+      const total = storageGroups.reduce((s, g) => s + g.bytes, 0);
+      storageUsed.textContent = fmtSize(total);
+      storageFree.textContent = "";
+      if (navigator.storage && navigator.storage.estimate) {
+        try {
+          const est = await navigator.storage.estimate();
+          if (est.quota) storageFree.textContent = `Ilova uchun bo'sh joy: ~${fmtSize(Math.max(0, est.quota - (est.usage || 0)))}`;
+        } catch (e) {}
+      }
+      if (!storageGroups.length) {
+        storageList.innerHTML = `<div class="st-empty">Telefonda yuklangan audio yo'q.</div>`;
+        clearAllAudioBtn.style.display = "none";
+        return;
+      }
+      clearAllAudioBtn.style.display = "";
+      clearAllAudioBtn.disabled = isDownloading || storageBusy;
+      storageList.innerHTML = storageGroups.map(g => {
+        const name = SURAH_NAMES[g.surah] || (g.surah ? `${g.surah}-sura` : "Boshqa fayllar");
+        const rec = reciterByFolder(g.folder);
+        const countText = g.surah === 56 ? `${g.count} / ${TOTAL_VERSES} oyat` : `${g.count} oyat`;
+        return `<div class="st-item">
+            <div class="st-info"><strong>${name} · ${rec.short}</strong><small>${countText} · ${fmtSize(g.bytes)}</small></div>
+            <button class="btn st-del" type="button" data-key="${g.key}" ${isDownloading || storageBusy ? "disabled" : ""}>O'chirish</button>
+          </div>`;
+      }).join("");
+    }
+
+    // O'chirilgan audio hozirgi qoriniki bo'lsa — xotiradagi nusxalar ham tozalanadi
+    function forgetLoadedAudio() {
+      offlineBlobUrls.forEach(u => URL.revokeObjectURL(u));
+      offlineBlobUrls = new Map();
+      offlineBlobs = new Map();
+      mp3Info = new Map();
+      stopAudio();
+    }
+
+    async function afterAudioDeleted(touchedCurrent) {
+      if (touchedCurrent) forgetLoadedAudio();
+      await countAllReciters();
+      renderOfflineState();
+      await renderStorage();
+    }
+
+    storageList.addEventListener("click", async (e) => {
+      const b = e.target.closest(".st-del");
+      if (!b || storageBusy || isDownloading) return;
+      const g = storageGroups.find(x => x.key === b.dataset.key);
+      if (!g) return;
+      const name = SURAH_NAMES[g.surah] || `${g.surah}-sura`;
+      const rec = reciterByFolder(g.folder);
+      if (!confirm(`${name} · ${rec.short} audiolari o'chirilsinmi?\n${g.count} ta fayl, ${fmtSize(g.bytes)} bo'shaydi.\nKeyin qayta yuklab olish mumkin.`)) return;
+      storageBusy = true;
+      b.disabled = true;
+      b.textContent = "⏳";
+      try {
+        const cache = await caches.open(AUDIO_CACHE);
+        for (const req of g.reqs) await cache.delete(req);
+      } catch (err) {}
+      storageBusy = false;
+      await afterAudioDeleted(g.surah === 56 && rec.id === currentReciter);
+    });
+
+    clearAllAudioBtn.addEventListener("click", async () => {
+      if (storageBusy || isDownloading) return;
+      const total = storageGroups.reduce((s, g) => s + g.bytes, 0);
+      if (!confirm(`Barcha yuklangan audiolar o'chirilsinmi?\n${fmtSize(total)} bo'shaydi.\nKeyin qayta yuklab olish mumkin.`)) return;
+      storageBusy = true;
+      clearAllAudioBtn.disabled = true;
+      try { await caches.delete(AUDIO_CACHE); } catch (err) {}
+      storageBusy = false;
+      await afterAudioDeleted(true);
+    });
+
     loadCachedAudio();
 
     function clearWordHighlights() {
@@ -2559,7 +2723,7 @@
       setIdleStatus();
       // Audio o'chirilmaydi: tanlangan oraliq darhol tayyorlab qo'yiladi — qulflangan
       // ekrandagi ▶️ bosilganda faqat play() chaqiriladi (fonda fayl almashtirish shart emas)
-      if (!prepareSelectedRange()) {
+      if (!prepareSelectedRange(false)) {
         audio.removeAttribute("src");
         audio.load();
         if (seqUrl) { URL.revokeObjectURL(seqUrl); seqUrl = null; }
@@ -2801,14 +2965,14 @@
     // pleyerdagi ▶️ bosilganda yangi oraliq boshlanadi
     function onRangeSelectionChanged() {
       if (currentVerse !== null) stopAudio();
-      else { setIdleStatus(); prepareSelectedRange(); }
+      else { setIdleStatus(); prepareSelectedRange(false); }
       const [s] = getSelectedRange();
       const card = document.getElementById(`verse-${s}`);
       if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
     }
     [startSelect, endSelect, startPart, endPart].forEach(sel => sel.addEventListener("change", onRangeSelectionChanged));
     rangeLoopCheckbox.addEventListener("change", () => {
-      if (currentVerse === null) prepareSelectedRange();
+      if (currentVerse === null) prepareSelectedRange(false);
       else if (isRangeMode) rebuildSequence();
     });
     setIdleStatus();
@@ -2926,6 +3090,7 @@
     const settingsBtn = document.getElementById("settingsBtn");
 
     function openSheet() {
+      renderStorage();
       settingsSheet.style.transform = "";
       document.body.classList.add("sheet-open");
     }
