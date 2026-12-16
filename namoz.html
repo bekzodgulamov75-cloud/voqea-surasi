@@ -360,13 +360,33 @@
 
     /* ===== Tasbeh ===== */
     .tasbeh { text-align: center; }
-    .dhikr-list { display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 8px; margin: 0 -4px 4px; scrollbar-width: none; }
+    .dhikr-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 2px 0 8px; margin: 0 0 4px; }
     .dhikr-list::-webkit-scrollbar { display: none; }
     .dchip {
       flex: 0 0 auto; border: 1px solid var(--border); background: var(--card-2); color: var(--text-2);
       border-radius: 999px; padding: 7px 13px; font-size: 13px; font-weight: 700; cursor: pointer;
     }
     .dchip.active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+    .dchip.add { background: transparent; border-style: dashed; color: var(--accent); }
+    .dhikr-ar.latin { font-family: inherit; direction: ltr; font-size: 24px; font-weight: 750; line-height: 1.35; margin: 10px 0 4px; }
+    .dz-actions { display: flex; justify-content: center; gap: 14px; margin: -2px 0 2px; }
+    .dz-actions[hidden] { display: none; }
+    .link-btn { border: 0; background: none; color: var(--accent); font-weight: 650; font-size: 13px; cursor: pointer; padding: 4px 6px; }
+    .link-btn.danger { color: #c0392b; }
+    .tasbeh.editing > :not(.dhikr-list):not(.dz-form) { display: none !important; }
+    .dz-form { text-align: left; margin-top: 6px; }
+    .dz-form[hidden] { display: none; }
+    .dz-title { font-weight: 750; font-size: 16px; margin-bottom: 10px; }
+    .field input, .field textarea {
+      width: 100%; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
+      font-size: 16px; font-weight: 500; background: var(--card-2); color: var(--text); font-family: inherit;
+    }
+    .field input { height: 44px; }
+    .field textarea { resize: vertical; min-height: 64px; font-family: "Amiri", "Scheherazade New", "Geeza Pro", serif; font-size: 20px; line-height: 1.6; }
+    .field input:focus, .field textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+    .dz-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+    .dz-btns .btn { justify-content: center; height: 46px; }
+    html.glass .field input, html.glass .field textarea { background: var(--glass-strong); border-color: var(--glass-border); }
     .dhikr-ar { font-family: "Amiri Quran", "Amiri", "Scheherazade New", "Geeza Pro", "Traditional Arabic", serif; font-size: 30px; line-height: 1.7; direction: rtl; margin-top: 6px; }
     .dhikr-uz { font-size: 13.5px; color: var(--muted); margin-bottom: 6px; }
     .tap {
@@ -538,9 +558,29 @@
     <div class="view" id="view-tasbeh" hidden>
       <section class="panel tasbeh">
         <div class="dhikr-list" id="dhikrList"></div>
+        <form class="dz-form" id="dzForm" hidden autocomplete="off">
+          <div class="dz-title" id="dzFormTitle">Yangi zikr</div>
+          <label class="field">Nomi (o‘qilishi) *
+            <input id="dzName" maxlength="60" required placeholder="Masalan: Subhanallohi va bihamdihi" />
+          </label>
+          <label class="field">Arabcha matni (ixtiyoriy)
+            <textarea id="dzAr" dir="rtl" rows="2" maxlength="300" placeholder="سُبْحَانَ اللَّهِ وَبِحَمْدِهِ"></textarea>
+          </label>
+          <label class="field">Ma’nosi (ixtiyoriy)
+            <input id="dzUz" maxlength="200" placeholder="Masalan: Allohni hamd bilan poklayman" />
+          </label>
+          <div class="dz-btns">
+            <button type="button" class="btn" id="dzCancel">Bekor qilish</button>
+            <button type="submit" class="btn btn-main" id="dzSave">Saqlash</button>
+          </div>
+        </form>
         <div class="flow" id="tFlow" hidden></div>
         <div class="dhikr-ar" id="dhikrAr"></div>
         <div class="dhikr-uz" id="dhikrUz"></div>
+        <div class="dz-actions" id="dzActions" hidden>
+          <button type="button" class="link-btn" id="dzEdit">✎ Tahrirlash</button>
+          <button type="button" class="link-btn danger" id="dzDel">O‘chirish</button>
+        </div>
         <label class="tap" id="tapBtn" role="button" aria-label="Sanash">
           <input type="checkbox" switch class="tap-switch" id="tapSwitch" tabindex="-1" aria-hidden="true" />
           <svg class="tring" viewBox="0 0 100 100"><circle class="tr-bg" cx="50" cy="50" r="44"/><circle class="tr-fg" id="tArc" cx="50" cy="50" r="44" stroke-dasharray="276.5" stroke-dashoffset="276.5"/></svg>
@@ -1067,7 +1107,17 @@
     const ICON_VIB = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="7.5" y="3.5" width="9" height="17" rx="2"/><path d="M3.5 9v6M20.5 9v6"/></svg>';
     const ICON_VIB_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="7.5" y="3.5" width="9" height="17" rx="2"/><path d="M3 3l18 18"/></svg>';
 
-    el("dhikrList").innerHTML = DHIKRS.map((x, i) => `<button class="dchip" data-i="${i}" type="button">${x[0]}</button>`).join("");
+    // O'z zikrlari: ts.custom = [{ name, ar, uz }] — tayyor zikrlardan keyin keladi
+    if (!Array.isArray(ts.custom)) ts.custom = [];
+    const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const allDhikrs = () => DHIKRS.concat(ts.custom.map(c => [c.name, c.ar || "", c.uz || ""]));
+    const isCustom = i => i >= DHIKRS.length;
+    if (ts.d >= allDhikrs().length) ts.d = 0;
+    function renderChips() {
+      el("dhikrList").innerHTML = allDhikrs().map((x, i) => `<button class="dchip" data-i="${i}" type="button">${esc(x[0])}</button>`).join("") +
+        `<button class="dchip add" data-add="1" type="button">＋ O‘z zikrim</button>`;
+    }
+    renderChips();
 
     function curDhikr() { return ts.after ? ts.step : ts.d; }
     function curTarget() { return ts.after ? 33 : ts.target; }
@@ -1082,8 +1132,13 @@
       if (ts.after) {
         flow.innerHTML = [0, 1, 2].map(i => `<span class="${i === ts.step && !ts.finished ? "cur" : (i < ts.step || ts.finished ? "fin" : "")}">${i < ts.step || ts.finished ? "✓ " : ""}${DHIKRS[i][0]}</span>`).join("");
       }
-      el("dhikrAr").textContent = DHIKRS[di][1];
-      el("dhikrUz").textContent = ts.after && ts.finished ? "Tasbeh tugadi — Alloh qabul qilsin! Qayta boshlash uchun bosing." : `${DHIKRS[di][0]} — ${DHIKRS[di][2]}`;
+      const dz = allDhikrs()[di];
+      const ar = el("dhikrAr");
+      ar.classList.toggle("latin", !dz[1]);
+      ar.textContent = dz[1] || dz[0];
+      el("dhikrUz").textContent = ts.after && ts.finished ? "Tasbeh tugadi — Alloh qabul qilsin! Qayta boshlash uchun bosing."
+        : dz[1] ? (dz[2] ? `${dz[0]} — ${dz[2]}` : dz[0]) : (dz[2] || "O‘z zikringiz");
+      el("dzActions").hidden = ts.after || !isCustom(di);
       el("tCount").textContent = ts.count;
       el("tTarget").textContent = tg ? `/ ${tg}` : "∞";
       const frac = tg ? Math.min(1, ts.count / tg) : (ts.count % 33) / 33;
@@ -1151,8 +1206,54 @@
     });
     el("dhikrList").addEventListener("click", e => {
       const b = e.target.closest(".dchip");
-      if (!b || +b.dataset.i === ts.d) return;
+      if (!b) return;
+      if (b.dataset.add) { openDz(-1); return; }
+      if (+b.dataset.i === ts.d) return;
       ts.d = +b.dataset.i; ts.count = 0; tSave(); renderTasbeh();
+    });
+
+    // ---- O'z zikrini qo'shish / tahrirlash / o'chirish
+    let dzEditing = -1; // ts.custom dagi indeks, -1 — yangi
+    function openDz(k) {
+      dzEditing = k;
+      const c = k >= 0 ? ts.custom[k] : { name: "", ar: "", uz: "" };
+      el("dzFormTitle").textContent = k >= 0 ? "Zikrni tahrirlash" : "Yangi zikr";
+      el("dzName").value = c.name;
+      el("dzAr").value = c.ar || "";
+      el("dzUz").value = c.uz || "";
+      el("dzForm").hidden = false;
+      document.querySelector(".tasbeh").classList.add("editing");
+      el("dzName").focus();
+    }
+    function closeDz() {
+      el("dzForm").hidden = true;
+      document.querySelector(".tasbeh").classList.remove("editing");
+    }
+    el("dzCancel").addEventListener("click", closeDz);
+    el("dzForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const name = el("dzName").value.trim().replace(/\s+/g, " ");
+      if (!name) { el("dzName").focus(); return; }
+      const item = { name, ar: el("dzAr").value.trim(), uz: el("dzUz").value.trim() };
+      if (dzEditing >= 0) ts.custom[dzEditing] = item;
+      else { ts.custom.push(item); ts.d = DHIKRS.length + ts.custom.length - 1; ts.count = 0; }
+      tSave();
+      closeDz();
+      renderChips();
+      renderTasbeh();
+      const chip = el("dhikrList").querySelector(`.dchip[data-i="${ts.d}"]`);
+      if (chip) chip.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+    });
+    el("dzEdit").addEventListener("click", () => { if (isCustom(ts.d)) openDz(ts.d - DHIKRS.length); });
+    el("dzDel").addEventListener("click", () => {
+      if (!isCustom(ts.d)) return;
+      const k = ts.d - DHIKRS.length;
+      if (!confirm(`«${ts.custom[k].name}» zikri o‘chirilsinmi?`)) return;
+      ts.custom.splice(k, 1);
+      ts.d = 0; ts.count = 0;
+      tSave();
+      renderChips();
+      renderTasbeh();
     });
     el("tTargetGroup").addEventListener("click", e => {
       const b = e.target.closest(".seg-btn");
