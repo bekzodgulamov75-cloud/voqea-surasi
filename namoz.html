@@ -376,7 +376,11 @@
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.6);
       color: var(--text); transition: transform 0.08s ease;
     }
+    label.tap { display: flex; flex-direction: column; align-items: center; justify-content: center; -webkit-touch-callout: none; }
+    .tap-switch { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); opacity: 0; }
     .tap:active { transform: scale(0.97); }
+    .tap.pulse { animation: tpulse 0.45s ease; }
+    @keyframes tpulse { 0% { box-shadow: 0 0 0 0 var(--accent-soft); } 40% { box-shadow: 0 0 0 16px var(--accent-soft); } 100% { box-shadow: 0 0 0 0 transparent; } }
     .tap svg.tring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
     .tap svg.tring circle { fill: none; stroke-width: 9; }
     .tap .tr-bg { stroke: var(--border); }
@@ -537,12 +541,13 @@
         <div class="flow" id="tFlow" hidden></div>
         <div class="dhikr-ar" id="dhikrAr"></div>
         <div class="dhikr-uz" id="dhikrUz"></div>
-        <button class="tap" id="tapBtn" type="button" aria-label="Sanash">
+        <label class="tap" id="tapBtn" role="button" aria-label="Sanash">
+          <input type="checkbox" switch class="tap-switch" id="tapSwitch" tabindex="-1" aria-hidden="true" />
           <svg class="tring" viewBox="0 0 100 100"><circle class="tr-bg" cx="50" cy="50" r="44"/><circle class="tr-fg" id="tArc" cx="50" cy="50" r="44" stroke-dasharray="276.5" stroke-dashoffset="276.5"/></svg>
           <span class="tap-count" id="tCount">0</span>
           <span class="tap-target" id="tTarget">/ 33</span>
           <span class="tap-hint">bosing</span>
-        </button>
+        </label>
         <div class="field" style="margin-bottom:0">
           <div class="seg" id="tTargetGroup">
             <button class="seg-btn" data-t="33" type="button">33</button>
@@ -562,7 +567,7 @@
           <span>Bugun jami: <b id="tToday">0</b></span>
         </div>
       </section>
-      <p class="note" id="tNote">«Namozdan keyin» rejimi: Subhanalloh 33, Alhamdulillah 33, Allohu akbar 33 — ketma-ket, o‘zi keyingisiga o‘tadi. Tebranish Android’da va iPhone’da (iOS 18 va undan yangi) ishlaydi.</p>
+      <p class="note" id="tNote">«Namozdan keyin» rejimi: Subhanalloh 33, Alhamdulillah 33, Allohu akbar 33 — ketma-ket, o‘zi keyingisiga o‘tadi. Tebranish: Android’da — har bosishda; iPhone’da — har bosishda bitta yengil tebranish (tizim sozlamasida «Tizim haptikasi» yoqilgan bo‘lishi kerak). iPhone’da davra tugaganda kuchli tebranish bo‘lmaydi — o‘rniga halqa yonib o‘chadi.</p>
     </div>
 
     <div class="view" id="view-ramazon" hidden>
@@ -931,26 +936,14 @@
     });
     window.addEventListener("hashchange", () => showView(location.hash.slice(1)));
 
-    // ===== Tebranish (Android: vibrate; iPhone iOS 18+: tizim "switch" haptikasi) =====
-    function hapticTick() {
-      if (navigator.vibrate) { navigator.vibrate(12); return; }
-      try {
-        const l = document.createElement("label");
-        l.setAttribute("aria-hidden", "true");
-        l.style.display = "none";
-        const i = document.createElement("input");
-        i.type = "checkbox";
-        i.setAttribute("switch", "");
-        l.appendChild(i);
-        document.head.appendChild(l);
-        l.click();
-        l.remove();
-      } catch (e) {}
-    }
+    // ===== Tebranish =====
+    // Android: Vibration API. iPhone: brauzerda Vibration API yo'q; iOS 26.5 dan beri skript orqali
+    // tebratib bo'lmaydi — faqat barmoq haqiqatan tekkan <label>+<input switch> tizim tebranishini beradi.
+    // Shuning uchun tasbeh tugmasining o'zi shunday label qilingan (pastda).
+    const CAN_VIBRATE = typeof navigator.vibrate === "function";
     function haptic(strong) {
-      if (!strong) { hapticTick(); return; }
-      if (navigator.vibrate) { navigator.vibrate([45, 70, 45, 70, 90]); return; }
-      hapticTick(); setTimeout(hapticTick, 150); setTimeout(hapticTick, 300);
+      if (!CAN_VIBRATE) return;
+      try { navigator.vibrate(strong ? [45, 70, 45, 70, 90] : 14); } catch (e) {}
     }
 
     // ===== Qibla =====
@@ -1125,10 +1118,24 @@
         }
       }
       if (ts.vib) haptic(strong);
+      if (strong) {
+        const b = el("tapBtn");
+        b.classList.remove("pulse"); void b.offsetWidth; b.classList.add("pulse");
+      }
       tSave();
       renderTasbeh();
     }
-    el("tapBtn").addEventListener("click", tap);
+    const tapBtn = el("tapBtn"), tapSwitch = el("tapSwitch");
+    tapBtn.addEventListener("click", e => {
+      if (e.target === tapSwitch) return; // label switch'ga uzatgan click — hisob "change"da
+      if (!ts.vib || CAN_VIBRATE) {
+        // Tebranish o'chiq (yoki Android): switch almashmaydi — iPhone tebranmaydi, hisob shu yerda
+        e.preventDefault();
+        tap();
+      }
+      // iPhone + tebranish yoqiq: label switch'ni almashtiradi → iOS tebranadi → "change" → tap()
+    });
+    tapSwitch.addEventListener("change", () => tap());
     document.addEventListener("keydown", e => {
       if (curView === "tasbeh" && (e.key === " " || e.key === "Enter") && e.target === document.body) { e.preventDefault(); tap(); }
     });
