@@ -498,17 +498,33 @@
 
     .arabic-word {
       display: inline-block;
+      position: relative;
       padding: 0 5px;
       margin: 0 1px;
-      border-radius: 9px;
-      transition: background-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+      --wtrack: rgba(128, 128, 128, 0.25);
     }
 
-    .verse-card.playing .arabic-word.reading-word {
-      background-color: var(--hl-bg) !important;
-      color: var(--hl-text) !important;
-      box-shadow: 0 2px 10px rgba(217, 165, 70, 0.35);
+    @supports (color: color-mix(in srgb, red 50%, transparent)) {
+      .arabic-word { --wtrack: color-mix(in srgb, var(--accent) 22%, transparent); }
     }
+
+    /* Ovoz bilan sinxron: har so'z ostida chiziq, o'ngdan chapga to'ladi (player kabi) */
+    .arabic-word::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      left: 0;
+      bottom: -0.2em;
+      height: max(3px, 0.11em);
+      border-radius: 99px;
+      background: linear-gradient(to left, var(--accent) var(--wp, 0%), var(--wtrack) var(--wp, 0%));
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      pointer-events: none;
+    }
+
+    .verse-card.playing .arabic-word::after { opacity: 1; }
+    .verse-card.playing .arabic-word.w-done { --wp: 100%; }
 
     .translit {
       font-style: italic;
@@ -2539,8 +2555,9 @@
         clearInterval(wordHighlightTimer);
         wordHighlightTimer = null;
       }
-      document.querySelectorAll(".arabic-word.reading-word").forEach(el => {
-        el.classList.remove("reading-word");
+      document.querySelectorAll(".arabic-word.reading-word, .arabic-word.w-done").forEach(el => {
+        el.classList.remove("reading-word", "w-done");
+        el.style.removeProperty("--wp");
       });
     }
 
@@ -2599,7 +2616,7 @@
           cur = seqTime() - s.start;
         }
 
-        let idx = 0;
+        let idx = 0, frac = 0;
         if (dur && isFinite(dur) && dur > 0) {
           // Account for typical short silence before/after recitation in verse MP3s
           const activeStart = Math.min(0.35, dur * 0.03);
@@ -2619,14 +2636,29 @@
             idx = Math.max(currentIdx, Math.min(baseIdx, currentIdx + 1));
             if (baseIdx < currentIdx - 1) idx = baseIdx;
           }
+
+          // Joriy so'zning qancha qismi o'qilgani (chiziq to'lishi uchun)
+          if (idx < baseIdx) frac = 1;
+          else if (idx === baseIdx) {
+            const r = wordRanges[idx];
+            frac = r.end > r.start ? (progress - r.start) / (r.end - r.start) : 1;
+          }
         } else {
           const stepMs = 680;
           idx = Math.floor((cur * 1000) / stepMs) % words.length;
+          frac = ((cur * 1000) % stepMs) / stepMs;
         }
 
         currentIdx = idx;
+        const wp = Math.round(Math.min(1, Math.max(0, frac)) * 1000) / 10 + "%";
         words.forEach((w, i) => {
+          w.classList.toggle("w-done", i < idx);
           w.classList.toggle("reading-word", i === idx);
+          if (i === idx) {
+            if (w.style.getPropertyValue("--wp") !== wp) w.style.setProperty("--wp", wp);
+          } else if (w.style.getPropertyValue("--wp")) {
+            w.style.removeProperty("--wp");
+          }
         });
       };
 

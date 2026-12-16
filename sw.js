@@ -1,4 +1,4 @@
-const STATIC_CACHE = "voqea-pwa-static-v42";
+const STATIC_CACHE = "voqea-pwa-static-v43";
 const DATA_CACHE = "oqi-sura-data-v1"; // ochilgan suralar matni: versiya yangilansa ham saqlanib qoladi
 const AUDIO_CACHE = "voqea-pwa-audio-v5"; // nomi o'zgarmasin: yuklangan audiolar saqlanib qoladi
 const CORE_ASSETS = [
