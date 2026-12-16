@@ -2120,6 +2120,20 @@
     }
     startSelect.value = 1;
     endSelect.value = Math.min(10, TOTAL_VERSES);
+    // Oxirgi tanlangan oraliq (har sura uchun alohida) va «Takror» holati tiklanadi
+    const RANGE_KEY = SKEY("voqea_range");
+    try {
+      const r = JSON.parse(localStorage.getItem(RANGE_KEY));
+      if (r && Number.isInteger(r.s) && Number.isInteger(r.e) && r.s >= 1 && r.s <= r.e && r.e <= TOTAL_VERSES) {
+        startSelect.value = r.s;
+        endSelect.value = r.e;
+      }
+      if (r && r.loop === true) rangeLoopCheckbox.checked = true;
+    } catch (e) {}
+    function saveRange() {
+      const [s, e] = getSelectedRange();
+      try { localStorage.setItem(RANGE_KEY, JSON.stringify({ s, e, loop: rangeLoopCheckbox.checked })); } catch (err) {}
+    }
 
     // ===== Qismdan qismgacha: tanlanganda oyat oralig'i avtomatik to'ldiriladi =====
     const startPart = document.getElementById("startPart");
@@ -3583,6 +3597,7 @@
     // Qism yoki oyat o'zgartirilsa: ketayotgan audio to'xtaydi, sahifa tanlangan oyatga o'tadi,
     // pleyerdagi ▶️ bosilganda yangi oraliq boshlanadi
     function onRangeSelectionChanged() {
+      saveRange();
       if (currentVerse !== null) stopAudio();
       else { setIdleStatus(); prepareSelectedRange(false); }
       const [s] = getSelectedRange();
@@ -3597,6 +3612,7 @@
         if (engine === "seq" && settings.pause > 0) rebuildSequence();
         else if (engine === "seq") audio.loop = rangeLoopCheckbox.checked;
       }
+      saveRange();
       renderRep();
     });
 
@@ -3660,6 +3676,7 @@
         leaveOne();
         repToast("Takror o‘chirildi");
       }
+      saveRange();
       updateStatus();
       renderRep();
     });
