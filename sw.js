@@ -1,4 +1,4 @@
-const STATIC_CACHE = "voqea-pwa-static-v34";
+const STATIC_CACHE = "voqea-pwa-static-v35";
 const AUDIO_CACHE = "voqea-pwa-audio-v5"; // nomi o'zgarmasin: yuklangan audiolar saqlanib qoladi
 const CORE_ASSETS = [
   "./",
@@ -8,7 +8,9 @@ const CORE_ASSETS = [
   "./icon.svg",
   "./icon-192.png",
   "./icon-512.png",
-  "./apple-touch-icon.png"
+  "./apple-touch-icon.png",
+  "./tajvid-56.json",
+  "./fonts/amiri-quran.woff2"
 ];
 
 self.addEventListener("install", (event) => {
