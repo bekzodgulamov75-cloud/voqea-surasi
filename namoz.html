@@ -125,7 +125,8 @@
       border: 1px solid rgba(255, 255, 255, 0.14);
       text-align: center;
     }
-    .hero-place { font-size: 13px; color: rgba(255, 255, 255, 0.8); }
+    .hero-place { font-size: 13px; color: rgba(255, 255, 255, 0.8); display: inline-flex; align-items: center; gap: 5px; }
+    .hero-place .ico svg { width: 14px; height: 14px; }
     .hero-next { margin-top: 6px; font-size: 15px; color: rgba(255, 255, 255, 0.85); }
     .hero-next b { color: #fff; }
     .hero-count {
@@ -168,15 +169,31 @@
     }
     .times li + li { margin-top: 4px; }
     .t-icon {
-      width: 38px; height: 38px; border-radius: 12px; flex: 0 0 auto;
+      width: 40px; height: 40px; border-radius: 12px; flex: 0 0 auto;
       display: flex; align-items: center; justify-content: center;
-      background: var(--card-2); font-size: 19px;
+      background: var(--accent-soft); color: var(--accent);
+      transition: background 0.2s ease, color 0.2s ease;
     }
+    .t-icon svg { width: 21px; height: 21px; }
+    .times li.sun .t-icon { background: var(--gold-soft); color: var(--gold); }
+    .ico { display: inline-flex; }
+    .pt-icon {
+      width: 28px; height: 28px; border-radius: 9px; flex: 0 0 auto;
+      background: var(--accent-soft); color: var(--accent);
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .pt-icon svg { width: 16px; height: 16px; }
+    summary .st { display: flex; align-items: center; gap: 8px; }
+    .adj-name { display: flex; align-items: center; gap: 10px; }
+    .adj-name .t-icon { width: 30px; height: 30px; border-radius: 9px; }
+    .adj-name .t-icon svg { width: 17px; height: 17px; }
+    .btn { display: inline-flex; align-items: center; gap: 6px; }
+    .btn svg { width: 16px; height: 16px; }
     .t-name { flex: 1; font-weight: 650; font-size: 16px; }
     .t-name small { display: block; font-weight: 500; font-size: 12px; color: var(--muted); }
     .t-time { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
     .times li.current { background: var(--accent-soft); border-color: var(--accent); }
-    .times li.current .t-icon { background: var(--accent); }
+    .times li.current .t-icon { background: var(--accent); color: var(--on-accent); }
     .times li.next .t-name small { color: var(--accent); font-weight: 650; }
     .times li.sun .t-name, .times li.sun .t-time { color: var(--text-2); font-weight: 600; }
 
@@ -282,12 +299,10 @@
     html.glass .seg,
     html.glass .btn,
     html.glass .day-nav button,
-    html.glass .stepper button,
-    html.glass .t-icon {
+    html.glass .stepper button {
       background: var(--glass-strong);
       border-color: var(--glass-border);
     }
-    html.glass .times li.current .t-icon { background: var(--accent); }
   </style>
 </head>
 <body>
@@ -301,7 +316,7 @@
         <button class="icon-btn" id="themeBtn" aria-label="Tungi rejim"></button>
       </div>
       <div class="hero">
-        <div class="hero-place" id="heroPlace">📍 Toshkent</div>
+        <div class="hero-place" id="heroPlace">Toshkent</div>
         <div class="hero-next" id="heroNext">Keyingi namoz</div>
         <div class="hero-count" id="heroCount">--:--:--</div>
         <div class="hero-dates" id="heroDates"></div>
@@ -325,12 +340,12 @@
     </section>
 
     <section class="panel">
-      <h2 class="panel-title">⚙️ Sozlamalar</h2>
+      <h2 class="panel-title"><span class="pt-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span>Sozlamalar</h2>
       <label class="field">
         Shahar
         <div class="row2">
           <select id="citySelect"></select>
-          <button class="btn" id="gpsBtn" type="button">📍 Joylashuvim</button>
+          <button class="btn" id="gpsBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>Joylashuvim</button>
         </div>
         <span class="hint" id="gpsHint"></span>
       </label>
@@ -348,13 +363,13 @@
     </section>
 
     <details class="panel" id="adjPanel">
-      <summary>🕑 Daqiqalarni to'g'rilash</summary>
+      <summary><span class="st"><span class="pt-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>Daqiqalarni to'g'rilash</span></summary>
       <div class="adj-grid" id="adjGrid"></div>
       <p class="hint">Masjidingiz taqvimi bilan farq bo'lsa, shu yerda ±daqiqa qo'shing.</p>
     </details>
 
     <details class="panel" id="monthPanel">
-      <summary id="monthTitle">📅 Oylik jadval</summary>
+      <summary><span class="st"><span class="pt-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span><span id="monthTitle">Oylik jadval</span></span></summary>
       <div class="month-wrap"><table class="month" id="monthTable"></table></div>
     </details>
 
@@ -419,13 +434,14 @@
     }
 
     // ===== Ma'lumotlar =====
+    const ICON_PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>';
     const PRAYERS = [
-      { key: "fajr",    name: "Bomdod", icon: "🌄", sub: "Saharlik tugaydi" },
-      { key: "sunrise", name: "Quyosh", icon: "☀️", sub: "Quyosh chiqishi", sun: true },
-      { key: "dhuhr",   name: "Peshin", icon: "🌞", sub: "" },
-      { key: "asr",     name: "Asr",    icon: "🌤️", sub: "" },
-      { key: "maghrib", name: "Shom",   icon: "🌇", sub: "Iftorlik" },
-      { key: "isha",    name: "Xufton", icon: "🌙", sub: "" }
+      { key: "fajr",    name: "Bomdod", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4.5a5.5 5.5 0 1 0 4.6 8.6A4.5 4.5 0 0 1 15 4.5z"/><path d="M6.5 5v3M5 6.5h3"/><path d="M3 18h18M7.5 21.5h9"/></svg>', sub: "Saharlik tugaydi" },
+      { key: "sunrise", name: "Quyosh", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h18M7.5 21.5h9"/><path d="M6.5 18a5.5 5.5 0 0 1 11 0"/><path d="M12 3v6M9.5 5.5 12 3l2.5 2.5"/><path d="M3.8 12.3l1.4.8M20.2 12.3l-1.4.8"/></svg>', sub: "Quyosh chiqishi", sun: true },
+      { key: "dhuhr",   name: "Peshin", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>', sub: "" },
+      { key: "asr",     name: "Asr",    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="3.6"/><path d="M9 2.5v1.3M2.5 9h1.3M4.4 4.4l.9.9M13.6 4.4l-.9.9"/><path d="M8 20.5h9a3.5 3.5 0 0 0 .3-7 5 5 0 0 0-9.3 1.2A2.9 2.9 0 0 0 8 20.5z"/></svg>', sub: "" },
+      { key: "maghrib", name: "Shom",   icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h18M7.5 21.5h9"/><path d="M6.5 18a5.5 5.5 0 0 1 11 0"/><path d="M12 9V3M9.5 6.5 12 9l2.5-2.5"/><path d="M3.8 12.3l1.4.8M20.2 12.3l-1.4.8"/></svg>', sub: "Iftorlik" },
+      { key: "isha",    name: "Xufton", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10z"/><path d="M17 3v3.5M15.25 4.75h3.5"/><path d="M21 9.5v.01"/></svg>', sub: "" }
     ];
 
     const METHODS = {
@@ -579,7 +595,7 @@
       const p = place();
       const { next, nextDate } = currentAndNext();
       const pr = PRAYERS.find(x => x.key === next);
-      el("heroPlace").textContent = `📍 ${p.name}`;
+      el("heroPlace").innerHTML = `<span class="ico">${ICON_PIN}</span>${p.name}`;
       el("heroNext").innerHTML = `<b>${pr.name}</b>gacha qoldi`;
       if (nextDate) {
         let s = Math.max(0, Math.floor((nextDate - new Date()) / 1000));
@@ -597,7 +613,7 @@
       const y = viewDay.getFullYear(), mo = viewDay.getMonth();
       const days = new Date(y, mo + 1, 0).getDate();
       const today = dayOnly(cityNow());
-      el("monthTitle").textContent = `📅 Oylik jadval — ${MONTHS[mo]} ${y}`;
+      el("monthTitle").textContent = `Oylik jadval — ${MONTHS[mo]} ${y}`;
       let html = "<thead><tr><th>Kun</th>" + PRAYERS.map(p => `<th>${p.name}</th>`).join("") + "</tr></thead><tbody>";
       for (let d = 1; d <= days; d++) {
         const date = new Date(y, mo, d);
@@ -611,7 +627,7 @@
     function renderAdj() {
       el("adjGrid").innerHTML = PRAYERS.map(p => {
         const v = st.adj[p.key] || 0;
-        return `<div>${p.icon} ${p.name}</div>
+        return `<div class="adj-name"><span class="t-icon">${p.icon}</span>${p.name}</div>
           <div class="stepper" data-key="${p.key}">
             <button type="button" data-d="-1" aria-label="${p.name} −1 daqiqa">−</button>
             <span>${v > 0 ? "+" : ""}${v} daq</span>
@@ -622,7 +638,7 @@
 
     function renderSettings() {
       const cs = el("citySelect");
-      cs.innerHTML = (st.gps ? `<option value="gps">📍 ${st.gps.label || "Joylashuvim"}</option>` : "") +
+      cs.innerHTML = (st.gps ? `<option value="gps">${st.gps.label || "Joylashuvim"}</option>` : "") +
         CITIES.map(c => `<option value="${c[0]}">${c[1]}</option>`).join("");
       cs.value = st.city === "gps" && !st.gps ? "toshkent" : st.city;
       el("methodSelect").innerHTML = Object.entries(METHODS).map(([k, m]) => `<option value="${k}">${m.name}</option>`).join("");
