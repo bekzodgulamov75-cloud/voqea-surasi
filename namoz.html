@@ -360,11 +360,21 @@
 
     /* ===== Tasbeh ===== */
     .tasbeh { text-align: center; }
-    .dhikr-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 2px 0 8px; margin: 0 0 4px; }
+    .dhikr-list {
+      display: flex; flex-wrap: nowrap; gap: 6px; padding: 2px 2px 8px; margin: 0 0 4px;
+      overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch;
+      scroll-snap-type: x proximity; scroll-padding-inline: 18px; scrollbar-width: none;
+      --fl: 0px; --fr: 0px;
+      -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--fl), #000 calc(100% - var(--fr)), transparent 100%);
+      mask-image: linear-gradient(to right, transparent 0, #000 var(--fl), #000 calc(100% - var(--fr)), transparent 100%);
+    }
+    .dhikr-list.fl { --fl: 26px; }
+    .dhikr-list.fr { --fr: 26px; }
     .dhikr-list::-webkit-scrollbar { display: none; }
     .dchip {
       flex: 0 0 auto; border: 1px solid var(--border); background: var(--card-2); color: var(--text-2);
       border-radius: 999px; padding: 7px 13px; font-size: 13px; font-weight: 700; cursor: pointer;
+      white-space: nowrap; max-width: 210px; overflow: hidden; text-overflow: ellipsis; scroll-snap-align: start;
     }
     .dchip.active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
     .dchip.add { background: transparent; border-style: dashed; color: var(--accent); }
@@ -967,7 +977,7 @@
       el("pageTitle").textContent = VIEWS[v];
       try { history.replaceState(null, "", v === "times" ? location.pathname + location.search : "#" + v); } catch (e) {}
       if (v === "qibla") renderQibla();
-      if (v === "tasbeh") renderTasbeh();
+      if (v === "tasbeh") { renderTasbeh(); showActiveChip(false); }
       if (v === "ramazon") renderRamazon();
     }
     el("tabs").addEventListener("click", e => {
@@ -1117,6 +1127,23 @@
       el("dhikrList").innerHTML = allDhikrs().map((x, i) => `<button class="dchip" data-i="${i}" type="button">${esc(x[0])}</button>`).join("") +
         `<button class="dchip add" data-add="1" type="button">＋ O‘z zikrim</button>`;
     }
+    // Zikrlar bitta qatorda, chapdan o'ngga suriladi; chetlarda davomi borligini xira ko'rsatadi
+    const dList = el("dhikrList");
+    function chipFades() {
+      const max = dList.scrollWidth - dList.clientWidth;
+      dList.classList.toggle("fl", dList.scrollLeft > 2);
+      dList.classList.toggle("fr", dList.scrollLeft < max - 2);
+    }
+    function showActiveChip(smooth) {
+      const c = dList.querySelector(".dchip.active");
+      if (c) {
+        const left = c.offsetLeft - (dList.clientWidth - c.offsetWidth) / 2;
+        dList.scrollTo({ left: Math.max(0, left), behavior: smooth ? "smooth" : "auto" });
+      }
+      chipFades();
+    }
+    dList.addEventListener("scroll", chipFades, { passive: true });
+    window.addEventListener("resize", chipFades);
     renderChips();
 
     function curDhikr() { return ts.after ? ts.step : ts.d; }
@@ -1203,13 +1230,14 @@
     el("tVib").addEventListener("click", () => { ts.vib = !ts.vib; tSave(); renderTasbeh(); if (ts.vib) haptic(false); });
     el("tAfter").addEventListener("click", () => {
       ts.after = !ts.after; ts.count = 0; ts.step = 0; ts.finished = false; tSave(); renderTasbeh();
+      if (!ts.after) showActiveChip(false);
     });
     el("dhikrList").addEventListener("click", e => {
       const b = e.target.closest(".dchip");
       if (!b) return;
       if (b.dataset.add) { openDz(-1); return; }
       if (+b.dataset.i === ts.d) return;
-      ts.d = +b.dataset.i; ts.count = 0; tSave(); renderTasbeh();
+      ts.d = +b.dataset.i; ts.count = 0; tSave(); renderTasbeh(); showActiveChip(true);
     });
 
     // ---- O'z zikrini qo'shish / tahrirlash / o'chirish
@@ -1241,8 +1269,7 @@
       closeDz();
       renderChips();
       renderTasbeh();
-      const chip = el("dhikrList").querySelector(`.dchip[data-i="${ts.d}"]`);
-      if (chip) chip.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+      showActiveChip(true);
     });
     el("dzEdit").addEventListener("click", () => { if (isCustom(ts.d)) openDz(ts.d - DHIKRS.length); });
     el("dzDel").addEventListener("click", () => {
@@ -1254,6 +1281,7 @@
       tSave();
       renderChips();
       renderTasbeh();
+      showActiveChip(true);
     });
     el("tTargetGroup").addEventListener("click", e => {
       const b = e.target.closest(".seg-btn");
