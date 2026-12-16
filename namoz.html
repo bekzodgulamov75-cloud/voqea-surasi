@@ -403,7 +403,10 @@
     .dz-btns .btn { justify-content: center; height: 46px; }
     html.glass .field input, html.glass .field textarea { background: var(--glass-strong); border-color: var(--glass-border); }
     .dhikr-ar { font-family: "Amiri Quran", "Amiri", "Scheherazade New", "Geeza Pro", "Traditional Arabic", serif; font-size: 30px; line-height: 1.7; direction: rtl; margin-top: 6px; }
+    .dhikr-tr { font-size: 17px; font-weight: 750; color: var(--accent); line-height: 1.35; margin: 2px 0 3px; }
+    .dhikr-tr[hidden] { display: none; }
     .dhikr-uz { font-size: 13.5px; color: var(--muted); margin-bottom: 6px; }
+    .dhikr-uz:empty { display: none; }
     .tap {
       position: relative; width: min(250px, 66vw); aspect-ratio: 1; margin: 10px auto 12px; display: block;
       border-radius: 50%; border: 0; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none;
@@ -579,6 +582,9 @@
           <label class="field">Nomi (o‘qilishi) *
             <input id="dzName" maxlength="60" required placeholder="Masalan: Subhanallohi va bihamdihi" />
           </label>
+          <label class="field">O‘qilishi — o‘zbekcha harflarda (ixtiyoriy)
+            <input id="dzTr" maxlength="200" placeholder="Masalan: Subhanallohi va bihamdihi" />
+          </label>
           <label class="field">Arabcha matni (ixtiyoriy)
             <textarea id="dzAr" dir="rtl" rows="2" maxlength="300" placeholder="سُبْحَانَ اللَّهِ وَبِحَمْدِهِ"></textarea>
           </label>
@@ -592,6 +598,7 @@
         </form>
         <div class="flow" id="tFlow" hidden></div>
         <div class="dhikr-ar" id="dhikrAr"></div>
+        <div class="dhikr-tr" id="dhikrTr" hidden></div>
         <div class="dhikr-uz" id="dhikrUz"></div>
         <div class="dz-actions" id="dzActions" hidden>
           <button type="button" class="link-btn" id="dzEdit">✎ Tahrirlash</button>
@@ -1106,12 +1113,13 @@
 
     // ===== Tasbeh =====
     const DHIKRS = [
-      ["Subhanalloh", "سُبْحَانَ ٱللَّٰهِ", "Alloh barcha nuqsonlardan pokdir"],
-      ["Alhamdulillah", "ٱلْحَمْدُ لِلَّٰهِ", "Barcha hamdlar Allohga xosdir"],
-      ["Allohu akbar", "ٱللَّٰهُ أَكْبَرُ", "Alloh eng buyukdir"],
-      ["La ilaha illalloh", "لَا إِلَٰهَ إِلَّا ٱللَّٰهُ", "Allohdan o‘zga iloh yo‘q"],
-      ["Astag‘firulloh", "أَسْتَغْفِرُ ٱللَّٰهَ", "Allohdan mag‘firat so‘rayman"],
-      ["Salovat", "ٱللَّٰهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ", "Allohim, Muhammadga salovot yo‘lla"]
+      // [nomi, arabcha, ma'nosi, o'zbekcha harflarda o'qilishi]
+      ["Subhanalloh", "سُبْحَانَ ٱللَّٰهِ", "Alloh barcha nuqsonlardan pokdir", "Subhanalloh"],
+      ["Alhamdulillah", "ٱلْحَمْدُ لِلَّٰهِ", "Barcha hamdlar Allohga xosdir", "Alhamdu lillah"],
+      ["Allohu akbar", "ٱللَّٰهُ أَكْبَرُ", "Alloh eng buyukdir", "Allohu akbar"],
+      ["La ilaha illalloh", "لَا إِلَٰهَ إِلَّا ٱللَّٰهُ", "Allohdan o‘zga iloh yo‘q", "La ilaha illalloh"],
+      ["Astag‘firulloh", "أَسْتَغْفِرُ ٱللَّٰهَ", "Allohdan mag‘firat so‘rayman", "Astag‘firulloh"],
+      ["Salovat", "ٱللَّٰهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ", "Allohim, Muhammadga salovot yo‘lla", "Allohumma solli ‘ala Muhammad"]
     ];
     const T_KEY = "tasbeh";
     const ts = Object.assign(
@@ -1142,7 +1150,7 @@
       if (ts.target && ts.count >= ts.target) ts.count = ts.count % ts.target;
     }
     const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-    const allDhikrs = () => DHIKRS.concat(ts.custom.map(c => [c.name, c.ar || "", c.uz || ""]));
+    const allDhikrs = () => DHIKRS.concat(ts.custom.map(c => [c.name, c.ar || "", c.uz || "", c.tr || ""]));
     const isCustom = i => i >= DHIKRS.length;
     if (ts.d >= allDhikrs().length) ts.d = 0;
     function renderChips() {
@@ -1189,8 +1197,12 @@
       const ar = el("dhikrAr");
       ar.classList.toggle("latin", !dz[1]);
       ar.textContent = dz[1] || dz[0];
+      // o'qilishi: arabchasi bo'lsa — o'qilishi yoki nomi; arabchasi yo'q bo'lsa nomi katta yozilgan, takrorlanmaydi
+      const tr = dz[1] ? (dz[3] || dz[0]) : (dz[3] && dz[3] !== dz[0] ? dz[3] : "");
+      el("dhikrTr").textContent = tr;
+      el("dhikrTr").hidden = !tr;
       el("dhikrUz").textContent = ts.after && ts.finished ? "Tasbeh tugadi — Alloh qabul qilsin! Qayta boshlash uchun bosing."
-        : dz[1] ? (dz[2] ? `${dz[0]} — ${dz[2]}` : dz[0]) : (dz[2] || "O‘z zikringiz");
+        : dz[2] || (dz[1] ? "" : "O‘z zikringiz");
       el("dzActions").hidden = ts.after || !isCustom(di);
       el("tCount").textContent = ts.count;
       el("tTarget").textContent = tg ? `/ ${tg}` : "∞";
@@ -1278,6 +1290,7 @@
       el("dzName").value = c.name;
       el("dzAr").value = c.ar || "";
       el("dzUz").value = c.uz || "";
+      el("dzTr").value = c.tr || "";
       el("dzForm").hidden = false;
       document.querySelector(".tasbeh").classList.add("editing");
       el("dzName").focus();
@@ -1291,7 +1304,7 @@
       e.preventDefault();
       const name = el("dzName").value.trim().replace(/\s+/g, " ");
       if (!name) { el("dzName").focus(); return; }
-      const item = { name, ar: el("dzAr").value.trim(), uz: el("dzUz").value.trim() };
+      const item = { name, ar: el("dzAr").value.trim(), uz: el("dzUz").value.trim(), tr: el("dzTr").value.trim().replace(/\s+/g, " ") };
       if (dzEditing >= 0) { item.id = ts.custom[dzEditing].id || newId(); ts.custom[dzEditing] = item; }
       else { item.id = newId(); syncCount(); ts.custom.push(item); ts.d = DHIKRS.length + ts.custom.length - 1; ts.count = 0; }
       tSave();
