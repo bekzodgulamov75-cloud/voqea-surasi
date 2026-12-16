@@ -378,6 +378,11 @@
     }
     .dchip.active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
     .dchip.add { background: transparent; border-style: dashed; color: var(--accent); }
+    .dchip[data-i] { display: inline-flex; align-items: center; gap: 6px; }
+    .dchip .nm { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    .dchip .cnt { flex: 0 0 auto; font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-variant-numeric: tabular-nums; }
+    .dchip .cnt:empty { display: none; }
+    .dchip.active .cnt { background: var(--on-accent); color: var(--accent); }
     .dhikr-ar.latin { font-family: inherit; direction: ltr; font-size: 24px; font-weight: 750; line-height: 1.35; margin: 10px 0 4px; }
     .dz-actions { display: flex; justify-content: center; gap: 14px; margin: -2px 0 2px; }
     .dz-actions[hidden] { display: none; }
@@ -426,6 +431,7 @@
     .t-stats { display: flex; justify-content: center; gap: 18px; font-size: 13px; color: var(--muted); margin-top: 12px; }
     .t-stats b { color: var(--text); font-size: 15px; }
     .flow { display: flex; justify-content: center; gap: 6px; margin: 2px 0 4px; }
+    .flow[hidden] { display: none; }
     .flow span { font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--card-2); color: var(--muted); border: 1px solid var(--border); }
     .flow span.cur { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
     .flow span.fin { color: var(--accent); }
@@ -1112,19 +1118,35 @@
       { d: 0, target: 33, count: 0, rounds: 0, vib: true, after: false, step: 0, day: "", today: 0, finished: false },
       (() => { try { return JSON.parse(localStorage.getItem(T_KEY)) || {}; } catch (e) { return {}; } })()
     );
-    const tSave = () => localStorage.setItem(T_KEY, JSON.stringify(ts));
+    // Har bir zikrning hisobi alohida: ts.counts = { "b0": 17, "c_xxx": 5 } (oddiy rejim uchun)
+    if (!ts.counts || typeof ts.counts !== "object") ts.counts = {};
+    function syncCount() {
+      if (ts.after) return;
+      const k = ckey(ts.d);
+      if (ts.count > 0) ts.counts[k] = ts.count; else delete ts.counts[k];
+    }
+    const tSave = () => { syncCount(); localStorage.setItem(T_KEY, JSON.stringify(ts)); };
     const todayKey = () => { const n = new Date(); return `${n.getFullYear()}-${n.getMonth() + 1}-${n.getDate()}`; };
     const ICON_VIB = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="7.5" y="3.5" width="9" height="17" rx="2"/><path d="M3.5 9v6M20.5 9v6"/></svg>';
     const ICON_VIB_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="7.5" y="3.5" width="9" height="17" rx="2"/><path d="M3 3l18 18"/></svg>';
 
     // O'z zikrlari: ts.custom = [{ name, ar, uz }] — tayyor zikrlardan keyin keladi
     if (!Array.isArray(ts.custom)) ts.custom = [];
+    const newId = () => "c_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    ts.custom.forEach(c => { if (!c.id) c.id = newId(); });
+    const ckey = i => i < DHIKRS.length ? "b" + i : (ts.custom[i - DHIKRS.length] || {}).id;
+    // zikrni almashtirish: joriy hisob saqlanadi, yangisining hisobi qaytariladi
+    function selectDhikr(i) {
+      syncCount();
+      ts.d = i; ts.count = ts.counts[ckey(i)] || 0;
+      if (ts.target && ts.count >= ts.target) ts.count = ts.count % ts.target;
+    }
     const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     const allDhikrs = () => DHIKRS.concat(ts.custom.map(c => [c.name, c.ar || "", c.uz || ""]));
     const isCustom = i => i >= DHIKRS.length;
     if (ts.d >= allDhikrs().length) ts.d = 0;
     function renderChips() {
-      el("dhikrList").innerHTML = allDhikrs().map((x, i) => `<button class="dchip" data-i="${i}" type="button">${esc(x[0])}</button>`).join("") +
+      el("dhikrList").innerHTML = allDhikrs().map((x, i) => `<button class="dchip" data-i="${i}" type="button"><span class="nm">${esc(x[0])}</span><span class="cnt"></span></button>`).join("") +
         `<button class="dchip add" data-add="1" type="button">＋ O‘z zikrim</button>`;
     }
     // Zikrlar bitta qatorda, chapdan o'ngga suriladi; chetlarda davomi borligini xira ko'rsatadi
@@ -1152,7 +1174,11 @@
     function renderTasbeh() {
       if (ts.day !== todayKey()) { ts.day = todayKey(); ts.today = 0; tSave(); }
       const di = curDhikr(), tg = curTarget();
-      el("dhikrList").querySelectorAll(".dchip").forEach(b => b.classList.toggle("active", +b.dataset.i === di));
+      el("dhikrList").querySelectorAll(".dchip[data-i]").forEach(b => {
+        b.classList.toggle("active", +b.dataset.i === di);
+        const n = ts.after ? 0 : (+b.dataset.i === ts.d ? ts.count : ts.counts[ckey(+b.dataset.i)] || 0);
+        b.querySelector(".cnt").textContent = n > 0 ? n : "";
+      });
       el("dhikrList").style.display = ts.after ? "none" : "";
       const flow = el("tFlow");
       flow.hidden = !ts.after;
@@ -1229,7 +1255,10 @@
     });
     el("tVib").addEventListener("click", () => { ts.vib = !ts.vib; tSave(); renderTasbeh(); if (ts.vib) haptic(false); });
     el("tAfter").addEventListener("click", () => {
-      ts.after = !ts.after; ts.count = 0; ts.step = 0; ts.finished = false; tSave(); renderTasbeh();
+      syncCount();
+      ts.after = !ts.after; ts.step = 0; ts.finished = false;
+      ts.count = ts.after ? 0 : (ts.counts[ckey(ts.d)] || 0);
+      tSave(); renderTasbeh();
       if (!ts.after) showActiveChip(false);
     });
     el("dhikrList").addEventListener("click", e => {
@@ -1237,7 +1266,7 @@
       if (!b) return;
       if (b.dataset.add) { openDz(-1); return; }
       if (+b.dataset.i === ts.d) return;
-      ts.d = +b.dataset.i; ts.count = 0; tSave(); renderTasbeh(); showActiveChip(true);
+      selectDhikr(+b.dataset.i); tSave(); renderTasbeh(); showActiveChip(true);
     });
 
     // ---- O'z zikrini qo'shish / tahrirlash / o'chirish
@@ -1263,8 +1292,8 @@
       const name = el("dzName").value.trim().replace(/\s+/g, " ");
       if (!name) { el("dzName").focus(); return; }
       const item = { name, ar: el("dzAr").value.trim(), uz: el("dzUz").value.trim() };
-      if (dzEditing >= 0) ts.custom[dzEditing] = item;
-      else { ts.custom.push(item); ts.d = DHIKRS.length + ts.custom.length - 1; ts.count = 0; }
+      if (dzEditing >= 0) { item.id = ts.custom[dzEditing].id || newId(); ts.custom[dzEditing] = item; }
+      else { item.id = newId(); syncCount(); ts.custom.push(item); ts.d = DHIKRS.length + ts.custom.length - 1; ts.count = 0; }
       tSave();
       closeDz();
       renderChips();
@@ -1276,8 +1305,9 @@
       if (!isCustom(ts.d)) return;
       const k = ts.d - DHIKRS.length;
       if (!confirm(`«${ts.custom[k].name}» zikri o‘chirilsinmi?`)) return;
+      delete ts.counts[ts.custom[k].id];
       ts.custom.splice(k, 1);
-      ts.d = 0; ts.count = 0;
+      ts.d = 0; ts.count = ts.counts.b0 || 0;
       tSave();
       renderChips();
       renderTasbeh();
@@ -1286,7 +1316,9 @@
     el("tTargetGroup").addEventListener("click", e => {
       const b = e.target.closest(".seg-btn");
       if (!b) return;
-      ts.target = +b.dataset.t; ts.count = 0; tSave(); renderTasbeh();
+      ts.target = +b.dataset.t;
+      if (ts.target && ts.count >= ts.target) ts.count = 0;
+      tSave(); renderTasbeh();
     });
 
     // ===== Ramazon taqvimi =====
