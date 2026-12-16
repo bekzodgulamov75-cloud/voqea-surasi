@@ -1,6 +1,6 @@
 {
-  "name": "Voqea surasi — Yodlash ilovasi",
-  "short_name": "Voqea surasi",
+  "name": "O‘qi — Voqea surasini yodlash",
+  "short_name": "O‘qi",
   "description": "Voqea surasini 7 qismga bo‘lib yodlash: arabcha matn, transkripsiya, o‘zbekcha tarjima va oyatma-oyat audio.",
   "start_url": "./index.html",
   "scope": "./",
