@@ -1342,23 +1342,26 @@
     .tj-keys i { width: 12px; height: 12px; border-radius: 4px; flex: 0 0 auto; }
     .tj-src { font-size: 11.5px; color: var(--muted); line-height: 1.5; margin: 6px 0 0; }
     .tj-src a { color: var(--accent); }
-    /* Qiyin oyatlar */
+    /* Belgilangan oyatlar (⭐ qo'lda + sinovda qiynalganlar) */
     .hard-row {
       display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 10px; padding: 10px 12px;
-      border-radius: 14px; border: 1px solid rgba(192, 57, 43, 0.28); background: rgba(192, 57, 43, 0.07);
+      border-radius: 14px; border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent); background: var(--gold-soft);
       color: var(--text); font: inherit; text-align: left; cursor: pointer;
     }
     .hard-row[hidden] { display: none; }
-    .hard-row .hr-ico { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; background: rgba(192, 57, 43, 0.14); color: #c0392b; flex: 0 0 auto; }
+    .hard-row .hr-ico { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; background: color-mix(in srgb, var(--gold) 18%, transparent); color: var(--gold); flex: 0 0 auto; }
     .hard-row .hr-ico svg { width: 17px; height: 17px; }
     .hard-row b { display: block; font-size: 14px; }
     .hard-row small { display: block; font-size: 12px; color: var(--muted); font-weight: 600; }
     .hard-row .hr-go { margin-left: auto; color: var(--muted); font-size: 20px; }
-    .hard-tag { margin-left: auto; margin-right: 6px; font-size: 11px; font-weight: 800; color: #c0392b; background: rgba(192, 57, 43, 0.1); border: 1px solid rgba(192, 57, 43, 0.25); border-radius: 999px; padding: 2px 8px; }
-    .hard-tag[hidden] { display: none; }
+    .star-btn { margin-left: auto; width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; flex: 0 0 auto; border: 1px solid var(--border); background: var(--card-2); color: var(--muted); cursor: pointer; padding: 0; -webkit-tap-highlight-color: transparent; transition: transform .15s, background .2s, color .2s, border-color .2s; }
+    .star-btn svg { width: 19px; height: 19px; }
+    .star-btn:active { transform: scale(0.9); }
+    .star-btn.on { color: var(--gold); background: var(--gold-soft); border-color: color-mix(in srgb, var(--gold) 55%, transparent); }
+    .star-btn.on svg { fill: currentColor; }
     .hard-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 4px 0 14px; }
     .hard-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--card-2); border: 1px solid var(--border); cursor: pointer; text-align: left; font: inherit; color: var(--text); width: 100%; }
-    .hard-item .hn { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; font-weight: 800; background: rgba(192, 57, 43, 0.1); color: #c0392b; flex: 0 0 auto; }
+    .hard-item .hn { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; font-weight: 800; background: var(--gold-soft); color: var(--gold); flex: 0 0 auto; }
     .hard-item .hb { flex: 1; min-width: 0; }
     .hard-item .hb b { display: block; font-size: 13.5px; }
     .hard-item .hb small { display: block; color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1508,8 +1511,8 @@
         <button class="btn btn-soft" id="testBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .8c0 1.8-2.5 2.2-2.5 3.8"/><path d="M12 17h.01"/></svg>O‘zini sinash</button>
       </div>
       <button class="hard-row" id="hardRow" type="button" hidden>
-        <span class="hr-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9.5 16.5h-19z"/><path d="M12 10v4M12 17h.01"/></svg></span>
-        <span><b id="hardTitle">Qiyin oyatlar</b><small id="hardSub"></small></span>
+        <span class="hr-ico"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></svg></span>
+        <span><b id="hardTitle">Belgilangan oyatlar</b><small id="hardSub"></small></span>
         <span class="hr-go">›</span>
       </button>
     </div>
@@ -3396,6 +3399,7 @@
 
     const ICON_PLAY_SM = '<svg class="i" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>';
     const ICON_REPEAT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></svg>';
+    const ICON_STAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></svg>';
     const ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
     if (SD) {
@@ -3439,7 +3443,7 @@
         card.innerHTML = `
           <div class="verse-top">
             <span class="verse-num" aria-label="${num}-oyat">${num}</span>
-            <span class="hard-tag" hidden>Qiyin</span>
+            <button class="star-btn" type="button" aria-pressed="false" aria-label="Belgilash" title="Belgilash">${ICON_STAR}</button>
             <label class="toggle-chip gold">
               <input type="checkbox" class="memorized-cb" />
               <span>${ICON_CHECK}Yodladim</span>
@@ -3659,7 +3663,7 @@
         srs[v] = e;
         saveSrs();
       }
-      // ---------- Qiyin oyatlar ----------
+      // ---------- Belgilangan oyatlar (qiynalganlar + ⭐) ----------
       // voqea_hard = { v: { f: qiynalgan soni, n: jami javob, ok: ketma-ket to'g'ri, ts } }
       // Qiynalgan oyat ro'yxatga tushadi; ketma-ket 2 marta eslansa — ro'yxatdan chiqadi (tarix saqlanadi)
       const HARD_KEY = SKEY("voqea_hard");
@@ -3674,22 +3678,42 @@
         localStorage.setItem(HARD_KEY, JSON.stringify(hard));
       }
       const isHard = (v) => !!hard[v] && hard[v].f > 0 && hard[v].ok < HARD_OUT;
+      // ⭐ qo'lda belgilanganlar: { v: vaqt } — o'zingiz olib tashlaguncha turadi
+      const STAR_KEY = SKEY("voqea_star");
+      const stars = loadJSON(STAR_KEY, {});
+      const isMarked = (v) => !!stars[v] || isHard(v);
+      function toggleMark(v) {
+        if (isMarked(v)) {
+          delete stars[v];
+          if (isHard(v)) { hard[v].ok = HARD_OUT; localStorage.setItem(HARD_KEY, JSON.stringify(hard)); }
+        } else stars[v] = Date.now();
+        localStorage.setItem(STAR_KEY, JSON.stringify(stars));
+        renderHard();
+      }
+      // Ro'yxat: avval sinovda ko'p qiynalganlar, keyin qo'lda belgilanganlar (oyat tartibida)
       function hardList() {
         const a = [];
-        for (let v = 1; v <= TOTAL_VERSES; v++) if (isHard(v)) a.push(v);
-        return a.sort((x, y) => (hard[y].f / hard[y].n) - (hard[x].f / hard[x].n) || hard[y].f - hard[x].f || x - y);
+        for (let v = 1; v <= TOTAL_VERSES; v++) if (isMarked(v)) a.push(v);
+        const rate = (v) => isHard(v) ? hard[v].f / hard[v].n : -1;
+        return a.sort((x, y) => rate(y) - rate(x) || (isHard(y) ? hard[y].f : 0) - (isHard(x) ? hard[x].f : 0) || x - y);
       }
       function renderHard() {
         const list = hardList();
         $("hardRow").hidden = !list.length;
         if (list.length) {
-          $("hardTitle").textContent = `Qiyin oyatlar: ${list.length} ta`;
+          $("hardTitle").textContent = `Belgilangan oyatlar: ${list.length} ta`;
           $("hardSub").textContent = list.slice(0, 6).map(v => v + "-oyat").join(", ") + (list.length > 6 ? " …" : "");
         }
         document.querySelectorAll(".verse-card").forEach(c => {
           const v = +c.id.replace("verse-", "");
-          const tag = c.querySelector(".hard-tag");
-          if (tag) tag.hidden = !isHard(v);
+          const st = c.querySelector(".star-btn");
+          if (st) {
+            const on = isMarked(v);
+            st.classList.toggle("on", on);
+            st.setAttribute("aria-pressed", on ? "true" : "false");
+            st.setAttribute("aria-label", on ? "Belgini olib tashlash" : "Belgilash");
+            st.title = on ? "Belgini olib tashlash" : "Belgilash";
+          }
         });
       }
       function fmtDue(d) {
@@ -3700,6 +3724,14 @@
         const diff = Math.round((new Date(y, m - 1, dd) - new Date(t.replace(/-/g, "/"))) / 86400000);
         return `${diff} kundan keyin`;
       }
+      // ⭐ tugmasi: oyatni belgilash / belgini olib tashlash
+      sectionsContainer.addEventListener("click", (e) => {
+        const b = e.target.closest(".star-btn");
+        if (!b) return;
+        const v = parseInt(b.closest(".verse-card").id.replace("verse-", ""), 10);
+        toggleMark(v);
+        if (navigator.vibrate) navigator.vibrate(12);
+      });
       // "Yodladim" belgilansa — ertaga birinchi takrorlash; olib tashlansa — jadvaldan chiqadi
       sectionsContainer.addEventListener("change", (e) => {
         if (!e.target.classList.contains("memorized-cb")) return;
@@ -3876,7 +3908,7 @@
         let opts = `<option value="mem">Yodlanganlar (${memN})</option>`;
         if (dueN) opts = `<option value="due">Takrorlash vaqti kelganlar (${dueN})</option>` + opts;
         const hardN = hardList().length;
-        if (hardN) opts = `<option value="hard">Qiyin oyatlar (${hardN})</option>` + opts;
+        if (hardN) opts = `<option value="hard">Belgilangan oyatlar (${hardN})</option>` + opts;
         PART_RANGES.forEach(([a, b], i) => { opts += `<option value="p${i}">${i + 1}-qism (${a}–${b})</option>`; });
         opts += `<option value="all">Butun sura (1–${TOTAL_VERSES})</option>`;
         prBody.innerHTML = `
@@ -4077,20 +4109,21 @@
 
       function renderHardView() {
         pr = null;
-        prTitle.textContent = "Qiyin oyatlar";
+        prTitle.textContent = "Belgilangan oyatlar";
         const list = hardList();
         if (!list.length) {
-          prBody.innerHTML = `<div class="panel pr-empty"><strong>Qiyin oyat qolmadi ✨</strong>O‘zini sinash yoki takrorlashda «Qiynaldim» deb belgilagan oyatlaringiz shu yerga tushadi. Ketma-ket ${HARD_OUT} marta eslasangiz, ro‘yxatdan chiqadi.</div>
+          prBody.innerHTML = `<div class="panel pr-empty"><strong>Belgilangan oyat yo‘q ✨</strong>Oyat yonidagi ⭐ tugmasini bossangiz yoki sinovda «Qiynaldim» desangiz, oyat shu yerga tushadi. Qiynalgan oyatni ketma-ket ${HARD_OUT} marta eslasangiz, o‘zi chiqib ketadi; ⭐ bilan belgilaganingiz esa o‘zingiz olib tashlaguncha turadi.</div>
             <button class="btn btn-soft btn-block" id="prToSetup" style="height:46px">O‘zini sinashga o‘tish</button>`;
           $("prToSetup").addEventListener("click", renderSetup);
           return;
         }
         const meter = (e) => { const r = e.f / e.n; const k = r >= 0.67 ? 3 : r >= 0.34 ? 2 : 1; return `<span class="hard-meter">${[1, 2, 3].map(i => `<i class="${i <= k ? "on" : ""}"></i>`).join("")}</span>`; };
         prBody.innerHTML = `
-          <p class="pr-info" style="margin-top:0">Sinovda ko‘p qiynalgan oyatlaringiz — eng qiyini tepada. Ketma-ket ${HARD_OUT} marta eslasangiz, ro‘yxatdan chiqadi.</p>
+          <p class="pr-info" style="margin-top:0">Sinovda ko‘p qiynalganlar tepada, keyin ⭐ bilan o‘zingiz belgilaganlar. Qiynalgan oyatni ketma-ket ${HARD_OUT} marta eslasangiz, o‘zi chiqib ketadi; ⭐ ni oyat yonidan olib tashlaysiz.</p>
           <div class="hard-list">${list.map(v => {
-            const e = hard[v], vv = VERSE.get(v);
-            return `<button class="hard-item" data-v="${v}" type="button"><span class="hn">${v}</span><span class="hb"><b>${e.f} marta qiynalgansiz · ${e.n} urinish</b><small>${vv ? vv.uz : ""}</small></span>${meter(e)}</button>`;
+            const e = isHard(v) ? hard[v] : null, vv = VERSE.get(v);
+            const info = e ? `${e.f} marta qiynalgansiz · ${e.n} urinish` : "⭐ O‘zingiz belgilagansiz";
+            return `<button class="hard-item" data-v="${v}" type="button"><span class="hn">${v}</span><span class="hb"><b>${info}</b><small>${vv ? vv.uz : ""}</small></span>${e ? meter(e) : ""}</button>`;
           }).join("")}</div>
           <div class="pr-row">
             <button class="btn btn-soft" id="hardNext">Keyingi oyat testi</button>
