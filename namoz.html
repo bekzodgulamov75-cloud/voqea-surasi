@@ -374,7 +374,7 @@
     .dchip {
       flex: 0 0 auto; border: 1px solid var(--border); background: var(--card-2); color: var(--text-2);
       border-radius: 999px; padding: 7px 13px; font-size: 13px; font-weight: 700; cursor: pointer;
-      white-space: nowrap; max-width: 210px; overflow: hidden; text-overflow: ellipsis; scroll-snap-align: start;
+      white-space: nowrap; max-width: 210px; overflow: hidden; text-overflow: ellipsis; scroll-snap-align: center;
     }
     .dchip.active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
     .dchip.add { background: transparent; border-style: dashed; color: var(--accent); }
@@ -403,6 +403,7 @@
     .dz-btns .btn { justify-content: center; height: 46px; }
     html.glass .field input, html.glass .field textarea { background: var(--glass-strong); border-color: var(--glass-border); }
     .dhikr-ar { font-family: "Amiri Quran", "Amiri", "Scheherazade New", "Geeza Pro", "Traditional Arabic", serif; font-size: 30px; line-height: 1.7; direction: rtl; margin-top: 6px; }
+    .dhikr-ar.long { font-size: 23px; line-height: 1.8; }
     .dhikr-tr { font-size: 17px; font-weight: 750; color: var(--accent); line-height: 1.35; margin: 2px 0 3px; }
     .dhikr-tr[hidden] { display: none; }
     .dhikr-uz { font-size: 13.5px; color: var(--muted); margin-bottom: 6px; }
@@ -1119,7 +1120,16 @@
       ["Allohu akbar", "ٱللَّٰهُ أَكْبَرُ", "Alloh eng buyukdir", "Allohu akbar"],
       ["La ilaha illalloh", "لَا إِلَٰهَ إِلَّا ٱللَّٰهُ", "Allohdan o‘zga iloh yo‘q", "La ilaha illalloh"],
       ["Astag‘firulloh", "أَسْتَغْفِرُ ٱللَّٰهَ", "Allohdan mag‘firat so‘rayman", "Astag‘firulloh"],
-      ["Salovat", "ٱللَّٰهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ", "Allohim, Muhammadga salovot yo‘lla", "Allohumma solli ‘ala Muhammad"]
+      ["Salovat", "ٱللَّٰهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ", "Allohim, Muhammadga salovot yo‘lla", "Allohumma solli ‘ala Muhammad"],
+      ["Subhanallohi va bihamdihi", "سُبْحَانَ ٱللَّٰهِ وَبِحَمْدِهِ", "Allohni Unga hamd aytib poklayman", "Subhanallohi va bihamdihi"],
+      ["Subhanallohil azim", "سُبْحَانَ ٱللَّٰهِ ٱلْعَظِيمِ", "Ulug‘ Alloh barcha nuqsonlardan pokdir", "Subhanallohil ‘azim"],
+      ["La havla va la quvvata", "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِٱللَّٰهِ", "Kuch va quvvat faqat Alloh bilandir", "La havla va la quvvata illa billah"],
+      ["Hasbunalloh", "حَسْبُنَا ٱللَّٰهُ وَنِعْمَ ٱلْوَكِيلُ", "Alloh bizga kifoya, U naqadar yaxshi vakildir", "Hasbunallohu va ni’mal vakil"],
+      ["Istig‘for", "أَسْتَغْفِرُ ٱللَّٰهَ ٱلْعَظِيمَ وَأَتُوبُ إِلَيْهِ", "Ulug‘ Allohdan mag‘firat so‘rayman va Unga tavba qilaman", "Astag‘firullohal ‘azima va atubu ilayh"],
+      ["Kalimai tayyiba", "لَا إِلَٰهَ إِلَّا ٱللَّٰهُ مُحَمَّدٌ رَسُولُ ٱللَّٰهِ", "Allohdan o‘zga iloh yo‘q, Muhammad Allohning Rasulidir", "La ilaha illallohu Muhammadur Rasululloh"],
+      ["Kalimai tavhid", "لَا إِلَٰهَ إِلَّا ٱللَّٰهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ ٱلْمُلْكُ وَلَهُ ٱلْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ", "Allohdan o‘zga iloh yo‘q, U yagona, sherigi yo‘q. Mulk Uniki, hamd Unga xos va U har narsaga qodirdir", "La ilaha illallohu vahdahu la sharika lah, lahul mulku va lahul hamdu va huva ‘ala kulli shay’in qodir"],
+      ["Yunus duosi", "لَا إِلَٰهَ إِلَّا أَنتَ سُبْحَانَكَ إِنِّي كُنتُ مِنَ ٱلظَّٰلِمِينَ", "Sendan o‘zga iloh yo‘q, Sen poksan, men zolimlardan bo‘ldim", "La ilaha illa anta subhanaka inni kuntu minaz-zolimin"],
+      ["Robbig‘fir li", "رَبِّ ٱغْفِرْ لِي", "Robbim, meni kechirgin", "Robbig‘fir li"]
     ];
     const T_KEY = "tasbeh";
     const ts = Object.assign(
@@ -1152,7 +1162,11 @@
     const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     const allDhikrs = () => DHIKRS.concat(ts.custom.map(c => [c.name, c.ar || "", c.uz || "", c.tr || ""]));
     const isCustom = i => i >= DHIKRS.length;
+    // tayyor zikrlar soni o'zgarsa, tanlangan o'z zikri boshqasiga almashib qolmasin
+    const prevNb = ts.nb || 6;
+    if (prevNb !== DHIKRS.length && ts.d >= prevNb) ts.d += DHIKRS.length - prevNb;
     if (ts.d >= allDhikrs().length) ts.d = 0;
+    if (ts.nb !== DHIKRS.length) { ts.nb = DHIKRS.length; tSave(); }
     function renderChips() {
       el("dhikrList").innerHTML = allDhikrs().map((x, i) => `<button class="dchip" data-i="${i}" type="button"><span class="nm">${esc(x[0])}</span><span class="cnt"></span></button>`).join("") +
         `<button class="dchip add" data-add="1" type="button">＋ O‘z zikrim</button>`;
@@ -1167,7 +1181,8 @@
     function showActiveChip(smooth) {
       const c = dList.querySelector(".dchip.active");
       if (c) {
-        const left = c.offsetLeft - (dList.clientWidth - c.offsetWidth) / 2;
+        const cr = c.getBoundingClientRect(), lr = dList.getBoundingClientRect();
+        const left = dList.scrollLeft + (cr.left - lr.left) - (dList.clientWidth - cr.width) / 2;
         dList.scrollTo({ left: Math.max(0, left), behavior: smooth ? "smooth" : "auto" });
       }
       chipFades();
@@ -1196,6 +1211,7 @@
       const dz = allDhikrs()[di];
       const ar = el("dhikrAr");
       ar.classList.toggle("latin", !dz[1]);
+      ar.classList.toggle("long", !!dz[1] && dz[1].length > 45);
       ar.textContent = dz[1] || dz[0];
       // o'qilishi: arabchasi bo'lsa — o'qilishi yoki nomi; arabchasi yo'q bo'lsa nomi katta yozilgan, takrorlanmaydi
       const tr = dz[1] ? (dz[3] || dz[0]) : (dz[3] && dz[3] !== dz[0] ? dz[3] : "");
