@@ -2759,9 +2759,21 @@
       const hint = document.getElementById("themeHint");
       if (hint) hint.hidden = settings.theme !== "sun";
     }
-    // "Quyosh" rejimi: quyosh botishi va chiqishida o'zi almashadi
-    setInterval(() => { if (settings.theme === "sun") applyTheme(); }, 60000);
-    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && settings.theme === "sun") applyTheme(); });
+    // "Avto" (telefon rejimi) va "Quyosh" rejimlari o'zi almashadi.
+    // iPhone'da bosh ekrandagi ilova orqa fonda turganda telefon rejimi o'zgarsa, "change" hodisasi
+    // kelmay qolishi mumkin — shuning uchun ilova ochilganda va har 5 soniyada holat solishtiriladi.
+    // Namoz sahifasida tanlangan rejim ham shu yerda o'qiladi.
+    function syncTheme() {
+      try {
+        const t = (JSON.parse(localStorage.getItem("voqea_settings")) || {}).theme;
+        if (t && t !== settings.theme && ["light", "dark", "auto", "sun"].includes(t)) { settings.theme = t; applyTheme(); return; }
+      } catch (e) {}
+      if (effectiveTheme() !== document.documentElement.getAttribute("data-theme")) applyTheme();
+    }
+    setInterval(syncTheme, 5000);
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") syncTheme(); });
+    window.addEventListener("pageshow", syncTheme);
+    window.addEventListener("focus", syncTheme);
 
     themeBtn.addEventListener("click", () => {
       settings.theme = effectiveTheme() === "dark" ? "light" : "dark";

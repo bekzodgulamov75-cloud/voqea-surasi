@@ -1737,6 +1737,11 @@
       else if (darkMQ.addListener) darkMQ.addListener(onSys);
     }
     applyTheme();
+    // iPhone'da orqa fondan qaytganda "change" kelmasligi mumkin — ochilganda va har 5 soniyada tekshiriladi
+    setInterval(() => { if ((appSettings().theme || "auto") === "auto") applyTheme(); }, 5000);
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") applyTheme(); });
+    window.addEventListener("pageshow", applyTheme);
+    window.addEventListener("focus", applyTheme);
 
     // ===== Ishga tushirish =====
     renderAll();
