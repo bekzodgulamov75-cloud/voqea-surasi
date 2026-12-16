@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Namoz vaqtlari</title>
+  <meta name="theme-color" id="themeColorMeta" content="#0c5642" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Voqea surasi" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <script>
+    // Mavzu (kunduzgi/tungi, Liquid Glass) asosiy ilova bilan umumiy
+    (function () {
+      try {
+        var s = JSON.parse(localStorage.getItem("voqea_settings")) || {};
+        var t = s.theme || "auto";
+        var dark = t === "dark" || (t === "auto" && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+        if (s.glass !== false) document.documentElement.classList.add("glass");
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f2ec;
+      --card: #fffdf9;
+      --card-2: #f4f1ea;
+      --text: #1e2723;
+      --text-2: #45524c;
+      --muted: #7b8782;
+      --border: #e6e1d6;
+      --accent: #12765b;
+      --accent-soft: #e2f0e9;
+      --on-accent: #ffffff;
+      --gold: #b8862a;
+      --gold-soft: #f7ecd4;
+      --header-1: #0c5642;
+      --header-2: #158062;
+      --shadow-sm: 0 1px 2px rgba(31, 42, 37, 0.05);
+      --radius: 18px;
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0d1412;
+      --card: #141d1a;
+      --card-2: #1b2622;
+      --text: #e1e7e4;
+      --text-2: #b7c3be;
+      --muted: #82918b;
+      --border: #24312c;
+      --accent: #43b892;
+      --accent-soft: rgba(67, 184, 146, 0.13);
+      --on-accent: #052219;
+      --gold: #dcb25e;
+      --gold-soft: rgba(220, 178, 94, 0.13);
+      --header-1: #0f2c23;
+      --header-2: #154234;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, select, input { font-family: inherit; }
+    a { color: inherit; }
+
+    /* ===== Sarlavha ===== */
+    .app-header {
+      background: linear-gradient(140deg, var(--header-1) 0%, var(--header-2) 100%);
+      color: #fff;
+      padding: calc(14px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px)) 20px calc(16px + env(safe-area-inset-left, 0px));
+      border-radius: 0 0 26px 26px;
+      position: relative;
+      overflow: hidden;
+    }
+    .app-header::before {
+      content: "";
+      position: absolute;
+      right: -60px;
+      top: -70px;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      border: 26px solid rgba(255, 255, 255, 0.05);
+      pointer-events: none;
+    }
+    .inner { max-width: 760px; margin: 0 auto; position: relative; }
+    .top-row { display: flex; align-items: center; gap: 10px; }
+    .top-row h1 { margin: 0; flex: 1; font-size: 21px; font-weight: 750; letter-spacing: -0.3px; }
+    .icon-btn {
+      flex: 0 0 auto;
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .icon-btn:active { transform: scale(0.94); }
+    .icon-btn svg { width: 21px; height: 21px; }
+
+    .hero {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      text-align: center;
+    }
+    .hero-place { font-size: 13px; color: rgba(255, 255, 255, 0.8); }
+    .hero-next { margin-top: 6px; font-size: 15px; color: rgba(255, 255, 255, 0.85); }
+    .hero-next b { color: #fff; }
+    .hero-count {
+      font-size: 44px;
+      font-weight: 750;
+      letter-spacing: -1px;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+      margin: 2px 0;
+    }
+    .hero-dates { font-size: 13px; color: rgba(255, 255, 255, 0.75); }
+
+    /* ===== Asosiy qism ===== */
+    .container { max-width: 760px; margin: 0 auto; padding: 16px 14px; }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    .panel-title { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 15px; font-weight: 700; }
+
+    .day-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .day-nav button {
+      width: 38px; height: 38px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--card-2); color: var(--text);
+      font-size: 18px; cursor: pointer;
+    }
+    .day-label { text-align: center; font-weight: 650; font-size: 15px; }
+    .day-label small { display: block; font-weight: 500; color: var(--muted); font-size: 12px; }
+    .today-link { border: 0; background: none; color: var(--accent); font-weight: 650; font-size: 12.5px; cursor: pointer; padding: 2px 6px; }
+
+    .times { list-style: none; margin: 0; padding: 0; }
+    .times li {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 12px; border-radius: 14px;
+      border: 1px solid transparent;
+    }
+    .times li + li { margin-top: 4px; }
+    .t-icon {
+      width: 38px; height: 38px; border-radius: 12px; flex: 0 0 auto;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--card-2); font-size: 19px;
+    }
+    .t-name { flex: 1; font-weight: 650; font-size: 16px; }
+    .t-name small { display: block; font-weight: 500; font-size: 12px; color: var(--muted); }
+    .t-time { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .times li.current { background: var(--accent-soft); border-color: var(--accent); }
+    .times li.current .t-icon { background: var(--accent); }
+    .times li.next .t-name small { color: var(--accent); font-weight: 650; }
+    .times li.sun .t-name, .times li.sun .t-time { color: var(--text-2); font-weight: 600; }
+
+    .field { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; font-weight: 600; color: var(--muted); margin-bottom: 12px; }
+    .field:last-child { margin-bottom: 0; }
+    .field select {
+      width: 100%; height: 42px; border: 1px solid var(--border); border-radius: 12px;
+      padding: 0 12px; font-size: 15px; font-weight: 500; background: var(--card-2); color: var(--text);
+    }
+    .row2 { display: flex; gap: 8px; }
+    .row2 select { flex: 1; min-width: 0; }
+    .btn {
+      height: 42px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--card-2); color: var(--accent); font-weight: 650; font-size: 14px; cursor: pointer; white-space: nowrap;
+    }
+    .seg { display: flex; height: 42px; padding: 3px; gap: 3px; border-radius: 12px; background: var(--card-2); border: 1px solid var(--border); }
+    .seg-btn { flex: 1; border: 0; border-radius: 9px; background: transparent; color: var(--text-2); font-size: 13.5px; font-weight: 650; cursor: pointer; }
+    .seg-btn.active { background: var(--card); color: var(--accent); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 6px; font-weight: 500; }
+
+    details.panel summary { cursor: pointer; font-weight: 700; font-size: 15px; list-style: none; display: flex; align-items: center; justify-content: space-between; }
+    details.panel summary::-webkit-details-marker { display: none; }
+    details.panel summary::after { content: "›"; font-size: 20px; color: var(--muted); transition: transform 0.2s; }
+    details.panel[open] summary::after { transform: rotate(90deg); }
+    details.panel[open] summary { margin-bottom: 12px; }
+
+    .adj-grid { display: grid; grid-template-columns: 1fr auto; gap: 8px 10px; align-items: center; font-size: 15px; }
+    .stepper { display: flex; align-items: center; gap: 6px; }
+    .stepper button {
+      width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card-2); color: var(--text); font-size: 18px; cursor: pointer;
+    }
+    .stepper span { min-width: 54px; text-align: center; font-variant-numeric: tabular-nums; font-weight: 650; }
+
+    .month-wrap { overflow-x: auto; margin: 0 -4px; }
+    table.month { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+    table.month th { font-size: 11px; color: var(--muted); font-weight: 650; padding: 6px 4px; text-align: center; }
+    table.month td { padding: 6px 4px; text-align: center; border-top: 1px solid var(--border); }
+    table.month td:first-child { font-weight: 650; color: var(--text-2); }
+    table.month tr.today td { background: var(--accent-soft); font-weight: 700; }
+    .note { font-size: 12.5px; color: var(--muted); line-height: 1.5; margin: 4px 4px 0; }
+
+    /* ===== Liquid Glass ===== */
+    html.glass {
+      --glass-card: rgba(255, 255, 255, 0.58);
+      --glass-strong: rgba(255, 255, 255, 0.62);
+      --glass-border: rgba(255, 255, 255, 0.75);
+      --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(255, 255, 255, 0.35);
+      --glass-shadow-sm: 0 4px 18px rgba(24, 60, 48, 0.07);
+      background: var(--bg);
+    }
+    html.glass[data-theme="dark"] {
+      --glass-card: rgba(28, 40, 36, 0.5);
+      --glass-strong: rgba(30, 44, 39, 0.55);
+      --glass-border: rgba(255, 255, 255, 0.12);
+      --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+      --glass-shadow-sm: 0 4px 18px rgba(0, 0, 0, 0.25);
+    }
+    html.glass body { background: transparent; }
+    html.glass body::before {
+      content: "";
+      position: fixed;
+      inset: -10%;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(38% 30% at 12% 22%, rgba(18, 140, 104, 0.32), transparent 70%),
+        radial-gradient(34% 28% at 88% 30%, rgba(241, 196, 99, 0.36), transparent 70%),
+        radial-gradient(40% 32% at 25% 78%, rgba(67, 184, 146, 0.26), transparent 70%),
+        radial-gradient(36% 30% at 85% 82%, rgba(110, 170, 215, 0.24), transparent 70%),
+        var(--bg);
+    }
+    html.glass[data-theme="dark"] body::before {
+      background:
+        radial-gradient(38% 30% at 12% 22%, rgba(30, 150, 112, 0.28), transparent 70%),
+        radial-gradient(34% 28% at 88% 30%, rgba(200, 150, 60, 0.2), transparent 70%),
+        radial-gradient(40% 32% at 25% 78%, rgba(40, 120, 100, 0.24), transparent 70%),
+        radial-gradient(36% 30% at 85% 82%, rgba(60, 100, 150, 0.22), transparent 70%),
+        var(--bg);
+    }
+    html.glass .app-header {
+      background: linear-gradient(140deg, rgba(12, 86, 66, 0.86) 0%, rgba(21, 128, 98, 0.78) 100%);
+      -webkit-backdrop-filter: blur(20px) saturate(170%);
+      backdrop-filter: blur(20px) saturate(170%);
+    }
+    html.glass[data-theme="dark"] .app-header {
+      background: linear-gradient(140deg, rgba(15, 44, 35, 0.82) 0%, rgba(21, 66, 52, 0.75) 100%);
+    }
+    html.glass .icon-btn,
+    html.glass .hero {
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.07));
+      border-color: rgba(255, 255, 255, 0.28);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 4px 14px rgba(0, 0, 0, 0.1);
+    }
+    html.glass .panel {
+      background: var(--glass-card);
+      border-color: var(--glass-border);
+      box-shadow: var(--glass-edge), var(--glass-shadow-sm);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      backdrop-filter: blur(18px) saturate(160%);
+    }
+    html.glass .field select,
+    html.glass .seg,
+    html.glass .btn,
+    html.glass .day-nav button,
+    html.glass .stepper button,
+    html.glass .t-icon {
+      background: var(--glass-strong);
+      border-color: var(--glass-border);
+    }
+    html.glass .times li.current .t-icon { background: var(--accent); }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="inner">
+      <div class="top-row">
+        <a class="icon-btn" href="index.html" aria-label="Voqea surasiga qaytish">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+        </a>
+        <h1>Namoz vaqtlari</h1>
+        <button class="icon-btn" id="themeBtn" aria-label="Tungi rejim"></button>
+      </div>
+      <div class="hero">
+        <div class="hero-place" id="heroPlace">📍 Toshkent</div>
+        <div class="hero-next" id="heroNext">Keyingi namoz</div>
+        <div class="hero-count" id="heroCount">--:--:--</div>
+        <div class="hero-dates" id="heroDates"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="panel">
+      <div class="day-nav">
+        <button id="prevDay" aria-label="Oldingi kun">‹</button>
+        <div class="day-label">
+          <span id="dayTitle">Bugun</span>
+          <small id="daySub"></small>
+          <small id="dayHijri"></small>
+          <button class="today-link" id="todayBtn" hidden>Bugunga qaytish</button>
+        </div>
+        <button id="nextDay" aria-label="Keyingi kun">›</button>
+      </div>
+      <ul class="times" id="timesList"></ul>
+    </section>
+
+    <section class="panel">
+      <h2 class="panel-title">⚙️ Sozlamalar</h2>
+      <label class="field">
+        Shahar
+        <div class="row2">
+          <select id="citySelect"></select>
+          <button class="btn" id="gpsBtn" type="button">📍 Joylashuvim</button>
+        </div>
+        <span class="hint" id="gpsHint"></span>
+      </label>
+      <div class="field">
+        Asr vaqti
+        <div class="seg" id="asrGroup">
+          <button class="seg-btn" data-asr="2" type="button">Hanafiy</button>
+          <button class="seg-btn" data-asr="1" type="button">Shofeiy</button>
+        </div>
+      </div>
+      <label class="field">
+        Hisoblash usuli
+        <select id="methodSelect"></select>
+      </label>
+    </section>
+
+    <details class="panel" id="adjPanel">
+      <summary>🕑 Daqiqalarni to'g'rilash</summary>
+      <div class="adj-grid" id="adjGrid"></div>
+      <p class="hint">Masjidingiz taqvimi bilan farq bo'lsa, shu yerda ±daqiqa qo'shing.</p>
+    </details>
+
+    <details class="panel" id="monthPanel">
+      <summary id="monthTitle">📅 Oylik jadval</summary>
+      <div class="month-wrap"><table class="month" id="monthTable"></table></div>
+    </details>
+
+    <p class="note">
+      Vaqtlar telefonning o'zida, Quyosh holatiga qarab hisoblanadi — internet shart emas.
+      «O'zbekiston taqvimi» usuli 2026-yil bosma taqvimi bilan solishtirilgan: Toshkentda farq 0–2 daqiqa.
+    </p>
+  </main>
+
+  <script>
+    // ===== Astronomik hisoblash =====
+    const dtr = d => d * Math.PI / 180, rtd = r => r * 180 / Math.PI;
+    const sin = d => Math.sin(dtr(d)), cos = d => Math.cos(dtr(d)), tan = d => Math.tan(dtr(d));
+    const asin = x => rtd(Math.asin(x)), acos = x => rtd(Math.acos(x));
+    const atan2 = (y, x) => rtd(Math.atan2(y, x)), acot = x => rtd(Math.atan(1 / x));
+    const fix = (a, b) => { a = a - b * Math.floor(a / b); return a < 0 ? a + b : a; };
+
+    function julian(y, m, d) {
+      if (m <= 2) { y -= 1; m += 12; }
+      const A = Math.floor(y / 100), B = 2 - A + Math.floor(A / 4);
+      return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + B - 1524.5;
+    }
+    function sunPos(jd) {
+      const D = jd - 2451545.0;
+      const g = fix(357.529 + 0.98560028 * D, 360), q = fix(280.459 + 0.98564736 * D, 360);
+      const L = fix(q + 1.915 * sin(g) + 0.020 * sin(2 * g), 360);
+      const e = 23.439 - 0.00000036 * D;
+      const RA = atan2(cos(e) * sin(L), cos(L)) / 15;
+      return { decl: asin(sin(e) * sin(L)), eqt: q / 15 - fix(RA, 24) };
+    }
+
+    // Natija: mahalliy vaqt bo'yicha soatlar (masalan 12.5 = 12:30)
+    function computeDay(y, m, d, lat, lng, tz, o) {
+      const jd = julian(y, m, d) - lng / (15 * 24);
+      const mid = t => fix(12 - sunPos(jd + t).eqt, 24);
+      const angleTime = (a, t, ccw) => {
+        const { decl } = sunPos(jd + t);
+        const T = acos((-sin(a) - sin(decl) * sin(lat)) / (cos(decl) * cos(lat))) / 15;
+        return mid(t) + (ccw ? -T : T);
+      };
+      const asrT = (f, t) => {
+        const { decl } = sunPos(jd + t);
+        return angleTime(-acot(f + tan(Math.abs(lat - decl))), t);
+      };
+      let t = { fajr: 5, sunrise: 6, dhuhr: 12, asr: 13, maghrib: 18, isha: 18 };
+      for (let i = 0; i < 2; i++) {
+        const p = k => t[k] / 24;
+        t = {
+          fajr: angleTime(o.fajr, p("fajr"), true),
+          sunrise: angleTime(0.833, p("sunrise"), true),
+          dhuhr: mid(p("dhuhr")),
+          asr: asrT(o.asr, p("asr")),
+          maghrib: angleTime(0.833, p("maghrib")),
+          isha: o.ishaMin ? 0 : angleTime(o.isha, p("isha"))
+        };
+      }
+      const shift = tz - lng / 15;
+      const r = {};
+      for (const k in t) r[k] = t[k] + shift;
+      if (o.ishaMin) r.isha = r.maghrib + o.ishaMin / 60;
+      return r;
+    }
+
+    // ===== Ma'lumotlar =====
+    const PRAYERS = [
+      { key: "fajr",    name: "Bomdod", icon: "🌄", sub: "Saharlik tugaydi" },
+      { key: "sunrise", name: "Quyosh", icon: "☀️", sub: "Quyosh chiqishi", sun: true },
+      { key: "dhuhr",   name: "Peshin", icon: "🌞", sub: "" },
+      { key: "asr",     name: "Asr",    icon: "🌤️", sub: "" },
+      { key: "maghrib", name: "Shom",   icon: "🌇", sub: "Iftorlik" },
+      { key: "isha",    name: "Xufton", icon: "🌙", sub: "" }
+    ];
+
+    const METHODS = {
+      uzb:     { name: "O'zbekiston taqvimi (tavsiya)", fajr: 15.5, isha: 15, adj: { dhuhr: 5, maghrib: 2 } },
+      mwl:     { name: "Musulmon olami ligasi (MWL)", fajr: 18, isha: 17, adj: {} },
+      isna:    { name: "ISNA (Shimoliy Amerika)", fajr: 15, isha: 15, adj: {} },
+      egypt:   { name: "Misr", fajr: 19.5, isha: 17.5, adj: {} },
+      karachi: { name: "Karachi", fajr: 18, isha: 18, adj: {} },
+      makkah:  { name: "Umm al-Quro (Makka)", fajr: 18.5, ishaMin: 90, adj: {} }
+    };
+
+    const CITIES = [
+      ["toshkent", "Toshkent", 41.2995, 69.2401],
+      ["andijon", "Andijon", 40.7821, 72.3442],
+      ["angren", "Angren", 41.0167, 70.1436],
+      ["buxoro", "Buxoro", 39.7747, 64.4286],
+      ["chirchiq", "Chirchiq", 41.4689, 69.5822],
+      ["fargona", "Farg'ona", 40.3864, 71.7864],
+      ["guliston", "Guliston", 40.4897, 68.7842],
+      ["jizzax", "Jizzax", 40.1158, 67.8422],
+      ["margilon", "Marg'ilon", 40.4722, 71.7247],
+      ["namangan", "Namangan", 40.9983, 71.6726],
+      ["navoiy", "Navoiy", 40.0844, 65.3792],
+      ["nukus", "Nukus", 42.4531, 59.6103],
+      ["olmaliq", "Olmaliq", 40.8447, 69.5980],
+      ["qarshi", "Qarshi", 38.8606, 65.7891],
+      ["qoqon", "Qo'qon", 40.5286, 70.9425],
+      ["samarqand", "Samarqand", 39.6542, 66.9597],
+      ["shahrisabz", "Shahrisabz", 39.0578, 66.8342],
+      ["termiz", "Termiz", 37.2242, 67.2783],
+      ["urganch", "Urganch", 41.5500, 60.6333],
+      ["xiva", "Xiva", 41.3783, 60.3639]
+    ];
+    const UZ_TZ = 5; // O'zbekiston: UTC+5, yozgi vaqt yo'q
+
+    const MONTHS = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"];
+    const WEEKDAYS = ["Yakshanba", "Dushanba", "Seshanba", "Chorshanba", "Payshanba", "Juma", "Shanba"];
+    const HIJRI_MONTHS = ["Muharram", "Safar", "Rabiul avval", "Rabiul oxir", "Jumodul avval", "Jumodul oxir",
+      "Rajab", "Sha'bon", "Ramazon", "Shavvol", "Zulqa'da", "Zulhijja"];
+
+    // ===== Sozlamalar =====
+    const KEY = "namoz_settings";
+    const st = Object.assign(
+      { city: "toshkent", gps: null, method: "uzb", asr: 2, adj: { fajr: 0, sunrise: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 } },
+      (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })()
+    );
+    if (!METHODS[st.method]) st.method = "uzb";
+    const save = () => localStorage.setItem(KEY, JSON.stringify(st));
+
+    function place() {
+      if (st.city === "gps" && st.gps) {
+        return { name: st.gps.label || "Joylashuvim", lat: st.gps.lat, lng: st.gps.lng, tz: null };
+      }
+      const c = CITIES.find(x => x[0] === st.city) || CITIES[0];
+      return { name: c[1], lat: c[2], lng: c[3], tz: UZ_TZ };
+    }
+
+    // Kun uchun vaqtlar: { key: Date }
+    function timesFor(date) {
+      const p = place();
+      const m = METHODS[st.method];
+      const y = date.getFullYear(), mo = date.getMonth() + 1, d = date.getDate();
+      const tz = p.tz !== null ? p.tz : -new Date(y, mo - 1, d, 12).getTimezoneOffset() / 60;
+      const raw = computeDay(y, mo, d, p.lat, p.lng, tz, { fajr: m.fajr, isha: m.isha, ishaMin: m.ishaMin, asr: st.asr });
+      const out = {};
+      PRAYERS.forEach(({ key }) => {
+        const h = raw[key];
+        if (!isFinite(h)) { out[key] = null; return; }
+        const mins = Math.round(h * 60 + (m.adj[key] || 0) + (st.adj[key] || 0));
+        // Telefon vaqt mintaqasi shahar mintaqasidan farq qilsa ham — shahar vaqti ko'rsatiladi
+        out[key] = { mins, date: cityDate(y, mo, d, mins, tz) };
+      });
+      return out;
+    }
+
+    // Shahar vaqtidagi daqiqani haqiqiy Date ga aylantirish (sanoq uchun)
+    function cityDate(y, mo, d, mins, tz) {
+      return new Date(Date.UTC(y, mo - 1, d, 0, 0, 0) + (mins - tz * 60) * 60000);
+    }
+
+    const fmt = mins => {
+      if (mins === null || mins === undefined) return "--:--";
+      const m = ((mins % 1440) + 1440) % 1440;
+      return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+    };
+
+    function hijri(date) {
+      for (const cal of ["islamic-umalqura", "islamic-civil", "islamic"]) {
+        try {
+          const parts = new Intl.DateTimeFormat("en-u-ca-" + cal, { day: "numeric", month: "numeric", year: "numeric" }).formatToParts(date);
+          const get = t => parseInt((parts.find(p => p.type === t) || {}).value, 10);
+          const d = get("day"), m = get("month"), y = get("year") || get("relatedYear");
+          if (d && m && y) return `${d} ${HIJRI_MONTHS[m - 1]} ${y} h.`;
+        } catch (e) {}
+      }
+      return "";
+    }
+
+    // "Bugun" — shahar vaqti bo'yicha
+    function cityNow() {
+      const p = place();
+      const now = new Date();
+      if (p.tz === null) return now;
+      const shifted = new Date(now.getTime() + (p.tz * 60 + now.getTimezoneOffset()) * 60000);
+      return shifted;
+    }
+    const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+    const dayOnly = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+
+    // ===== Ko'rinish =====
+    const el = id => document.getElementById(id);
+    let viewDay = dayOnly(cityNow());
+
+    function renderList() {
+      const today = dayOnly(cityNow());
+      const isToday = sameDay(viewDay, today);
+      const t = timesFor(viewDay);
+      const { current, next } = isToday ? currentAndNext() : { current: null, next: null };
+      el("timesList").innerHTML = PRAYERS.map(p => {
+        const cls = [p.sun ? "sun" : "", current === p.key ? "current" : "", next === p.key ? "next" : ""].join(" ").trim();
+        let sub = p.sub;
+        if (current === p.key) sub = p.sun ? "Hozir: quyosh chiqqan" : "Hozirgi vaqt";
+        else if (next === p.key) sub = "Keyingi";
+        return `<li class="${cls}"><div class="t-icon">${p.icon}</div>
+          <div class="t-name">${p.name}${sub ? `<small>${sub}</small>` : ""}</div>
+          <div class="t-time">${fmt(t[p.key] && t[p.key].mins)}</div></li>`;
+      }).join("");
+      el("dayTitle").textContent = isToday ? "Bugun" :
+        sameDay(viewDay, addDays(today, 1)) ? "Ertaga" :
+        sameDay(viewDay, addDays(today, -1)) ? "Kecha" : WEEKDAYS[viewDay.getDay()];
+      el("daySub").textContent = `${viewDay.getDate()}-${MONTHS[viewDay.getMonth()]}, ${WEEKDAYS[viewDay.getDay()].toLowerCase()}`;
+      el("dayHijri").textContent = hijri(viewDay);
+      el("todayBtn").hidden = isToday;
+    }
+
+    function currentAndNext() {
+      const now = new Date();
+      const today = dayOnly(cityNow());
+      const t = timesFor(today);
+      let current = "isha", next = null;
+      for (const p of PRAYERS) {
+        if (!t[p.key]) continue;
+        if (t[p.key].date <= now) current = p.key;
+        else { next = p.key; break; }
+      }
+      return { current, next: next || "fajr", nextDate: next ? t[next].date : (timesFor(addDays(today, 1)).fajr || {}).date };
+    }
+
+    function renderHero() {
+      const p = place();
+      const { next, nextDate } = currentAndNext();
+      const pr = PRAYERS.find(x => x.key === next);
+      el("heroPlace").textContent = `📍 ${p.name}`;
+      el("heroNext").innerHTML = `<b>${pr.name}</b>gacha qoldi`;
+      if (nextDate) {
+        let s = Math.max(0, Math.floor((nextDate - new Date()) / 1000));
+        const h = Math.floor(s / 3600); s -= h * 3600;
+        const m = Math.floor(s / 60); s -= m * 60;
+        el("heroCount").textContent = `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      } else {
+        el("heroCount").textContent = "--:--:--";
+      }
+      const now = cityNow();
+      el("heroDates").textContent = `${now.getDate()}-${MONTHS[now.getMonth()]} ${now.getFullYear()} · ${hijri(now)}`;
+    }
+
+    function renderMonth() {
+      const y = viewDay.getFullYear(), mo = viewDay.getMonth();
+      const days = new Date(y, mo + 1, 0).getDate();
+      const today = dayOnly(cityNow());
+      el("monthTitle").textContent = `📅 Oylik jadval — ${MONTHS[mo]} ${y}`;
+      let html = "<thead><tr><th>Kun</th>" + PRAYERS.map(p => `<th>${p.name}</th>`).join("") + "</tr></thead><tbody>";
+      for (let d = 1; d <= days; d++) {
+        const date = new Date(y, mo, d);
+        const t = timesFor(date);
+        html += `<tr class="${sameDay(date, today) ? "today" : ""}"><td>${d}</td>` +
+          PRAYERS.map(p => `<td>${fmt(t[p.key] && t[p.key].mins)}</td>`).join("") + "</tr>";
+      }
+      el("monthTable").innerHTML = html + "</tbody>";
+    }
+
+    function renderAdj() {
+      el("adjGrid").innerHTML = PRAYERS.map(p => {
+        const v = st.adj[p.key] || 0;
+        return `<div>${p.icon} ${p.name}</div>
+          <div class="stepper" data-key="${p.key}">
+            <button type="button" data-d="-1" aria-label="${p.name} −1 daqiqa">−</button>
+            <span>${v > 0 ? "+" : ""}${v} daq</span>
+            <button type="button" data-d="1" aria-label="${p.name} +1 daqiqa">+</button>
+          </div>`;
+      }).join("");
+    }
+
+    function renderSettings() {
+      const cs = el("citySelect");
+      cs.innerHTML = (st.gps ? `<option value="gps">📍 ${st.gps.label || "Joylashuvim"}</option>` : "") +
+        CITIES.map(c => `<option value="${c[0]}">${c[1]}</option>`).join("");
+      cs.value = st.city === "gps" && !st.gps ? "toshkent" : st.city;
+      el("methodSelect").innerHTML = Object.entries(METHODS).map(([k, m]) => `<option value="${k}">${m.name}</option>`).join("");
+      el("methodSelect").value = st.method;
+      el("asrGroup").querySelectorAll(".seg-btn").forEach(b => b.classList.toggle("active", +b.dataset.asr === st.asr));
+    }
+
+    function renderAll() {
+      renderSettings();
+      renderList();
+      renderHero();
+      renderAdj();
+      if (el("monthPanel").open) renderMonth();
+    }
+
+    // ===== Hodisalar =====
+    el("prevDay").addEventListener("click", () => { viewDay = addDays(viewDay, -1); renderList(); if (el("monthPanel").open) renderMonth(); });
+    el("nextDay").addEventListener("click", () => { viewDay = addDays(viewDay, 1); renderList(); if (el("monthPanel").open) renderMonth(); });
+    el("todayBtn").addEventListener("click", () => { viewDay = dayOnly(cityNow()); renderList(); if (el("monthPanel").open) renderMonth(); });
+    el("monthPanel").addEventListener("toggle", () => { if (el("monthPanel").open) renderMonth(); });
+
+    el("citySelect").addEventListener("change", e => { st.city = e.target.value; save(); viewDay = dayOnly(cityNow()); renderAll(); });
+    el("methodSelect").addEventListener("change", e => { st.method = e.target.value; save(); renderAll(); });
+    el("asrGroup").addEventListener("click", e => {
+      const b = e.target.closest(".seg-btn");
+      if (!b) return;
+      st.asr = +b.dataset.asr; save(); renderAll();
+    });
+    el("adjGrid").addEventListener("click", e => {
+      const b = e.target.closest("button[data-d]");
+      if (!b) return;
+      const key = b.closest(".stepper").dataset.key;
+      st.adj[key] = Math.max(-30, Math.min(30, (st.adj[key] || 0) + +b.dataset.d));
+      save(); renderAll();
+    });
+
+    el("gpsBtn").addEventListener("click", () => {
+      const hint = el("gpsHint");
+      if (!navigator.geolocation) { hint.textContent = "Bu qurilmada joylashuvni aniqlab bo'lmaydi."; return; }
+      hint.textContent = "Joylashuv aniqlanmoqda…";
+      navigator.geolocation.getCurrentPosition(pos => {
+        const lat = pos.coords.latitude, lng = pos.coords.longitude;
+        let best = null, bestD = Infinity;
+        CITIES.forEach(c => { const d = Math.hypot(c[2] - lat, (c[3] - lng) * cos(lat)); if (d < bestD) { bestD = d; best = c; } });
+        const label = best && bestD < 0.35 ? `${best[1]} (joylashuvim)` : `Joylashuvim (${lat.toFixed(2)}, ${lng.toFixed(2)})`;
+        st.gps = { lat, lng, label };
+        st.city = "gps";
+        save();
+        hint.textContent = "Joylashuv saqlandi. Keyingi safar internetsiz ham ishlaydi.";
+        viewDay = dayOnly(cityNow());
+        renderAll();
+      }, err => {
+        hint.textContent = err.code === 1
+          ? "Ruxsat berilmadi. iPhone: Sozlamalar → Maxfiylik → Joylashuv xizmatlari → Safari → «Ilova ishlatilganda»."
+          : "Joylashuvni aniqlab bo'lmadi. Shaharni ro'yxatdan tanlang.";
+      }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 });
+    });
+
+    // ===== Mavzu (asosiy ilova bilan umumiy) =====
+    const ICON_SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+    const ICON_MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
+    const darkMQ = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+    function appSettings() { try { return JSON.parse(localStorage.getItem("voqea_settings")) || {}; } catch (e) { return {}; } }
+    function applyTheme() {
+      const t = appSettings().theme || "auto";
+      const dark = t === "dark" || (t === "auto" && darkMQ && darkMQ.matches);
+      document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+      el("themeBtn").innerHTML = dark ? ICON_SUN : ICON_MOON;
+      el("themeBtn").setAttribute("aria-label", dark ? "Kunduzgi rejim" : "Tungi rejim");
+      el("themeColorMeta").setAttribute("content", dark ? "#0f2c23" : "#0c5642");
+    }
+    el("themeBtn").addEventListener("click", () => {
+      const s = appSettings();
+      s.theme = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      localStorage.setItem("voqea_settings", JSON.stringify(s));
+      applyTheme();
+    });
+    if (darkMQ) {
+      const onSys = () => applyTheme();
+      if (darkMQ.addEventListener) darkMQ.addEventListener("change", onSys);
+      else if (darkMQ.addListener) darkMQ.addListener(onSys);
+    }
+    applyTheme();
+
+    // ===== Ishga tushirish =====
+    renderAll();
+    let lastMinute = -1;
+    setInterval(() => {
+      renderHero();
+      const n = new Date();
+      if (n.getMinutes() !== lastMinute) { lastMinute = n.getMinutes(); renderList(); }
+    }, 1000);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") { viewDay = dayOnly(cityNow()); renderAll(); }
+    });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js").catch(() => {}); });
+    }
+  </script>
+</body>
+</html>

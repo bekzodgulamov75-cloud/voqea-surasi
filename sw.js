@@ -1,8 +1,9 @@
-const STATIC_CACHE = "voqea-pwa-static-v23";
+const STATIC_CACHE = "voqea-pwa-static-v24";
 const AUDIO_CACHE = "voqea-pwa-audio-v5"; // nomi o'zgarmasin: yuklangan audiolar saqlanib qoladi
 const CORE_ASSETS = [
   "./",
   "./index.html",
+  "./namoz.html",
   "./manifest.json",
   "./icon.svg",
   "./icon-192.png",
@@ -55,21 +56,23 @@ self.addEventListener("fetch", (event) => {
   // Sahifa (HTML): avval internetdan — yangilanishlar darhol ko'rinadi; internet bo'lmasa keshdan
   // "no-cache": GitHub sahifani 10 daqiqa keshlaydi — bu bilan har safar serverdan tekshiriladi
   if (req.mode === "navigate") {
+    const isNamoz = url.pathname.endsWith("/namoz.html");
+    const page = isNamoz ? "./namoz.html" : "./index.html";
     event.respondWith(
       fetch(req.url, { cache: "no-cache" })
         .then((res) => {
-          if (res && res.ok) {
+          if (res && res.ok && !res.redirected) {
             const c1 = res.clone();
-            const c2 = res.clone();
+            const c2 = isNamoz ? null : res.clone();
             caches.open(STATIC_CACHE).then((cache) => {
-              cache.put("./index.html", c1);
-              cache.put("./", c2);
+              cache.put(page, c1);
+              if (c2) cache.put("./", c2);
             });
           }
           return res;
         })
         .catch(async () =>
-          (await caches.match("./index.html")) || (await caches.match(req))
+          (await caches.match(page)) || (await caches.match(req, { ignoreSearch: true })) || (await caches.match("./index.html"))
         )
     );
     return;
