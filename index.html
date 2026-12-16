@@ -1327,6 +1327,46 @@
     .pick-mem { color: var(--gold, #b8862b); font-weight: 700; }
     .pick-ar { flex: 0 0 auto; font-family: "Amiri Quran Local", "Amiri", "Geeza Pro", serif; font-size: 21px; color: var(--arabic); direction: rtl; }
     .pick-empty { text-align: center; color: var(--muted); padding: 30px 0; }
+    /* Sura tanlash yorliqlari: Suralar / Juzlar / Xarita */
+    .pick-tabs { display: flex; gap: 4px; margin-top: 10px; padding: 3px; border-radius: 12px; background: var(--card-2); border: 1px solid var(--border); }
+    .pick-tabs button { flex: 1; height: 34px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .pick-tabs button.on { background: var(--card); color: var(--accent); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+    #pickSheet .pick-search { margin-top: 10px; }
+    #pickSheet:not([data-tab="sura"]) .pick-search { display: none; }
+    .pick-bar { display: block; height: 5px; border-radius: 3px; background: var(--card-2); margin-top: 6px; overflow: hidden; }
+    .pick-bar i { display: block; height: 100%; background: var(--accent); border-radius: inherit; }
+    .pick-pct { flex: 0 0 auto; min-width: 48px; text-align: right; font-weight: 800; font-size: 14px; color: var(--muted); }
+    .pick-pct.has { color: var(--accent); }
+    .pick-pct.full { color: var(--gold); }
+    .map-sum { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; }
+    .map-big { font-size: 15px; color: var(--muted); }
+    .map-big b { font-size: 28px; color: var(--text); font-weight: 800; margin-right: 2px; }
+    .map-sub { font-size: 13.5px; color: var(--accent); font-weight: 700; margin-top: 2px; }
+    .map-sum .pick-bar { height: 8px; border-radius: 4px; margin-top: 10px; }
+    .map-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 12px; }
+    .map-stats span { background: var(--card-2); border-radius: 10px; padding: 7px 4px; text-align: center; font-size: 11.5px; color: var(--muted); line-height: 1.25; }
+    .map-stats b { display: block; font-size: 17px; color: var(--text); }
+    .map-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin: 12px 2px 0; }
+    .map-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; vertical-align: -2px; margin-right: 5px; border: 1px solid var(--border); background: var(--card); }
+    .map-legend i.l1 { background: var(--accent-soft); background: color-mix(in srgb, var(--accent) 35%, var(--card)); border-color: var(--accent); }
+    .map-legend i.l2 { background: var(--gold-soft); border-color: var(--gold); }
+    .map-h { font-size: 13px; font-weight: 800; color: var(--muted); margin: 16px 2px 8px; }
+    .map-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; }
+    .map-cell { --fill: var(--accent-soft); aspect-ratio: 1; padding: 0 0 6px; position: relative; border-radius: 10px; border: 1px solid var(--border); background: linear-gradient(to top, var(--fill) var(--p, 0%), var(--card) var(--p, 0%)); color: var(--muted); font: inherit; font-size: 13.5px; font-weight: 800; display: grid; place-items: center; cursor: pointer; }
+    @supports (background: color-mix(in srgb, red 50%, blue)) { .map-cell { --fill: color-mix(in srgb, var(--accent) 35%, var(--card)); } }
+    .map-cell.has { color: var(--text); border-color: var(--accent); }
+    .map-cell small { position: absolute; left: 0; right: 0; bottom: 3px; font-size: 9.5px; font-weight: 800; color: var(--accent); line-height: 1; }
+    .map-cell.full { background: var(--gold-soft); border-color: var(--gold); color: var(--gold); }
+    .map-cell.full small { color: var(--gold); }
+    .map-cell.cur { box-shadow: 0 0 0 2px var(--accent); }
+    .map-note { font-size: 12.5px; color: var(--muted); line-height: 1.5; margin: 14px 2px 0; }
+    .verse-card { scroll-margin-top: 12px; }
+    .verse-card.goto-flash { animation: gotoFlash 2.3s ease; }
+    @keyframes gotoFlash { 0%, 55% { box-shadow: 0 0 0 3px var(--gold); } 100% { box-shadow: 0 0 0 0 transparent; } }
+    /* Zaxira nusxa */
+    .bk-text { font-size: 13px; color: var(--muted); line-height: 1.5; margin: 0 0 8px; }
+    .bk-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .bk-row .btn { height: 44px; padding: 0 8px; }
     .surah-loading { position: fixed; inset: 0; display: grid; place-items: center; z-index: 400; background: var(--bg); color: var(--muted); font-size: 15px; text-align: center; padding: 24px; }
     .surah-loading .btn { margin-top: 14px; }
     .arabic.tj { font-family: "Amiri Quran Local", "Amiri Quran", "Amiri", "KFGQPC Uthmanic Script HAFS", "Geeza Pro", serif; line-height: 2.3; }
@@ -1742,6 +1782,20 @@
         <div class="storage-list" id="storageList"></div>
         <button class="btn btn-block btn-danger" id="clearAllAudioBtn" type="button">🗑 Barcha audiolarni o'chirish</button>
       </div>
+
+      <div class="panel" id="backupPanel">
+        <div class="panel-title">
+          <span class="pt-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg></span>
+          Zaxira nusxa
+        </div>
+        <p class="bk-text">Yodlangan oyatlar, ⭐ belgilar, takrorlash jadvali, statistika, sozlamalar va namoz qaydlari bitta faylga saqlanadi. Telefon almashsa yoki ma’lumot o‘chib ketsa — shu fayldan tiklaysiz.</p>
+        <small class="st-free" id="bkLast">Hali zaxira olinmagan</small>
+        <div class="bk-row">
+          <button class="btn btn-primary" id="bkExport" type="button">📤 Saqlab olish</button>
+          <button class="btn btn-soft" id="bkImport" type="button">📥 Fayldan tiklash</button>
+        </div>
+        <input type="file" id="bkFile" accept=".json,application/json,text/plain" hidden />
+      </div>
     </div>
   </div>
 
@@ -1751,6 +1805,11 @@
       <div class="sheet-title-row">
         <span class="sheet-title" id="pickTitle">Surani tanlang</span>
         <button class="sheet-close" id="pickCloseBtn" aria-label="Yopish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div class="pick-tabs" id="pickTabs" role="tablist">
+        <button type="button" role="tab" data-tab="sura" class="on" aria-selected="true">Suralar</button>
+        <button type="button" role="tab" data-tab="juz" aria-selected="false">Juzlar</button>
+        <button type="button" role="tab" data-tab="map" aria-selected="false">Xarita</button>
       </div>
       <input class="pick-search" id="pickSearch" type="search" placeholder="Nomi yoki raqami: Yosin, 67…" autocomplete="off" />
     </div>
@@ -3622,6 +3681,7 @@
       }
       let statsDirty = false;
       function saveStats(force) {
+        if (window.__oqiRestoring) return;
         if (!statsDirty && !force) return;
         // 1 yildan eski kunlar o'chiriladi
         const cut = addDays(-370);
@@ -4212,20 +4272,135 @@
       applyTajvid();
 
 
-      // ---------- Sura tanlash ----------
-      const pickList = $("pickList"), pickSearch = $("pickSearch");
-      const normQ = (t) => t.toLowerCase().replace(/[‘’'`ʻʼ‘’-]/g, "").replace(/\s+/g, " ").trim();
-      function memCounts() {
-        const c = {};
+      // ---------- Zaxira nusxa: saqlab olish / fayldan tiklash ----------
+      // Faqat shu ilovaning kalitlari olinadi (github.io domenidagi boshqa saytlarga tegilmaydi)
+      const BK_RE = /^(voqea_|namoz_|oqi_|s\d{1,3}_|tasbeh$)/;
+      const BK_LAST = "oqi_bk_last";
+      const pad2 = (n) => String(n).padStart(2, "0");
+      const fmtDate = (d) => `${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}.${d.getFullYear()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+      function bkCollect() {
+        const data = {};
         for (let i = 0; i < localStorage.length; i++) {
           const k = localStorage.key(i);
-          let m = /^voqea_mem_\d+$/.test(k) ? [0, 56] : /^s(\d+)_mem_\d+$/.exec(k);
-          if (m && localStorage.getItem(k) === "1") c[m[1]] = (c[m[1]] || 0) + 1;
+          if (BK_RE.test(k) && k !== BK_LAST) data[k] = localStorage.getItem(k);
         }
-        return c;
+        return data;
       }
-      let pickMem = {};
-      function renderPick() {
+      function bkSummary(data) {
+        let mem = 0; const sur = new Set();
+        Object.keys(data).forEach((k) => {
+          const m = /^voqea_mem_\d+$/.test(k) ? [0, "56"] : /^s(\d+)_mem_\d+$/.exec(k);
+          if (m && data[k] === "1") { mem++; sur.add(m[1]); }
+        });
+        return { mem, sur: sur.size };
+      }
+      function bkShowLast() {
+        const t = parseInt(localStorage.getItem(BK_LAST), 10);
+        $("bkLast").textContent = t ? `Oxirgi zaxira: ${fmtDate(new Date(t))}` : "Hali zaxira olinmagan";
+      }
+      $("bkExport").addEventListener("click", async () => {
+        try { trackListening(); saveStats(true); } catch (e) {}
+        const now = new Date();
+        const json = JSON.stringify({ app: "oqi", v: 1, date: now.toISOString(), data: bkCollect() });
+        const name = `oqi-zaxira-${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}.json`;
+        const file = new File([json], name, { type: "application/json" });
+        let shared = false;
+        try {
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: "O‘qi — zaxira nusxa" });
+            shared = true;
+          }
+        } catch (e) {
+          if (e && e.name === "AbortError") return; // foydalanuvchi bekor qildi
+        }
+        if (!shared) {
+          const url = URL.createObjectURL(file);
+          const a = document.createElement("a");
+          a.href = url; a.download = name;
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 5000);
+        }
+        localStorage.setItem(BK_LAST, String(Date.now()));
+        bkShowLast();
+      });
+      $("bkImport").addEventListener("click", () => { $("bkFile").value = ""; $("bkFile").click(); });
+      $("bkFile").addEventListener("change", async (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        let obj = null;
+        try { obj = JSON.parse(await f.text()); } catch (err) {}
+        if (!obj || obj.app !== "oqi" || !obj.data || typeof obj.data !== "object") {
+          alert("Bu fayl O‘qi ilovasining zaxira nusxasi emas.\nSozlamalar → «Saqlab olish» orqali olingan .json faylni tanlang.");
+          return;
+        }
+        const keys = Object.keys(obj.data).filter((k) => BK_RE.test(k) && k !== BK_LAST && typeof obj.data[k] === "string");
+        const sm = bkSummary(obj.data);
+        const when = obj.date && !isNaN(new Date(obj.date)) ? fmtDate(new Date(obj.date)) : "sanasi noma’lum";
+        if (!confirm(`Zaxira nusxa: ${when}\n• ${sm.sur} ta surada ${sm.mem} ta yodlangan oyat\n\nTelefondagi hozirgi ma’lumotlar shu fayldagilar bilan almashtiriladi. Davom etasizmi?`)) return;
+        try { if (currentVerse !== null) stopAudio(); } catch (err) {}
+        const before = bkCollect();
+        window.__oqiRestoring = true;
+        try {
+          Object.keys(before).forEach((k) => localStorage.removeItem(k));
+          keys.forEach((k) => localStorage.setItem(k, obj.data[k]));
+        } catch (err) {
+          // Xotira yetmasa — eski holat qaytariladi
+          Object.keys(bkCollect()).forEach((k) => localStorage.removeItem(k));
+          Object.keys(before).forEach((k) => { try { localStorage.setItem(k, before[k]); } catch (e2) {} });
+          window.__oqiRestoring = false;
+          alert("Tiklab bo‘lmadi: telefon xotirasi yetmadi. Ma’lumotlaringiz o‘zgarmadi.");
+          return;
+        }
+        alert(`Tiklandi ✓\n${sm.sur} ta surada ${sm.mem} ta yodlangan oyat qaytarildi.`);
+        location.replace(location.pathname);
+      });
+      bkShowLast();
+
+      // ---------- Sura tanlash: Suralar / Juzlar / Xarita ----------
+      const pickList = $("pickList"), pickSearch = $("pickSearch");
+      const normQ = (t) => t.toLowerCase().replace(/[‘’'`ʻʼ‘’-]/g, "").replace(/\s+/g, " ").trim();
+      // Juz boshlanishlari [sura, oyat] — Tanzil.net (Madina mushafi)
+      const JUZ = [[1,1],[2,142],[2,253],[3,93],[4,24],[4,148],[5,82],[6,111],[7,88],[8,41],[9,93],[11,6],[12,53],[15,1],[17,1],[18,75],[21,1],[23,1],[25,21],[27,56],[29,46],[33,31],[36,28],[39,32],[41,47],[46,1],[51,31],[58,1],[67,1],[78,1]];
+      const PRE = [0];
+      SURAHS.forEach((x, i) => PRE.push(PRE[i] + x[2]));
+      const TOTAL = PRE[114]; // 6236
+      const gid = (su, v) => PRE[su - 1] + v;
+      const JUZ_G = JUZ.map(([su, v]) => gid(su, v)).concat(TOTAL + 1);
+      const fromG = (g) => { let su = 1; while (PRE[su] < g) su++; return [su, g - PRE[su - 1]]; };
+      const pct = (n, t) => (!n ? 0 : n >= t ? 100 : Math.min(99, Math.max(1, Math.floor((n * 100) / t))));
+      let pickMem = {}, marks = new Uint8Array(TOTAL + 1);
+      let pickTab = (() => { try { return sessionStorage.getItem("oqi_pick_tab") || "sura"; } catch (e) { return "sura"; } })();
+      function memScan() {
+        pickMem = {}; marks = new Uint8Array(TOTAL + 1);
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          let m = /^voqea_mem_(\d+)$/.exec(k), su, v;
+          if (m) { su = 56; v = +m[1]; }
+          else if ((m = /^s(\d+)_mem_(\d+)$/.exec(k))) { su = +m[1]; v = +m[2]; }
+          else continue;
+          if (!(su >= 1 && su <= 114) || v < 1 || v > SURAHS[su - 1][2] || localStorage.getItem(k) !== "1") continue;
+          pickMem[su] = (pickMem[su] || 0) + 1;
+          marks[gid(su, v)] = 1;
+        }
+      }
+      function juzStat(j) {
+        const a = JUZ_G[j], b = JUZ_G[j + 1];
+        let n = 0;
+        for (let g = a; g < b; g++) n += marks[g];
+        return { n, tot: b - a };
+      }
+      function juzRange(j) {
+        const [s1, v1] = JUZ[j], [s2, v2] = fromG(JUZ_G[j + 1] - 1);
+        return s1 === s2 ? `${SURAHS[s1 - 1][0]} ${v1}–${v2}` : `${SURAHS[s1 - 1][0]} ${v1} — ${SURAHS[s2 - 1][0]} ${v2}`;
+      }
+      function curJuz() {
+        const v = last && last.v && last.v <= SURAHS[SURAH - 1][2] ? last.v : 1;
+        const g = gid(SURAH, v);
+        let j = 0;
+        while (j < 29 && JUZ_G[j + 1] <= g) j++;
+        return j;
+      }
+      function renderSuras() {
         const q = normQ(pickSearch.value);
         const html = SURAHS.map((x, i) => {
           const n = i + 1;
@@ -4238,31 +4413,115 @@
         }).join("");
         pickList.innerHTML = html || `<div class="pick-empty">Hech narsa topilmadi</div>`;
       }
+      function renderJuz() {
+        const cj = curJuz();
+        pickList.innerHTML = JUZ.map((_, j) => {
+          const { n, tot } = juzStat(j), p = pct(n, tot);
+          const cls = p === 100 ? " full" : n ? " has" : "";
+          return `<button class="pick-item${j === cj ? " cur" : ""}" data-juz="${j}" type="button">
+            <span class="pick-num">${j + 1}</span>
+            <span class="pick-main"><strong>${j + 1}-juz</strong><small>${juzRange(j)} · ${tot} oyat${n ? ` · <span class="pick-mem">✓ ${n}</span>` : ""}</small><span class="pick-bar"><i style="width:${p}%"></i></span></span>
+            <span class="pick-pct${cls}">${p}%</span></button>`;
+        }).join("");
+      }
+      function mapCell(label, n, tot, attr, cur, title) {
+        const p = pct(n, tot);
+        const cls = p === 100 ? " full" : n ? " has" : "";
+        const tag = p === 100 ? "<small>✓</small>" : n ? `<small>${p}%</small>` : "";
+        return `<button class="map-cell${cls}${cur ? " cur" : ""}" ${attr} type="button" style="--p:${p}%" title="${title}" aria-label="${title}: ${p}%">${label}${tag}</button>`;
+      }
+      function renderMap() {
+        let mem = 0, full = 0, started = 0;
+        SURAHS.forEach((x, i) => { const n = pickMem[i + 1] || 0; mem += n; if (n) started++; if (n >= x[2]) full++; });
+        const P = mem ? Math.max(0.1, Math.round((mem * 1000) / TOTAL) / 10) : 0;
+        const cj = curJuz();
+        const suras = SURAHS.map((x, i) => mapCell(i + 1, pickMem[i + 1] || 0, x[2], `data-n="${i + 1}"`, i + 1 === SURAH, `${i + 1}. ${x[0]}`)).join("");
+        const juzs = JUZ.map((_, j) => { const { n, tot } = juzStat(j); return mapCell(j + 1, n, tot, `data-juz="${j}"`, j === cj, `${j + 1}-juz`); }).join("");
+        pickList.innerHTML = `<div class="map-sum">
+            <div class="map-big"><b>${mem}</b> / ${TOTAL} oyat</div>
+            <div class="map-sub">Butun Qur’ondan ${String(P).replace(".", ",")}% yodlangan</div>
+            <span class="pick-bar"><i style="width:${Math.min(100, P)}%"></i></span>
+            <div class="map-stats"><span><b>${full}</b>sura to‘liq</span><span><b>${started - full}</b>sura boshlangan</span><span><b>${114 - started}</b>boshlanmagan</span></div>
+          </div>
+          <div class="map-legend"><span><i></i>Boshlanmagan</span><span><i class="l1"></i>Yodlanmoqda</span><span><i class="l2"></i>To‘liq yodlangan</span></div>
+          <div class="map-h">Suralar · 114</div><div class="map-grid">${suras}</div>
+          <div class="map-h">Juzlar · 30</div><div class="map-grid">${juzs}</div>
+          <p class="map-note">Katak qancha to‘lsa — shuncha yodlangan. «Yodladim» deb belgilangan oyatlar hisoblanadi. Katakni bossangiz, o‘sha sura yoki juz boshi ochiladi.</p>`;
+      }
+      function renderPick() {
+        $("pickSheet").dataset.tab = pickTab;
+        $("pickTitle").textContent = pickTab === "juz" ? "Juzni tanlang" : pickTab === "map" ? "Yodlash xaritasi" : "Surani tanlang";
+        $("pickTabs").querySelectorAll("button").forEach((b) => {
+          const on = b.dataset.tab === pickTab;
+          b.classList.toggle("on", on);
+          b.setAttribute("aria-selected", on ? "true" : "false");
+        });
+        if (pickTab === "juz") renderJuz();
+        else if (pickTab === "map") renderMap();
+        else renderSuras();
+      }
       function openPick() {
         if (document.body.classList.contains("sheet-open")) closeSheet();
-        pickMem = memCounts();
+        memScan();
         pickSearch.value = "";
         renderPick();
         document.body.classList.add("pick-open");
-        const cur = pickList.querySelector(".cur");
+        $("pickBody").scrollTop = 0;
+        const cur = pickTab !== "map" && pickList.querySelector(".cur");
         if (cur) cur.scrollIntoView({ block: "center" });
       }
       function closePick() { document.body.classList.remove("pick-open"); pickSearch.blur(); }
+      function scrollToVerse(v) {
+        const c = document.getElementById(`verse-${v}`);
+        if (!c) return;
+        c.scrollIntoView({ block: c.offsetHeight > innerHeight * 0.8 ? "start" : "center" });
+        c.classList.remove("goto-flash"); void c.offsetWidth; c.classList.add("goto-flash");
+        setTimeout(() => c.classList.remove("goto-flash"), 2400);
+      }
+      function goTo(su, v) {
+        if (su === SURAH) { closePick(); if (v > 1) setTimeout(() => scrollToVerse(v), 250); return; }
+        try { if (currentVerse !== null) stopAudio(); } catch (err) {}
+        saveStats(true);
+        try { if (v > 1) sessionStorage.setItem("oqi_goto", String(v)); else sessionStorage.removeItem("oqi_goto"); } catch (e) {}
+        localStorage.setItem("oqi_surah", String(su));
+        location.replace(location.pathname);
+      }
       $("surahBtn").addEventListener("click", openPick);
       $("pickCloseBtn").addEventListener("click", closePick);
       $("sheetBackdrop").addEventListener("click", closePick);
       document.addEventListener("keydown", (e) => { if (e.key === "Escape") closePick(); });
       pickSearch.addEventListener("input", renderPick);
-      pickList.addEventListener("click", (e) => {
-        const b = e.target.closest(".pick-item");
-        if (!b) return;
-        const n = parseInt(b.dataset.n, 10);
-        if (n === SURAH) { closePick(); return; }
-        try { if (currentVerse !== null) stopAudio(); } catch (err) {}
-        saveStats(true);
-        localStorage.setItem("oqi_surah", String(n));
-        location.replace(location.pathname);
+      $("pickTabs").addEventListener("click", (e) => {
+        const b = e.target.closest("button[data-tab]");
+        if (!b || b.dataset.tab === pickTab) return;
+        pickTab = b.dataset.tab;
+        try { sessionStorage.setItem("oqi_pick_tab", pickTab); } catch (err) {}
+        renderPick();
+        $("pickBody").scrollTop = 0;
+        const cur = pickTab === "juz" && pickList.querySelector(".cur");
+        if (cur) cur.scrollIntoView({ block: "center" });
       });
+      pickList.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-n],[data-juz]");
+        if (!b) return;
+        if (b.dataset.juz !== undefined) { const [su, v] = JUZ[+b.dataset.juz]; goTo(su, v); }
+        else goTo(parseInt(b.dataset.n, 10), 1);
+      });
+      // Juz tanlanganda: yangi sura ochilgach kerakli oyatga o'tiladi
+      try {
+        const g = parseInt(sessionStorage.getItem("oqi_goto"), 10);
+        sessionStorage.removeItem("oqi_goto");
+        if (g > 1) {
+          // Shrift va kartalar to'liq chizilgach yana bir bor to'g'rilanadi (foydalanuvchi o'zi surmagan bo'lsa)
+          let moved = false;
+          const stop = () => { moved = true; };
+          ["touchstart", "wheel", "keydown"].forEach((ev) => addEventListener(ev, stop, { once: true, passive: true }));
+          const go = () => { if (!moved) { const c = document.getElementById(`verse-${g}`); if (c) c.scrollIntoView({ block: c.offsetHeight > innerHeight * 0.8 ? "start" : "center" }); } };
+          setTimeout(() => scrollToVerse(g), 400);
+          if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => setTimeout(go, 150));
+          setTimeout(go, 1400);
+        }
+      } catch (e) {}
       $("hardRow").addEventListener("click", () => { renderHardView(); openPractice(); });
       $("testBtn").addEventListener("click", () => { renderSetup(); openPractice(); });
       $("reviewBtn").addEventListener("click", () => {
