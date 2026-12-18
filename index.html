@@ -3925,7 +3925,7 @@
       const menu = document.getElementById("partMenu");
       const UP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
       const DOWN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg>';
-      let mode = "", backDir = "", backTo = 0, backLeft = false, lastY = scrollY, upAcc = 0, lastInput = 0, hideT = 0, pressT = 0, longFired = false, px = 0, py = 0;
+      let mode = "", backDir = "", backTo = 0, backLeft = false, lastY = scrollY, upAcc = 0, downAcc = 0, touching = 0, lastInput = 0, hideT = 0, pressT = 0, longFired = false, px = 0, py = 0;
       const cardOf = (v) => document.getElementById(`verse-${v}`);
       const cards = () => sectionsContainer.querySelectorAll(".verse-card[id^='verse-']");
 
@@ -3957,7 +3957,12 @@
         backDir = dir;
         fab.innerHTML = `${dir === "up" ? UP : DOWN}<span>${backTo}-oyat</span>`;
       }
-      function armHide() { clearTimeout(hideT); hideT = setTimeout(() => { if (mode === "up" && menu.hidden) setMode(""); }, 3000); }
+      // ↑ 9 soniya turadi; barmoq ekranda bo'lsa yo'qolmaydi (qo'yib yuborilgach hisob qaytadan boshlanadi)
+      const HIDE_MS = 9000;
+      function armHide() {
+        clearTimeout(hideT);
+        hideT = setTimeout(() => { if (mode === "up" && menu.hidden) { if (touching) armHide(); else setMode(""); } }, HIDE_MS);
+      }
       function rememberAndGo(scrollFn) {
         backTo = visibleVerse(); backLeft = false;
         closeMenu();
@@ -4002,12 +4007,13 @@
       fab.addEventListener("contextmenu", (e) => e.preventDefault());
       fab.addEventListener("pointerdown", (e) => {
         longFired = false; px = e.clientX; py = e.clientY;
+        clearTimeout(hideT);
         clearTimeout(pressT);
         if (mode !== "up") return;
         pressT = setTimeout(() => { longFired = true; openMenu(); }, 480);
       });
       fab.addEventListener("pointermove", (e) => { if (Math.abs(e.clientX - px) > 10 || Math.abs(e.clientY - py) > 10) clearTimeout(pressT); });
-      ["pointerup", "pointercancel", "pointerleave"].forEach(t => fab.addEventListener(t, () => clearTimeout(pressT)));
+      ["pointerup", "pointercancel", "pointerleave"].forEach(t => fab.addEventListener(t, () => { clearTimeout(pressT); if (mode === "up" && menu.hidden) armHide(); }));
       fab.addEventListener("click", () => {
         if (longFired) { longFired = false; return; }
         if (!menu.hidden) { closeMenu(); return; }
@@ -4015,6 +4021,8 @@
       });
 
       ["touchstart", "touchmove", "wheel"].forEach(t => addEventListener(t, () => { lastInput = Date.now(); }, { passive: true }));
+      addEventListener("touchstart", (e) => { touching = e.touches.length; }, { passive: true });
+      ["touchend", "touchcancel"].forEach(t => addEventListener(t, (e) => { touching = e.touches.length; if (!touching && mode === "up" && menu.hidden) armHide(); }, { passive: true }));
       addEventListener("keydown", (e) => { if (["ArrowUp", "PageUp", "Home"].includes(e.key)) lastInput = Date.now(); });
 
       let ticking = false;
@@ -4036,11 +4044,12 @@
           if (y < innerHeight * 0.8) { upAcc = 0; if (mode && menu.hidden) setMode(""); return; }
           if (Date.now() - lastInput > 1200) return; // faqat foydalanuvchi o'zi aylantirganda
           if (dy < 0) {
-            upAcc -= dy;
+            upAcc -= dy; downAcc = 0;
             if (upAcc > 40 && y > innerHeight * 1.5) { if (mode !== "up") setMode("up"); armHide(); }
           } else if (dy > 0) {
-            upAcc = 0;
-            if (mode === "up" && menu.hidden) setMode("");
+            upAcc = 0; downAcc += dy;
+            // pastga sal aylantirish (200px gacha) strelkani yo'qotmaydi
+            if (mode === "up" && menu.hidden && downAcc > 200) setMode("");
           }
         });
       }, { passive: true });
