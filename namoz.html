@@ -520,6 +520,42 @@
 
     /* ===== Ramazon ===== */
     .ram-head { text-align: center; }
+    /* Ro'za belgilari va qazo */
+    .rz-sum { font-size: 13.5px; color: var(--text-2); margin: -2px 2px 10px; line-height: 1.5; }
+    .rz-sum b { font-variant-numeric: tabular-nums; }
+    .rz-sum .ok { color: var(--accent); }
+    .rz-sum .bad { color: #c0392b; }
+    .rz-sum small { display: block; color: var(--muted); font-size: 12.5px; }
+    .rz-btn { width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--border); background: var(--card); color: transparent; font: inherit; font-size: 15px; font-weight: 800; display: inline-grid; place-items: center; cursor: pointer; padding: 0; vertical-align: middle; }
+    .rz-btn.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .rz-btn.miss { border-color: #e0a59d; background: rgba(192, 57, 43, 0.07); }
+    table.ram td.rz { padding: 3px 4px; }
+    .qz-big { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .qz-big > div { border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; background: var(--card-2); text-align: center; }
+    .qz-big small { display: block; color: var(--muted); font-size: 12px; font-weight: 650; }
+    .qz-big b { font-size: 28px; font-variant-numeric: tabular-nums; }
+    .qz-big span { font-size: 13px; color: var(--muted); margin-left: 4px; }
+    .qz-big .left b { color: #c0392b; }
+    .qz-big .left.zero b { color: var(--accent); }
+    .qz-bar { height: 8px; border-radius: 99px; background: var(--card-2); border: 1px solid var(--border); overflow: hidden; margin: 10px 0 4px; }
+    .qz-bar i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+    .qz-rows { margin: 10px 0 2px; font-size: 13.5px; }
+    .qz-rows > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 2px; border-top: 1px solid var(--border); }
+    .qz-rows > div:first-child { border-top: 0; }
+    .qz-rows b { font-variant-numeric: tabular-nums; }
+    .qz-step { display: inline-flex; align-items: center; gap: 6px; }
+    .qz-step button { width: 30px; height: 30px; border-radius: 9px; border: 1px solid var(--border); background: var(--card); color: var(--text); font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; padding: 0; }
+    .qz-step b { min-width: 24px; text-align: center; }
+    #qzToday { width: 100%; justify-content: center; margin-top: 10px; height: 48px; font-size: 15px; }
+    #qzToday.done { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+    #qzToday:disabled { opacity: 0.45; }
+    .qz-note { font-size: 12.5px; color: var(--muted); margin: 6px 2px 0; line-height: 1.45; }
+    .qz-add { display: flex; gap: 8px; margin-top: 10px; }
+    .qz-add input { flex: 1; min-width: 0; height: 42px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); color: var(--text); font: inherit; font-size: 15px; padding: 0 10px; }
+    .qz-add .btn { height: 42px; flex: 0 0 auto; width: auto; padding: 0 14px; }
+    .qz-done { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .qz-done span { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 650; padding: 3px 4px 3px 10px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); }
+    .qz-done button { border: 0; background: none; color: var(--muted); font-size: 12px; width: 22px; height: 22px; cursor: pointer; padding: 0; }
     .ram-head h2 { margin: 0; font-size: 19px; }
     .ram-head .sub { color: var(--muted); font-size: 13.5px; }
     .ram-big { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
@@ -795,7 +831,12 @@
       <section class="panel ram-head" id="ramHead"></section>
       <section class="panel">
         <h2 class="panel-title"><span class="pt-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span><span id="ramTitle">Ramazon taqvimi</span></h2>
+        <div class="rz-sum" id="ramSum"></div>
         <div class="month-wrap"><table class="month ram" id="ramTable"></table></div>
+      </section>
+      <section class="panel" id="qzPanel">
+        <h2 class="panel-title"><span class="pt-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M9 15l2 2 4-4"/></svg></span>Qazo ro‘zalar</h2>
+        <div id="qzBody"></div>
       </section>
       <section class="panel">
         <h2 class="panel-title"><span class="pt-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V6a2 2 0 0 1 2-2h12v15.5"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H18v-3H5.5A1.5 1.5 0 0 0 4 19.5z"/></svg></span>Duolar</h2>
@@ -1970,6 +2011,14 @@
       }
       return null;
     }
+    const RZ_KEY = "namoz_ruza";
+    const rz = Object.assign({ y: {}, extra: 0, done: [] }, (() => { try { return JSON.parse(localStorage.getItem(RZ_KEY)) || {}; } catch (e) { return {}; } })());
+    if (!rz.y || typeof rz.y !== "object") rz.y = {};
+    if (!Array.isArray(rz.done)) rz.done = [];
+    if (typeof rz.extra !== "number") rz.extra = 0;
+    const rzSave = () => { try { localStorage.setItem(RZ_KEY, JSON.stringify(rz)); } catch (e) {} };
+    const isoDay = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const fromIso = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
     let ramCache = null;
     function findRamadan() {
       const today = dayOnly(cityNow());
@@ -2039,14 +2088,105 @@
       if (!r) return;
       const today = dayOnly(cityNow());
       el("ramTitle").textContent = `Ramazon ${r.year} taqvimi — ${place().name.replace(" (joylashuvim)", "")}`;
-      let html = "<thead><tr><th>Kun</th><th>Sana</th><th>Saharlik</th><th>Iftorlik</th></tr></thead><tbody>";
+      const rec = rz.y[r.year], fasted = rec ? rec.f : [], tracking = fasted.length > 0;
+      let html = "<thead><tr><th>Kun</th><th>Sana</th><th>Saharlik</th><th>Iftorlik</th><th>Ro‘za</th></tr></thead><tbody>";
       r.days.forEach((d, i) => {
         const t = timesFor(d);
         const cls = sameDay(d, today) ? "today" : (d < today ? "past" : "");
-        html += `<tr class="${cls}"><td>${i + 1}</td><td>${d.getDate()}-${MON_SHORT[d.getMonth()]}, ${WD_SHORT[d.getDay()]}</td><td>${fmt(t.fajr && t.fajr.mins)}</td><td>${fmt(t.maghrib && t.maghrib.mins)}</td></tr>`;
+        const on = fasted.includes(i + 1), canMark = d <= today;
+        const btn = canMark ? `<button type="button" class="rz-btn${on ? " on" : (tracking && d < today ? " miss" : "")}" data-day="${i + 1}" aria-pressed="${on}" aria-label="${i + 1}-kun ro‘za ${on ? "tutildi" : "belgilanmagan"}">✓</button>` : "";
+        html += `<tr class="${cls}"><td>${i + 1}</td><td>${d.getDate()}-${MON_SHORT[d.getMonth()]}, ${WD_SHORT[d.getDay()]}</td><td>${fmt(t.fajr && t.fajr.mins)}</td><td>${fmt(t.maghrib && t.maghrib.mins)}</td><td class="rz">${btn}</td></tr>`;
       });
       el("ramTable").innerHTML = html + "</tbody>";
+      const started = today >= r.start;
+      if (!started) el("ramSum").innerHTML = `<small>Ramazon boshlangach, har kuni ro‘za tutganingizni shu jadvalda ✓ bilan belgilaysiz — tutilmagan kunlar qazo bo‘lib hisoblanadi.</small>`;
+      else {
+        const miss = rzMissed(rec, today), left = r.days.length - fasted.length - miss;
+        el("ramSum").innerHTML = `Tutildi: <b class="ok">${fasted.length}</b> · Qazo: <b class="${miss ? "bad" : ""}">${miss}</b> · Qolgan kunlar: <b>${left}</b>` +
+          (tracking ? "" : `<small>Ro‘za tutgan kunlaringizni ✓ bilan belgilang. Belgilanmagan o‘tgan kunlar qazo hisoblanadi.</small>`);
+      }
+      renderQazo();
     }
+
+    // ===== Ro'za belgilari va qazo hisobi =====
+    // namoz_ruza = { y: { "1448": { start: "2027-02-08", n: 29, f: [1, 2, 5] } }, extra: 0, done: ["2027-04-02"] }
+    function rzMissed(rec, today) {
+      // Belgilash boshlangan Ramazonda o'tgan, lekin "tutildi" belgilanmagan kunlar — qazo
+      if (!rec || !rec.f || !rec.f.length) return 0;
+      const st = fromIso(rec.start);
+      let n = 0;
+      for (let i = 0; i < rec.n; i++) if (addDays(st, i) < today && !rec.f.includes(i + 1)) n++;
+      return n;
+    }
+    function rzTotals() {
+      const today = dayOnly(cityNow());
+      const years = Object.keys(rz.y).sort().map(y => ({ y, q: rzMissed(rz.y[y], today) })).filter(x => x.q > 0);
+      const total = Math.max(0, years.reduce((a, b) => a + b.q, 0) + rz.extra);
+      return { years, total, done: rz.done.length, left: Math.max(0, total - rz.done.length) };
+    }
+    function noFastReason(d) {
+      const hp = hijriParts(d);
+      if (!hp) return "";
+      if (hp.m === 9) return "Ramazon oyida qazo ro‘za tutilmaydi";
+      if (hp.m === 10 && hp.d === 1) return "Ramazon hayiti kuni ro‘za tutilmaydi";
+      if (hp.m === 12 && hp.d >= 10 && hp.d <= 13) return "Qurbon hayiti kunlarida ro‘za tutilmaydi";
+      return "";
+    }
+    function renderQazo() {
+      const t = rzTotals(), today = dayOnly(cityNow()), tIso = isoDay(today);
+      const doneToday = rz.done.includes(tIso), why = noFastReason(today);
+      const pct = t.total ? Math.min(100, t.done / t.total * 100) : 0;
+      let todayBtn;
+      if (doneToday) todayBtn = `<button type="button" class="btn done" id="qzToday">✓ Bugungi qazo belgilandi — bekor qilish</button>`;
+      else todayBtn = `<button type="button" class="btn btn-main" id="qzToday"${why || !t.left ? " disabled" : ""}>✓ Bugun qazo ro‘za tutdim</button>`;
+      const note = why && !doneToday ? why : (!t.total ? "Ramazonda ro‘za tutgan kunlaringizni taqvimda belgilasangiz, tutilmagan kunlar shu yerda qazo bo‘lib yig‘iladi. Avvalgi yillardan qazolaringiz bo‘lsa, «Qo‘shimcha qazolar»ga kiriting." : (!t.left ? "Barcha qazo ro‘zalar ado etildi — Alloh qabul qilsin! 🌙" : "Har tutgan qazo kuningizni belgilang — qolgan qazolar soni kamayib boradi."));
+      const done = rz.done.slice().sort().reverse();
+      el("qzBody").innerHTML = `<div class="qz-big"><div class="left${t.left ? "" : " zero"}"><small>Qolgan qazo</small><b>${t.left}</b><span>kun</span></div><div><small>Ado etildi</small><b>${t.done}</b><span>/ ${t.total}</span></div></div>` +
+        `<div class="qz-bar"><i style="width:${pct}%"></i></div>` +
+        `<div class="qz-rows">${t.years.map(x => `<div><span>Ramazon ${x.y} — tutilmagan kunlar</span><b>${x.q} kun</b></div>`).join("")}` +
+        `<div><span>Qo‘shimcha qazolar<br><small style="color:var(--muted)">avvalgi yillar (＋) yoki tuzatish (−)</small></span><span class="qz-step"><button type="button" data-x="-1" aria-label="Kamaytirish">−</button><b>${rz.extra > 0 ? "+" + rz.extra : rz.extra}</b><button type="button" data-x="1" aria-label="Ko‘paytirish">＋</button></span></div></div>` +
+        todayBtn + `<p class="qz-note">${note}</p>` +
+        `<div class="qz-add"><input type="date" id="qzDate" max="${tIso}" aria-label="Qazo tutilgan sana"><button type="button" class="btn" id="qzAdd">Sana bilan qo‘shish</button></div>` +
+        (done.length ? `<div class="qz-done">${done.map(s => { const d = fromIso(s); return `<span>✓ ${d.getDate()}-${MON_SHORT[d.getMonth()]} ${d.getFullYear()}<button type="button" data-del="${s}" aria-label="O‘chirish">✕</button></span>`; }).join("")}</div>` : "");
+    }
+    el("ramTable").addEventListener("click", e => {
+      const b = e.target.closest(".rz-btn");
+      if (!b) return;
+      const r = findRamadan();
+      if (!r) return;
+      const n = +b.dataset.day;
+      const rec = rz.y[r.year] || (rz.y[r.year] = { start: isoDay(r.start), n: r.days.length, f: [] });
+      rec.start = isoDay(r.start); rec.n = r.days.length;
+      const i = rec.f.indexOf(n);
+      if (i >= 0) rec.f.splice(i, 1); else { rec.f.push(n); rec.f.sort((a, c) => a - c); }
+      if (!rec.f.length) delete rz.y[r.year];
+      rzSave();
+      try { navigator.vibrate && navigator.vibrate(10); } catch (err) {}
+      renderRamazon();
+    });
+    el("qzBody").addEventListener("click", e => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      const tIso = isoDay(dayOnly(cityNow()));
+      // tuzatish: o'tgan Ramazonda belgilanmay qolgan kunlarni ayirish uchun manfiy ham bo'lishi mumkin
+      if (b.dataset.x) { const yq = rzTotals().years.reduce((a, x) => a + x.q, 0); rz.extra = Math.max(-yq, Math.min(999, rz.extra + +b.dataset.x)); }
+      else if (b.dataset.del) { if (!confirm("Bu qazo kuni ro‘yxatdan olinsinmi?")) return; rz.done = rz.done.filter(s => s !== b.dataset.del); }
+      else if (b.id === "qzToday") {
+        if (rz.done.includes(tIso)) rz.done = rz.done.filter(s => s !== tIso);
+        else if (rzTotals().left > 0 && !noFastReason(dayOnly(cityNow()))) rz.done.push(tIso);
+      } else if (b.id === "qzAdd") {
+        const v = el("qzDate").value;
+        if (!v) { alert("Sanani tanlang"); return; }
+        if (v > tIso) { alert("Kelajakdagi sanani belgilab bo‘lmaydi"); return; }
+        if (rz.done.includes(v)) { alert("Bu sana allaqachon belgilangan"); return; }
+        const why = noFastReason(fromIso(v));
+        if (why) { alert(why); return; }
+        if (rzTotals().left <= 0) { alert("Qolgan qazo yo‘q. Avvalgi yillardan qazo bo‘lsa, «Qo‘shimcha qazolar»ni ko‘paytiring."); return; }
+        rz.done.push(v);
+      } else return;
+      rzSave();
+      renderRamazon();
+    });
 
     // ===== Mavzu (asosiy ilova bilan umumiy) =====
     const darkMQ = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
