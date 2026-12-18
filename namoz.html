@@ -349,7 +349,7 @@
     }
     /* ===== Bo'limlar (tablar) ===== */
     .tabs {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px;
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px;
       padding: 3px; margin-bottom: 12px; border-radius: 15px;
       background: var(--card-2); border: 1px solid var(--border);
     }
@@ -705,6 +705,39 @@
     html.glass .sheet, html.glass[data-theme="dark"] .sheet { --sheet-card: var(--g-a); background: var(--g-a); }
     html.glass .ask .g, html.glass .ask .x, html.glass[data-theme="dark"] .ask .g, html.glass[data-theme="dark"] .ask .x { background: var(--g-a); }
     html.glass .sheet-backdrop, html.glass .ask-back { background: var(--backdrop); }
+  
+    /* ===== 99 ism (Asmo ul-Husno) ===== */
+    @font-face { font-family: "Amiri Quran Local"; src: url("fonts/amiri-quran.woff2") format("woff2"); font-display: swap; }
+    .as-top { display: flex; align-items: center; gap: 12px; }
+    .as-no { width: 44px; height: 44px; border-radius: 14px; background: var(--accent-soft); color: var(--accent); font-weight: 800; font-size: 16px; display: grid; place-items: center; flex: 0 0 auto; }
+    .as-t { flex: 1; min-width: 0; }
+    .as-t b { display: block; font-size: 15px; }
+    .as-t small { display: block; font-size: 12.5px; color: var(--muted); line-height: 1.35; margin-top: 2px; }
+    .as-top .btn { flex: 0 0 auto; width: auto; height: 42px; padding: 0 16px; font-size: 14.5px; }
+    .as-all { display: flex; align-items: center; gap: 5px; margin-top: 12px; font-size: 12px; color: var(--muted); font-weight: 700; }
+    .as-all span { flex: 0 0 auto; margin-right: 2px; }
+    .as-all button { flex: 1; min-width: 0; height: 30px; padding: 0; border-radius: 10px; border: 1px solid var(--border); background: var(--card); font: inherit; font-weight: 750; font-size: 12.5px; color: var(--text); cursor: pointer; }
+    .as-all button.on, html.glass .as-all button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .as-q { width: 100%; height: 42px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); padding: 0 12px; font: inherit; font-size: 15px; color: var(--text); margin-bottom: 6px; -webkit-appearance: none; appearance: none; }
+    .as-row { display: flex; align-items: center; gap: 9px; padding: 9px 2px; border-top: 1px solid var(--border); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .as-list > .as-row:first-child { border-top: 0; }
+    .as-n { width: 28px; height: 28px; border-radius: 9px; background: var(--accent-soft); color: var(--accent); font-weight: 800; font-size: 12px; display: grid; place-items: center; flex: 0 0 auto; }
+    .as-row .as-t b { font-size: 14.5px; }
+    .as-row .as-t small { font-size: 12px; }
+    .as-ar { font-family: "Amiri Quran Local", "Amiri Quran", "Amiri", "Geeza Pro", serif; direction: rtl; font-size: 22px; line-height: 1.5; color: var(--text); flex: 0 1 auto; max-width: 36%; text-align: right; }
+    .as-cnt { height: 30px; min-width: 42px; padding: 0 7px; border-radius: 10px; border: 1px solid var(--accent); background: var(--accent-soft); color: var(--accent); font: inherit; font-weight: 800; font-size: 12.5px; cursor: pointer; flex: 0 0 auto; }
+    .as-row.open .as-cnt { background: var(--accent); color: #fff; }
+    .as-z { width: 34px; height: 34px; border-radius: 11px; border: 1px solid var(--border); background: var(--card); color: var(--accent); display: grid; place-items: center; cursor: pointer; flex: 0 0 auto; padding: 0; }
+    .as-z svg { width: 19px; height: 19px; }
+    .as-pick { display: flex; gap: 5px; padding: 0 2px 10px 39px; }
+    .as-pick button { flex: 1; min-width: 0; height: 32px; padding: 0; border-radius: 10px; background: var(--card); border: 1px solid var(--border); font: inherit; font-weight: 750; font-size: 13px; color: var(--text); cursor: pointer; }
+    .as-pick button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .as-empty { text-align: center; color: var(--muted); padding: 18px 0; font-size: 13.5px; }
+    .tp-astog { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 14px; margin-top: 8px; border-radius: 14px; border: 1px dashed var(--accent); background: transparent; color: var(--accent); font: inherit; font-weight: 750; font-size: 14px; cursor: pointer; }
+    .tp-astog small { color: var(--muted); font-weight: 650; font-size: 12px; }
+    .tp-asall { width: 100%; height: 40px; margin: 8px 0; border-radius: 12px; border: 1px solid var(--accent); background: var(--accent-soft); color: var(--accent); font: inherit; font-weight: 750; font-size: 13.5px; cursor: pointer; }
+    html.glass .as-q, html.glass .as-all button, html.glass .as-z, html.glass .as-pick button:not(.on) { background: var(--glass-strong); border-color: var(--glass-border); }
+    html.glass .as-row { border-top-color: var(--glass-border); }
   </style>
 </head>
 <body>
@@ -731,6 +764,7 @@
       <button class="tab active" data-view="times" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Vaqtlar</button>
       <button class="tab" data-view="qibla" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>Qibla</button>
       <button class="tab" data-view="tasbeh" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="1.6"/><circle cx="17.3" cy="6.7" r="1.6"/><circle cx="19.5" cy="12" r="1.6"/><circle cx="17.3" cy="17.3" r="1.6"/><circle cx="6.7" cy="6.7" r="1.6"/><circle cx="4.5" cy="12" r="1.6"/><circle cx="6.7" cy="17.3" r="1.6"/><path d="M12 17.5v4M10.5 21.5h3"/></svg>Tasbeh</button>
+      <button class="tab" data-view="asma" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="5.6" y="5.6" width="12.8" height="12.8" rx="1"/><path d="M12 2.9l6.4 2.7 2.7 6.4-2.7 6.4-6.4 2.7-6.4-2.7L2.9 12l2.7-6.4z"/></svg>99 ism</button>
       <button class="tab" data-view="ramazon" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 3.5a8.5 8.5 0 1 0 6 13.5 7 7 0 0 1-6-13.5z"/><path d="M18 5l.6 1.4L20 7l-1.4.6L18 9l-.6-1.4L16 7l1.4-.6z"/></svg>Ramazon</button>
     </nav>
     <div class="view" id="view-times">
@@ -872,6 +906,22 @@
         <div class="zs-list" id="zs30"></div>
       </section>
       <p class="note" id="tNote">«To‘plamlar»: zikr va duolarni o‘zingiz tanlagan sonda ketma-ket aytish — biri tugasa, o‘zi keyingisiga o‘tadi. Tayyor «Namozdan keyin» to‘plami: Subhanalloh 33, Alhamdulillah 33, Allohu akbar 33. Tebranish: Android’da — har bosishda; iPhone’da — har bosishda bitta yengil tebranish (tizim sozlamasida «Tizim haptikasi» yoqilgan bo‘lishi kerak). iPhone’da davra tugaganda kuchli tebranish bo‘lmaydi — o‘rniga halqa yonib o‘chadi.</p>
+    </div>
+
+    <div class="view" id="view-asma" hidden>
+      <section class="panel">
+        <div class="as-top">
+          <div class="as-no">99</div>
+          <div class="as-t"><b>99 ismni zikr qilish</b><small id="asSum"></small></div>
+          <button class="btn btn-main" id="asStart" type="button">▶ Boshlash</button>
+        </div>
+        <div class="as-all" id="asAll"></div>
+      </section>
+      <section class="panel">
+        <input class="as-q" id="asQ" type="search" placeholder="Ism yoki ma’no bo‘yicha qidirish" autocomplete="off" aria-label="Ism yoki ma’no bo‘yicha qidirish" />
+        <div class="as-list" id="asList"></div>
+      </section>
+      <p class="note">Asmo ul-Husno — Allohning 99 go‘zal ismi (Termiziy rivoyatidagi mashhur tartib). Ma’nolar qisqa izoh. Ism yonidagi son — necha marta aytilishi: bosib o‘zgartiring. 📿 — shu ismni tasbehda zikr qilish. «▶ Boshlash» — 99 ism ketma-ket, har biri o‘z sonicha. Ismlarni Tasbeh → To‘plamlar → «Yangi to‘plam» orqali o‘z to‘plamingizga ham qo‘shishingiz mumkin.</p>
     </div>
 
     <div class="view" id="view-ramazon" hidden>
@@ -1375,7 +1425,7 @@
 
 
     // ===== Bo'limlar: Vaqtlar / Qibla / Tasbeh / Ramazon =====
-    const VIEWS = { times: "Namoz vaqtlari", qibla: "Qibla", tasbeh: "Tasbeh", ramazon: "Ramazon taqvimi" };
+    const VIEWS = { times: "Namoz vaqtlari", qibla: "Qibla", tasbeh: "Tasbeh", asma: "Asmo ul-Husno", ramazon: "Ramazon taqvimi" };
     let curView = "times";
     function showView(v) {
       if (!VIEWS[v]) v = "times";
@@ -1386,6 +1436,7 @@
       try { history.replaceState(null, "", v === "times" ? location.pathname + location.search : "#" + v); } catch (e) {}
       if (v === "qibla") renderQibla();
       if (v === "tasbeh") { renderTasbeh(); showActiveChip(false); }
+      if (v === "asma") renderAsma();
       if (v === "ramazon") renderRamazon();
     }
     el("tabs").addEventListener("click", e => {
@@ -1507,6 +1558,107 @@
     });
 
     // ===== Tasbeh =====
+    const ASMA = [
+      ["الرَّحْمَٰنُ", "Ar-Rohman", "O‘ta mehribon — rahmati barcha maxluqotni qamragan"],
+      ["الرَّحِيمُ", "Ar-Rohim", "Rahmli — mo‘minlarga alohida rahm qiluvchi"],
+      ["الْمَلِكُ", "Al-Malik", "Podshoh — barcha narsaning haqiqiy egasi"],
+      ["الْقُدُّوسُ", "Al-Quddus", "Pok — har qanday nuqsondan xoli"],
+      ["السَّلَامُ", "As-Salom", "Salomat — ayblardan xoli, tinchlik beruvchi"],
+      ["الْمُؤْمِنُ", "Al-Mu’min", "Omonlik beruvchi"],
+      ["الْمُهَيْمِنُ", "Al-Muhaymin", "Hamma narsani kuzatib, muhofaza qiluvchi"],
+      ["الْعَزِيزُ", "Al-‘Aziz", "Qudratli, g‘olib — hech kim yengolmaydigan"],
+      ["الْجَبَّارُ", "Al-Jabbor", "Irodasini o‘tkazuvchi, siniqni tuzatuvchi"],
+      ["الْمُتَكَبِّرُ", "Al-Mutakabbir", "Ulug‘likda yagona"],
+      ["الْخَالِقُ", "Al-Xoliq", "Yaratuvchi"],
+      ["الْبَارِئُ", "Al-Bori’", "Yo‘qdan bor qiluvchi"],
+      ["الْمُصَوِّرُ", "Al-Musovvir", "Surat va shakl beruvchi"],
+      ["الْغَفَّارُ", "Al-G‘offor", "Gunohlarni qayta-qayta kechiruvchi"],
+      ["الْقَهَّارُ", "Al-Qahhor", "Hamma narsa ustidan g‘olib"],
+      ["الْوَهَّابُ", "Al-Vahhob", "Beminnat hadya qiluvchi"],
+      ["الرَّزَّاقُ", "Ar-Rozzoq", "Rizq beruvchi"],
+      ["الْفَتَّاحُ", "Al-Fattoh", "Rahmat eshiklarini ochuvchi, adolatli hukm qiluvchi"],
+      ["الْعَلِيمُ", "Al-‘Alim", "Hamma narsani biluvchi"],
+      ["الْقَابِضُ", "Al-Qobid", "Toraytiruvchi"],
+      ["الْبَاسِطُ", "Al-Bosit", "Kengaytiruvchi"],
+      ["الْخَافِضُ", "Al-Xofid", "Pastlatuvchi"],
+      ["الرَّافِعُ", "Ar-Rofi‘", "Yuksaltiruvchi"],
+      ["الْمُعِزُّ", "Al-Mu‘izz", "Izzat beruvchi"],
+      ["الْمُذِلُّ", "Al-Muzill", "Xor qiluvchi"],
+      ["السَّمِيعُ", "As-Sami‘", "Hamma narsani eshituvchi"],
+      ["الْبَصِيرُ", "Al-Basir", "Hamma narsani ko‘ruvchi"],
+      ["الْحَكَمُ", "Al-Hakam", "Hukm chiqaruvchi"],
+      ["الْعَدْلُ", "Al-‘Adl", "Adolatli"],
+      ["اللَّطِيفُ", "Al-Latif", "Lutf qiluvchi, nozik ishlarni biluvchi"],
+      ["الْخَبِيرُ", "Al-Xobir", "Hamma narsadan xabardor"],
+      ["الْحَلِيمُ", "Al-Halim", "Halim — jazolashga shoshilmaydigan"],
+      ["الْعَظِيمُ", "Al-‘Azim", "Ulug‘"],
+      ["الْغَفُورُ", "Al-G‘afur", "Kechiruvchi"],
+      ["الشَّكُورُ", "Ash-Shakur", "Oz amalga ko‘p savob beruvchi"],
+      ["الْعَلِيُّ", "Al-‘Aliyy", "Oliy"],
+      ["الْكَبِيرُ", "Al-Kabir", "Buyuk"],
+      ["الْحَفِيظُ", "Al-Hafiz", "Saqlovchi"],
+      ["الْمُقِيتُ", "Al-Muqit", "Har jonga qutini beruvchi"],
+      ["الْحَسِيبُ", "Al-Hasib", "Hisob oluvchi, kifoya qiluvchi"],
+      ["الْجَلِيلُ", "Al-Jalil", "Ulug‘vor"],
+      ["الْكَرِيمُ", "Al-Karim", "Karamli, saxiy"],
+      ["الرَّقِيبُ", "Ar-Roqib", "Kuzatib turuvchi"],
+      ["الْمُجِيبُ", "Al-Mujib", "Duolarni ijobat qiluvchi"],
+      ["الْوَاسِعُ", "Al-Vosi‘", "Fazli va ilmi keng"],
+      ["الْحَكِيمُ", "Al-Hakim", "Hikmatli"],
+      ["الْوَدُودُ", "Al-Vadud", "Bandalarini sevuvchi"],
+      ["الْمَجِيدُ", "Al-Majid", "Sharafi ulug‘"],
+      ["الْبَاعِثُ", "Al-Bo‘is", "Qayta tiriltiruvchi"],
+      ["الشَّهِيدُ", "Ash-Shahid", "Hamma narsaga guvoh"],
+      ["الْحَقُّ", "Al-Haqq", "Haq — borligi shak-shubhasiz"],
+      ["الْوَكِيلُ", "Al-Vakil", "Ishlarni topshirilguvchi, vakil"],
+      ["الْقَوِيُّ", "Al-Qaviyy", "Kuchli"],
+      ["الْمَتِينُ", "Al-Matin", "Mustahkam, quvvati tugamaydigan"],
+      ["الْوَلِيُّ", "Al-Valiyy", "Do‘st va yordamchi"],
+      ["الْحَمِيدُ", "Al-Hamid", "Maqtovga loyiq"],
+      ["الْمُحْصِي", "Al-Muhsi", "Hamma narsani sanab biluvchi"],
+      ["الْمُبْدِئُ", "Al-Mubdi’", "Ilk bor yaratuvchi"],
+      ["الْمُعِيدُ", "Al-Mu‘id", "Qayta yaratuvchi"],
+      ["الْمُحْيِي", "Al-Muhyi", "Hayot beruvchi"],
+      ["الْمُمِيتُ", "Al-Mumit", "O‘lim beruvchi"],
+      ["الْحَيُّ", "Al-Hayy", "Abadiy tirik"],
+      ["الْقَيُّومُ", "Al-Qayyum", "Hamma narsani tutib, boshqarib turuvchi"],
+      ["الْوَاجِدُ", "Al-Vojid", "Hech narsaga muhtoj emas, istaganini topuvchi"],
+      ["الْمَاجِدُ", "Al-Mojid", "Sharafli, ulug‘vor"],
+      ["الْوَاحِدُ", "Al-Vohid", "Yagona"],
+      ["الْأَحَدُ", "Al-Ahad", "Yakkayu yagona, sherigi yo‘q"],
+      ["الصَّمَدُ", "As-Somad", "Behojat — hamma Unga muhtoj"],
+      ["الْقَادِرُ", "Al-Qodir", "Qodir — hamma narsaga qodir"],
+      ["الْمُقْتَدِرُ", "Al-Muqtadir", "Qudrati to‘liq"],
+      ["الْمُقَدِّمُ", "Al-Muqaddim", "Oldinga suruvchi"],
+      ["الْمُؤَخِّرُ", "Al-Mu’axxir", "Orqaga suruvchi"],
+      ["الْأَوَّلُ", "Al-Avval", "Avval — ibtidosi yo‘q"],
+      ["الْآخِرُ", "Al-Oxir", "Oxir — intihosi yo‘q"],
+      ["الظَّاهِرُ", "Az-Zohir", "Zohir — borligi oshkor"],
+      ["الْبَاطِنُ", "Al-Botin", "Botin — zoti ko‘zdan yashirin"],
+      ["الْوَالِي", "Al-Voliy", "Hamma ishni boshqaruvchi"],
+      ["الْمُتَعَالِي", "Al-Muta‘oliy", "Har narsadan oliy"],
+      ["الْبَرُّ", "Al-Barr", "Yaxshilik qiluvchi"],
+      ["التَّوَّابُ", "At-Tavvob", "Tavbalarni qabul qiluvchi"],
+      ["الْمُنْتَقِمُ", "Al-Muntaqim", "Gunohkorlarni jazolovchi"],
+      ["الْعَفُوُّ", "Al-‘Afuvv", "Afv etuvchi, gunohni o‘chiruvchi"],
+      ["الرَّءُوفُ", "Ar-Ro’uf", "O‘ta shafqatli"],
+      ["مَالِكُ الْمُلْكِ", "Molikul-mulk", "Barcha mulkning egasi"],
+      ["ذُو الْجَلَالِ وَالْإِكْرَامِ", "Zul-jaloli val-ikrom", "Ulug‘lik va karam sohibi"],
+      ["الْمُقْسِطُ", "Al-Muqsit", "Adolat qiluvchi"],
+      ["الْجَامِعُ", "Al-Jomi‘", "Jamlovchi"],
+      ["الْغَنِيُّ", "Al-G‘aniyy", "Behojat, boy"],
+      ["الْمُغْنِي", "Al-Mug‘niy", "Boy qiluvchi"],
+      ["الْمَانِعُ", "Al-Mone‘", "To‘suvchi"],
+      ["الضَّارُّ", "Az-Zorr", "Zarar beruvchi (hikmat bilan)"],
+      ["النَّافِعُ", "An-Nofi‘", "Foyda beruvchi"],
+      ["النُّورُ", "An-Nur", "Nur — olamlarni nurlantiruvchi"],
+      ["الْهَادِي", "Al-Hodiy", "Hidoyat qiluvchi"],
+      ["الْبَدِيعُ", "Al-Badi‘", "Misli yo‘q tarzda yaratuvchi"],
+      ["الْبَاقِي", "Al-Boqiy", "Boqiy — abadiy qoluvchi"],
+      ["الْوَارِثُ", "Al-Voris", "Hamma narsa oxiri Unga qoluvchi"],
+      ["الرَّشِيدُ", "Ar-Roshid", "To‘g‘ri yo‘lga boshlovchi"],
+      ["الصَّبُورُ", "As-Sobur", "Sabrli — jazoga shoshilmaydigan"]
+    ];
     const DHIKRS = [
       // [nomi, arabcha, ma'nosi, o'zbekcha harflarda o'qilishi]
       ["Subhanalloh", "سُبْحَانَ ٱللَّٰهِ", "Alloh barcha nuqsonlardan pokdir", "Subhanalloh"],
@@ -1540,6 +1692,9 @@
     delete ts.after;
     // Har bir zikrning hisobi alohida: ts.counts = { "b0": 17, "c_xxx": 5 } (oddiy rejim uchun)
     if (!ts.counts || typeof ts.counts !== "object") ts.counts = {};
+    // 99 ism: har ism necha marta aytilishi — ts.asma = { "1": 33, ... } (belgilanmagani 1 marta)
+    if (!ts.asma || typeof ts.asma !== "object") ts.asma = {};
+    const asmaN = n => ts.asma[n] || 1;
     function syncCount() {
       if (ts.run) return;
       const k = ckey(ts.d);
@@ -1566,7 +1721,7 @@
     if (!Array.isArray(ts.custom)) ts.custom = [];
     const newId = () => "c_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     ts.custom.forEach(c => { if (!c.id) c.id = newId(); });
-    const ckey = i => i < DHIKRS.length ? "b" + i : (ts.custom[i - DHIKRS.length] || {}).id;
+    const ckey = i => i < DHIKRS.length ? "b" + i : i < DHIKRS.length + ts.custom.length ? (ts.custom[i - DHIKRS.length] || {}).id : "a" + (i - DHIKRS.length - ts.custom.length + 1);
     // zikrni almashtirish: joriy hisob saqlanadi, yangisining hisobi qaytariladi
     function selectDhikr(i) {
       syncCount();
@@ -1574,8 +1729,10 @@
       if (ts.target && ts.count >= ts.target) ts.count = ts.count % ts.target;
     }
     const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-    const allDhikrs = () => DHIKRS.concat(ts.custom.map(c => [c.name, c.ar || "", c.uz || "", c.tr || ""]));
-    const isCustom = i => i >= DHIKRS.length;
+    // zikrlar: tayyorlari + o'zinikilar (tasbeh qatorida), ulardan keyin 99 ism (faqat to'plamlarda: kalit "a1".."a99")
+    const baseDhikrs = () => DHIKRS.concat(ts.custom.map(c => [c.name, c.ar || "", c.uz || "", c.tr || ""]));
+    const allDhikrs = () => baseDhikrs().concat(ASMA.map(a => [a[1], a[0], a[2], ""]));
+    const isCustom = i => i >= DHIKRS.length && i < DHIKRS.length + ts.custom.length;
     // Zikrlar ro'yxati yangilandi (dv 2): eski tayyor zikrlarning hisobi va tarixi yangi o'rinlariga ko'chiriladi.
     // Ro'yxatdan olingan zikrlarning tarixi nomi bilan saqlanadi ("o:nomi"), statistikada yo'qolmaydi.
     if (ts.dv !== 2) {
@@ -1634,15 +1791,22 @@
       else if (ts.d > ci) ts.d--;
       dedup = true;
     }
-    if (ts.d >= allDhikrs().length) ts.d = 0;
+    if (ts.d >= baseDhikrs().length) ts.d = 0;
     if (ts.nb !== DHIKRS.length || dedup || ts.nbFix) { delete ts.nbFix; ts.nb = DHIKRS.length; tSave(); }
     // statistika yangi qo'shilganda bugungi hisob yo'qolmasin
     if (!Object.keys(ts.hist).length && ts.today > 0 && ts.day === todayKey()) { ts.hist[hKey()] = { [ckey(ts.d)]: ts.today }; tSave(); }
     const AFTER_SET = { id: "after", name: "Namozdan keyin", fixed: true, items: [{ k: "b0", n: 33 }, { k: "b1", n: 33 }, { k: "b2", n: 33 }] };
-    const getSet = id => id === "after" ? AFTER_SET : (ts.sets.find(s => s.id === id) || null);
+    // 99 ism to'plamlari: "asma" — hammasi ketma-ket, "asma:N" — bitta ism
+    function asmaSet(id) {
+      if (id === "asma") return { id, name: "99 ism", fixed: true, items: ASMA.map((a, i) => ({ k: "a" + (i + 1), n: asmaN(i + 1) })) };
+      const m = /^asma:(\d+)$/.exec(id);
+      return m && ASMA[m[1] - 1] ? { id, name: ASMA[m[1] - 1][1], fixed: true, items: [{ k: "a" + m[1], n: asmaN(+m[1]) }] } : null;
+    }
+    const getSet = id => id === "after" ? AFTER_SET : (asmaSet(id) || ts.sets.find(s => s.id === id) || null);
     // zikr kaliti → allDhikrs() indeksi (o'chirilgan bo'lsa -1)
     function keyIdx(k) {
       if (/^b\d+$/.test(k)) { const i = +k.slice(1); return i < DHIKRS.length ? i : -1; }
+      if (/^a\d+$/.test(k)) { const n = +k.slice(1); return n >= 1 && n <= ASMA.length ? DHIKRS.length + ts.custom.length + n - 1 : -1; }
       const j = ts.custom.findIndex(c => c.id === k);
       return j < 0 ? -1 : DHIKRS.length + j;
     }
@@ -1654,7 +1818,7 @@
     }
     fixRun();
     function renderChips() {
-      el("dhikrList").innerHTML = allDhikrs().map((x, i) => `<button class="dchip" data-i="${i}" type="button"><span class="nm">${esc(x[0])}</span><span class="cnt"></span></button>`).join("") +
+      el("dhikrList").innerHTML = baseDhikrs().map((x, i) => `<button class="dchip" data-i="${i}" type="button"><span class="nm">${esc(x[0])}</span><span class="cnt"></span></button>`).join("") +
         `<button class="dchip add" data-add="1" type="button" aria-label="Yangi zikr qo‘shish">＋ Qo‘shish</button>`;
     }
     // Zikrlar bitta qatorda, chapdan o'ngga suriladi; chetlarda davomi borligini xira ko'rsatadi
@@ -1799,7 +1963,7 @@
     const TP_ED = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>';
     const TP_CP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>';
     const TP_TR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>';
-    let tpDraft = null, tpSaved = "", tpPick = -1;
+    let tpDraft = null, tpSaved = "", tpPick = -1, tpAs = false;
 
     // iPhone uslubidagi tasdiqlash oynasi: askSheet(sarlavha, izoh, tugma) -> Promise<boolean>
     function askSheet(title, text, okLabel) {
@@ -1829,7 +1993,7 @@
       if (tpDirty() && !confirm("Saqlanmagan o‘zgarishlar yo‘qolsinmi?")) return;
       if (close || !tpDraft) closeTp(); else { tpDraft = null; renderTp(); tpBody.scrollTop = 0; }
     }
-    function tpEdit(d) { tpDraft = d; tpSaved = JSON.stringify([d.name, d.items]); tpPick = -1; renderTp(); tpBody.scrollTop = 0; }
+    function tpEdit(d) { tpDraft = d; tpSaved = JSON.stringify([d.name, d.items]); tpPick = -1; tpAs = d.items.some(it => /^a\d+$/.test(it.k)); renderTp(); tpBody.scrollTop = 0; }
     function tpSummary(s) {
       const all = allDhikrs();
       return setItems(s).map(it => `${esc(all[keyIdx(it.k)][0])} ${it.n}`).join(" · ") || "Bo‘sh — zikr qo‘shilmagan";
@@ -1856,14 +2020,18 @@
       const rows = its.map((it, i) => `<div class="tp-row${tpPick === i ? " open" : ""}" data-i="${i}"><span class="tp-n">${i + 1}</span><span class="tp-nm">${esc(all[keyIdx(it.k)][0])}</span>` +
         `<button type="button" class="tp-cnt" data-act="pick" aria-label="Necha marta">${it.n}×</button><span class="tp-drag" aria-label="Surib tartibini o‘zgartirish">≡</span><button type="button" class="tp-ic" data-act="rm" aria-label="Olib tashlash">✕</button></div>` +
         (tpPick === i ? `<div class="tp-pick">${TP_COUNTS.map(n => `<button type="button" data-n="${n}"${n === it.n ? ' class="on"' : ""}>${n}</button>`).join("")}<button type="button" data-n="custom"${TP_COUNTS.includes(it.n) ? "" : ' class="on"'} aria-label="Boshqa son">✎</button></div>` : "")).join("");
-      const av = all.map((d, i) => {
-        const k = ckey(i), n = inMap[k];
+      const avRow = (k, d) => {
+        const n = inMap[k];
         return `<div class="tp-a${n ? " in" : ""}" data-k="${k}"><div class="t"><b>${esc(d[0])}</b><small${d[1] ? ' class="ar"' : ""}>${esc(d[1] || d[3] || "")}</small></div><button type="button" class="tp-add" data-act="add" aria-label="${n ? "Olib tashlash" : "Qo‘shish"}">${n ? "✓ " + n : "＋"}</button></div>`;
-      }).join("");
+      };
+      const av = baseDhikrs().map((d, i) => avRow(ckey(i), d)).join("");
+      const asIn = ASMA.filter((a, i) => inMap["a" + (i + 1)]).length;
+      const asAv = `<button type="button" class="tp-astog" data-act="astog" aria-expanded="${tpAs}"><span>Allohning 99 ismi${asIn ? ` · ${asIn} ta tanlangan` : ""}</span><small>${tpAs ? "yopish ▴" : "ochish ▾"}</small></button>` +
+        (tpAs ? `<button type="button" class="tp-asall" data-act="asall">${asIn === ASMA.length ? "Barcha 99 ismni olib tashlash" : "＋ Barcha 99 ismni qo‘shish"}</button><div class="tp-av">${ASMA.map((a, i) => avRow("a" + (i + 1), [a[1], a[0]])).join("")}</div>` : "");
       tpBody.innerHTML = `<input class="tp-in" id="tpName" maxlength="40" placeholder="To‘plam nomi, masalan: Ertalabki zikrlar" value="${esc(tpDraft.name)}" />` +
         `<div class="tp-lbl"><span>Tanlanganlar · ketma-ketligi</span><b>${its.length ? `${its.length} ta · ${tot} marta` : ""}</b></div>` +
         (its.length ? `<div class="tp-sel" id="tpSel">${rows}</div>` : `<div class="tp-empty">Pastdagi ro‘yxatdan ＋ bosib zikr yoki duo qo‘shing</div>`) +
-        `<div class="tp-lbl"><span>Mavjud zikr va duolar</span><span>＋ bosib qo‘shing</span></div><div class="tp-av">${av}</div>`;
+        `<div class="tp-lbl"><span>Mavjud zikr va duolar</span><span>＋ bosib qo‘shing</span></div><div class="tp-av">${av}</div>` + asAv;
       el("tpSum").innerHTML = `Jami<b>${its.length} ta zikr · ${tot} marta</b>`;
       el("tpSave").disabled = !its.length;
     }
@@ -1981,7 +2149,13 @@
       else if (act === "rm") { its.splice(i, 1); tpPick = -1; }
       else if (act === "add") {
         const k = b.closest(".tp-a").dataset.k, j = its.findIndex(it => it.k === k);
-        if (j >= 0) its.splice(j, 1); else its.push({ k, n: 33 });
+        if (j >= 0) its.splice(j, 1); else its.push({ k, n: /^a\d+$/.test(k) ? asmaN(+k.slice(1)) : 33 });
+        tpPick = -1; below = true;
+      } else if (act === "astog") { tpAs = !tpAs; below = true; }
+      else if (act === "asall") {
+        const all99 = ASMA.every((a, j) => its.some(it => it.k === "a" + (j + 1)));
+        if (all99) tpDraft.items = its.filter(it => !/^a\d+$/.test(it.k));
+        else ASMA.forEach((a, j) => { const k = "a" + (j + 1); if (!its.some(it => it.k === k)) its.push({ k, n: asmaN(j + 1) }); });
         tpPick = -1; below = true;
       }
       renderTp();
@@ -2023,6 +2197,67 @@
       tSave();
       tpDraft = null;
       renderTp(); tpBody.scrollTop = 0;
+    });
+
+    // ===== 99 ism (Asmo ul-Husno) bo'limi =====
+    const AS_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="1.6"/><circle cx="17.3" cy="6.7" r="1.6"/><circle cx="19.5" cy="12" r="1.6"/><circle cx="17.3" cy="17.3" r="1.6"/><circle cx="6.7" cy="6.7" r="1.6"/><circle cx="4.5" cy="12" r="1.6"/><circle cx="6.7" cy="17.3" r="1.6"/><path d="M12 17.5v4M10.5 21.5h3"/></svg>';
+    let asOpen = 0;
+    function asSumText() {
+      const tot = ASMA.reduce((a, x, i) => a + asmaN(i + 1), 0);
+      return `Ketma-ket · jami ${tot.toLocaleString("ru-RU")} marta`;
+    }
+    function renderAsma() {
+      el("asSum").textContent = asSumText();
+      const vals = ASMA.map((x, i) => asmaN(i + 1)), same = vals.every(v => v === vals[0]) ? vals[0] : 0;
+      el("asAll").innerHTML = `<span>Hammasiga:</span>` + TP_COUNTS.map(n => `<button type="button" data-all="${n}"${n === same ? ' class="on"' : ""}>${n}</button>`).join("");
+      const q = normLat(el("asQ").value), qa = normAr(el("asQ").value);
+      const rows = ASMA.map((a, i) => {
+        const n = i + 1;
+        if (q && !(normLat(a[1]).includes(q) || normLat(a[2]).includes(q) || String(n) === q) && !(qa && normAr(a[0]).includes(qa))) return "";
+        const c = asmaN(n), open = asOpen === n;
+        return `<div class="as-row${open ? " open" : ""}" data-n="${n}"><span class="as-n">${n}</span><div class="as-t"><b>${esc(a[1])}</b><small>${esc(a[2])}</small></div><span class="as-ar">${esc(a[0])}</span>` +
+          `<button type="button" class="as-cnt" data-act="pick" aria-label="Necha marta: ${c}">${c}×</button><button type="button" class="as-z" data-act="zikr" aria-label="${esc(a[1])} — tasbehda zikr qilish">${AS_ICON}</button></div>` +
+          (open ? `<div class="as-pick">${TP_COUNTS.map(v => `<button type="button" data-c="${v}"${v === c ? ' class="on"' : ""}>${v}</button>`).join("")}<button type="button" data-c="custom"${TP_COUNTS.includes(c) ? "" : ' class="on"'} aria-label="Boshqa son">✎</button></div>` : "");
+      }).join("");
+      el("asList").innerHTML = rows || `<div class="as-empty">Hech narsa topilmadi</div>`;
+      el("asAll").querySelectorAll("button").forEach(b => b.classList.toggle("on", +b.dataset.all === same));
+    }
+    function asmaChanged() {
+      if (ts.run === "asma" || /^asma:/.test(ts.run)) fixRun();
+      tSave(); renderAsma();
+    }
+    el("asQ").addEventListener("input", () => { asOpen = 0; renderAsma(); });
+    el("asStart").addEventListener("click", () => { startSet("asma"); showView("tasbeh"); scrollTo(0, 0); });
+    el("asAll").addEventListener("click", e => {
+      const b = e.target.closest("[data-all]");
+      if (!b) return;
+      const n = +b.dataset.all;
+      const custom = ASMA.some((x, i) => asmaN(i + 1) !== asmaN(1));
+      if (custom && !confirm(`Barcha 99 ism ${n} martadan qilinsinmi? Har biriga alohida belgilagan sonlaringiz almashadi.`)) return;
+      ASMA.forEach((x, i) => { if (n === 1) delete ts.asma[i + 1]; else ts.asma[i + 1] = n; });
+      asOpen = 0; asmaChanged();
+    });
+    el("asList").addEventListener("click", e => {
+      const row = e.target.closest(".as-row"), pk = e.target.closest("[data-c]");
+      if (pk) {
+        const n = asOpen;
+        if (!n) return;
+        let v;
+        if (pk.dataset.c === "custom") {
+          const s = prompt("Necha marta aytiladi? (1–9999)", String(asmaN(n)));
+          if (s === null) return;
+          v = parseInt(s, 10);
+          if (!(v >= 1 && v <= 9999)) { alert("1 dan 9999 gacha son kiriting"); return; }
+        } else v = +pk.dataset.c;
+        if (v === 1) delete ts.asma[n]; else ts.asma[n] = v;
+        asOpen = 0; asmaChanged();
+        return;
+      }
+      if (!row) return;
+      const n = +row.dataset.n;
+      if (e.target.closest('[data-act="zikr"]')) { startSet("asma:" + n); showView("tasbeh"); scrollTo(0, 0); return; }
+      asOpen = asOpen === n ? 0 : n;
+      renderAsma();
     });
     el("tpClose").addEventListener("click", () => tpLeave(false));
     el("tpBackdrop").addEventListener("click", () => tpLeave(true));
@@ -2103,6 +2338,7 @@
     });
     // ---- Zikr statistikasi
     function dhikrName(k) {
+      if (/^a\d+$/.test(k)) { const a = ASMA[+k.slice(1) - 1]; return a ? a[1] : "—"; }
       if (k[0] === "b") { const d = DHIKRS[+k.slice(1)]; return d ? d[0] : "—"; }
       if (k.startsWith("o:")) return k.slice(2);
       const c = ts.custom.find(x => x.id === k);
