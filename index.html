@@ -1054,16 +1054,18 @@
       position: fixed; right: 16px; bottom: calc(max(10px, env(safe-area-inset-bottom, 0px) - 12px) + 86px); z-index: 101;
       height: 46px; min-width: 46px; padding: 0 14px; border-radius: 99px;
       display: flex; align-items: center; justify-content: center; gap: 6px;
-      background: var(--card-2); border: 1px solid var(--border); color: var(--accent);
-      font-family: inherit; font-weight: 700; font-size: 15px; line-height: 1; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.18);
+      background: rgba(255, 255, 255, 0.42); border: 1px solid rgba(255, 255, 255, 0.55); color: var(--accent);
+      -webkit-backdrop-filter: blur(12px) saturate(1.5); backdrop-filter: blur(12px) saturate(1.5);
+      font-family: inherit; font-weight: 700; font-size: 15px; line-height: 1; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
       opacity: 0; transform: translateY(10px) scale(0.92); pointer-events: none;
       transition: opacity 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
       -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; cursor: pointer;
     }
     .top-fab svg { width: 20px; height: 20px; flex: 0 0 auto; }
     .top-fab.show { opacity: 1; transform: none; pointer-events: auto; }
-    .top-fab.back { background: var(--accent); color: #fff; border-color: transparent; }
-    html.glass .top-fab:not(.back) { background: var(--glass-strong); border-color: var(--glass-border); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+    .top-fab.back { border-color: rgba(18, 118, 91, 0.45); }
+    html[data-theme="dark"] .top-fab { background: rgba(30, 36, 34, 0.45); border-color: rgba(255, 255, 255, 0.14); }
+    html[data-theme="dark"] .top-fab.back { border-color: rgba(67, 184, 146, 0.5); }
     .part-menu {
       position: fixed; right: 16px; bottom: calc(max(10px, env(safe-area-inset-bottom, 0px) - 12px) + 142px); z-index: 102;
       width: 170px; max-height: 58vh; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 6px; border-radius: 18px;
