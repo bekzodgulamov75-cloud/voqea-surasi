@@ -1604,7 +1604,7 @@
     fixRun();
     function renderChips() {
       el("dhikrList").innerHTML = allDhikrs().map((x, i) => `<button class="dchip" data-i="${i}" type="button"><span class="nm">${esc(x[0])}</span><span class="cnt"></span></button>`).join("") +
-        `<button class="dchip add" data-add="1" type="button">＋ O‘z zikrim</button>`;
+        `<button class="dchip add" data-add="1" type="button" aria-label="Yangi zikr qo‘shish">＋ Qo‘shish</button>`;
     }
     // Zikrlar bitta qatorda, chapdan o'ngga suriladi; chetlarda davomi borligini xira ko'rsatadi
     const dList = el("dhikrList");
