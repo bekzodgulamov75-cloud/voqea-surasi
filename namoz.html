@@ -1832,7 +1832,7 @@
             `<div class="tl-i${ts.run === s.id ? " cur" : ""}${has ? "" : " empty"}" data-act="go" role="button" tabindex="0" aria-label="${esc(s.name)} — boshlash"><div class="t"><b>${esc(s.name)}${s.fixed ? "<em>TAYYOR</em>" : ""}</b><small>${tpSummary(s)} · jami ${tpTotal(setItems(s))}</small></div>` +
             `<button type="button" class="tl-ed" data-act="edit" aria-label="Tahrirlash">${TP_ED}</button></div></div>`;
         };
-        tpBody.innerHTML = `<div class="tl">${[AFTER_SET, ...ts.sets].map(card).join("")}<button type="button" class="tl-new" data-act="new">＋ Yangi to‘plam yaratish</button></div>` +
+        tpBody.innerHTML = `<div class="tl">${ts.sets.map(card).join("")}<button type="button" class="tl-new" data-act="new">＋ Yangi to‘plam yaratish</button></div>` +
           `<p class="tp-note">Kartani bosing — boshlanadi: zikrlar ketma-ket keladi, biri tugasa o‘zi keyingisiga o‘tadi. ✎ — tahrirlash. Chapga suring — nusxa olish yoki o‘chirish.</p>`;
         return;
       }
