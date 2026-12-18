@@ -1049,6 +1049,39 @@
     .rep-toast.show { opacity: 1; transform: translate(-50%, 0); }
     html.glass .rep-toast { background: var(--glass-strong); border-color: var(--glass-border); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
 
+    /* ↑ sura boshiga / ↓ oyatga qaytish tugmasi va qismlar ro'yxati */
+    .top-fab {
+      position: fixed; right: 16px; bottom: calc(max(10px, env(safe-area-inset-bottom, 0px) - 12px) + 86px); z-index: 101;
+      height: 46px; min-width: 46px; padding: 0 14px; border-radius: 99px;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      background: var(--card-2); border: 1px solid var(--border); color: var(--accent);
+      font-family: inherit; font-weight: 700; font-size: 15px; line-height: 1; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.18);
+      opacity: 0; transform: translateY(10px) scale(0.92); pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+      -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; cursor: pointer;
+    }
+    .top-fab svg { width: 20px; height: 20px; flex: 0 0 auto; }
+    .top-fab.show { opacity: 1; transform: none; pointer-events: auto; }
+    .top-fab.back { background: var(--accent); color: #fff; border-color: transparent; }
+    html.glass .top-fab:not(.back) { background: var(--glass-strong); border-color: var(--glass-border); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+    .part-menu {
+      position: fixed; right: 16px; bottom: calc(max(10px, env(safe-area-inset-bottom, 0px) - 12px) + 142px); z-index: 102;
+      width: 170px; max-height: 58vh; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 6px; border-radius: 18px;
+      background: var(--card-2); border: 1px solid var(--border); box-shadow: 0 14px 34px rgba(0, 0, 0, 0.22);
+      transform-origin: bottom right; animation: pmIn 0.16s ease;
+    }
+    .part-menu[hidden] { display: none; }
+    @keyframes pmIn { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: none; } }
+    html.glass .part-menu { background: var(--glass-strong); border-color: var(--glass-border); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+    .part-menu .pm-title { font-size: 12px; color: var(--muted); font-weight: 650; padding: 6px 10px 4px; }
+    .part-menu button {
+      display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 10px; border: 0; border-radius: 11px;
+      background: none; color: var(--text); font: inherit; font-size: 14.5px; text-align: left; cursor: pointer;
+    }
+    .part-menu button span { color: var(--muted); font-size: 12.5px; }
+    .part-menu button.cur { background: rgba(18, 118, 91, 0.14); color: var(--accent); font-weight: 700; }
+    .part-menu button.cur span { color: var(--accent); }
+
     @media (prefers-reduced-motion: reduce) {
       * { transition: none !important; }
     }
@@ -1913,6 +1946,8 @@
   </div>
 
   <div class="rep-toast" id="repToast" role="status" aria-live="polite"></div>
+  <button class="top-fab" id="topFab" type="button" aria-label="Sura boshiga" tabindex="-1"></button>
+  <div class="part-menu" id="partMenu" role="menu" hidden></div>
   <div class="sticky-player" id="stickyPlayer">
     <div class="player-progress"><div id="playerProgressFill"></div></div>
     <div class="player-badge" id="playerBadge">56</div>
@@ -3407,6 +3442,8 @@
       }
       if (audio.paused) {
         resumePlayback();
+        const pc = document.getElementById(`verse-${currentVerse}`);
+        if (pc) pc.scrollIntoView({ behavior: "smooth", block: pc.offsetHeight > innerHeight * 0.8 ? "start" : "center" });
       } else {
         audio.pause();
       }
@@ -3878,6 +3915,133 @@
       settingsSheet.style.transition = "";
       if (dy > 70) closeSheet(); else settingsSheet.style.transform = "";
     });
+
+    // ===== ↑ Sura boshiga / ↓ oyatga qaytish / uzoq bosish — qismga o'tish =====
+    (() => {
+      const fab = document.getElementById("topFab");
+      const menu = document.getElementById("partMenu");
+      const UP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+      const DOWN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg>';
+      let mode = "", backDir = "", backTo = 0, backLeft = false, lastY = scrollY, upAcc = 0, lastInput = 0, hideT = 0, pressT = 0, longFired = false, px = 0, py = 0;
+      const cardOf = (v) => document.getElementById(`verse-${v}`);
+      const cards = () => sectionsContainer.querySelectorAll(".verse-card[id^='verse-']");
+
+      function visibleVerse() {
+        const mid = innerHeight * 0.42;
+        let best = null, bd = Infinity;
+        cards().forEach(c => {
+          const r = c.getBoundingClientRect();
+          const d = r.top > mid ? r.top - mid : (r.bottom < mid ? mid - r.bottom : 0);
+          if (d < bd) { bd = d; best = c; }
+        });
+        return best ? parseInt(best.id.slice(6), 10) : 1;
+      }
+      function inView(c) { const r = c.getBoundingClientRect(); return r.top < innerHeight * 0.72 && r.bottom > innerHeight * 0.2; }
+      function setMode(m) {
+        mode = m;
+        clearTimeout(hideT);
+        fab.classList.toggle("show", !!m);
+        fab.classList.toggle("back", m === "back");
+        fab.tabIndex = m ? 0 : -1;
+        if (m === "up") { fab.innerHTML = UP; fab.setAttribute("aria-label", "Sura boshiga (uzoq bosing — qismga o‘tish)"); }
+        else if (m === "back") { backDir = ""; drawBack(); fab.setAttribute("aria-label", `${backTo}-oyatga qaytish`); }
+      }
+      // Qaytish yo'nalishi: oyat pastda bo'lsa ↓, yuqorida qolgan bo'lsa ↑ (masalan, keyingi qismga o'tilganda)
+      function drawBack() {
+        const c = cardOf(backTo);
+        const dir = c && c.getBoundingClientRect().bottom < 0 ? "up" : "down";
+        if (dir === backDir) return;
+        backDir = dir;
+        fab.innerHTML = `${dir === "up" ? UP : DOWN}<span>${backTo}-oyat</span>`;
+      }
+      function armHide() { clearTimeout(hideT); hideT = setTimeout(() => { if (mode === "up" && menu.hidden) setMode(""); }, 3000); }
+      function rememberAndGo(scrollFn) {
+        backTo = visibleVerse(); backLeft = false;
+        closeMenu();
+        setMode("back");
+        scrollFn();
+      }
+      function goTop() { rememberAndGo(() => scrollTo({ top: 0, behavior: "smooth" })); }
+      function goBack() {
+        const c = cardOf(backTo);
+        setMode("");
+        if (!c) return;
+        c.scrollIntoView({ behavior: "smooth", block: c.offsetHeight > innerHeight * 0.8 ? "start" : "center" });
+        c.classList.remove("goto-flash"); void c.offsetWidth; c.classList.add("goto-flash");
+        setTimeout(() => c.classList.remove("goto-flash"), 2400);
+      }
+      function goPart(i) {
+        const blk = sectionsContainer.querySelectorAll(".section-block")[i];
+        if (blk) rememberAndGo(() => blk.scrollIntoView({ behavior: "smooth", block: "start" }));
+      }
+      function openMenu() {
+        const v = visibleVerse();
+        const cur = PART_RANGES.findIndex(([a, b]) => v >= a && v <= b);
+        menu.innerHTML = '<div class="pm-title">Qismga o‘tish</div><button type="button" role="menuitem" data-p="top">↑ Sura boshi</button>' +
+          PART_RANGES.map(([a, b], i) => `<button type="button" role="menuitem" data-p="${i}"${i === cur ? ' class="cur"' : ""}>${i + 1}-qism<span>${a === b ? a : a + "–" + b}</span></button>`).join("");
+        menu.hidden = false;
+        clearTimeout(hideT);
+        const c = menu.querySelector(".cur");
+        if (c) c.scrollIntoView({ block: "nearest" });
+        try { navigator.vibrate && navigator.vibrate(12); } catch (e) {}
+      }
+      function closeMenu() { if (!menu.hidden) { menu.hidden = true; if (mode === "up") armHide(); } }
+
+      menu.addEventListener("click", (e) => {
+        const b = e.target.closest("button[data-p]");
+        if (!b) return;
+        if (b.dataset.p === "top") goTop(); else goPart(parseInt(b.dataset.p, 10));
+      });
+      document.addEventListener("pointerdown", (e) => {
+        if (!menu.hidden && !menu.contains(e.target) && !fab.contains(e.target)) closeMenu();
+      }, true);
+
+      fab.addEventListener("contextmenu", (e) => e.preventDefault());
+      fab.addEventListener("pointerdown", (e) => {
+        longFired = false; px = e.clientX; py = e.clientY;
+        clearTimeout(pressT);
+        if (mode !== "up") return;
+        pressT = setTimeout(() => { longFired = true; openMenu(); }, 480);
+      });
+      fab.addEventListener("pointermove", (e) => { if (Math.abs(e.clientX - px) > 10 || Math.abs(e.clientY - py) > 10) clearTimeout(pressT); });
+      ["pointerup", "pointercancel", "pointerleave"].forEach(t => fab.addEventListener(t, () => clearTimeout(pressT)));
+      fab.addEventListener("click", () => {
+        if (longFired) { longFired = false; return; }
+        if (!menu.hidden) { closeMenu(); return; }
+        if (mode === "back") goBack(); else if (mode === "up") goTop();
+      });
+
+      ["touchstart", "touchmove", "wheel"].forEach(t => addEventListener(t, () => { lastInput = Date.now(); }, { passive: true }));
+      addEventListener("keydown", (e) => { if (["ArrowUp", "PageUp", "Home"].includes(e.key)) lastInput = Date.now(); });
+
+      let ticking = false;
+      addEventListener("scroll", () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => {
+          ticking = false;
+          const y = scrollY, dy = y - lastY;
+          lastY = y;
+          if (mode === "back") {
+            const c = cardOf(backTo);
+            if (!c) { setMode(""); return; }
+            if (!inView(c)) { backLeft = true; drawBack(); }
+            else if (backLeft) setMode("");
+            return;
+          }
+          if (Date.now() - lastInput < 1200) closeMenu();
+          if (y < innerHeight * 0.8) { upAcc = 0; if (mode && menu.hidden) setMode(""); return; }
+          if (Date.now() - lastInput > 1200) return; // faqat foydalanuvchi o'zi aylantirganda
+          if (dy < 0) {
+            upAcc -= dy;
+            if (upAcc > 40 && y > innerHeight * 1.5) { if (mode !== "up") setMode("up"); armHide(); }
+          } else if (dy > 0) {
+            upAcc = 0;
+            if (mode === "up" && menu.hidden) setMode("");
+          }
+        });
+      }, { passive: true });
+    })();
   </script>
   <script type="text/plain" id="appFeat">
     // ================= Qo'shimcha imkoniyatlar =================
