@@ -691,6 +691,20 @@
     #themeGroup .seg-btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; font-size: 12.5px; padding: 0 4px; }
     #themeGroup .seg-btn svg { width: 15px; height: 15px; flex: 0 0 auto; }
     .hint[hidden] { display: none; }
+  
+    /* ===== Yagona shaffoflik: barcha oynalar (kartalar, panellar, pastdan chiqadigan oynalar, pleyer,
+       tugmalar, menyular, so'rov oynasi) bir xil darajada shaffof — --g-a va --g-blur orqali ===== */
+    html.glass, html.glass[data-theme="dark"] {
+      --glass-card: var(--g-a); --glass-strong: var(--g-a); --glass-sheet: var(--g-a); --glass-player: var(--g-a);
+      --backdrop: rgba(0, 0, 0, 0.22);
+    }
+    html.glass { --g-a: rgba(255, 255, 255, 0.24); --g-blur: blur(16px) saturate(180%); --glass-active: rgba(150, 215, 190, 0.32); }
+    html.glass[data-theme="dark"] { --g-a: rgba(26, 38, 34, 0.32); --glass-active: rgba(40, 110, 86, 0.34); }
+    html.glass .panel, html.glass .sheet, html.glass[data-theme="dark"] .sheet, html.glass .ask .g, html.glass .ask .x,
+    html.glass .compass, html.glass .tap { -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur); }
+    html.glass .sheet, html.glass[data-theme="dark"] .sheet { --sheet-card: var(--g-a); background: var(--g-a); }
+    html.glass .ask .g, html.glass .ask .x, html.glass[data-theme="dark"] .ask .g, html.glass[data-theme="dark"] .ask .x { background: var(--g-a); }
+    html.glass .sheet-backdrop, html.glass .ask-back { background: var(--backdrop); }
   </style>
 </head>
 <body>

@@ -1450,7 +1450,8 @@
     /* Zaxira nusxa */
     .bk-text { font-size: 13px; color: var(--muted); line-height: 1.5; margin: 0 0 8px; }
     .bk-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
-    .bk-row .btn { height: 44px; padding: 0 8px; }
+    .bk-row .btn { height: 44px; padding: 0 8px; gap: 8px; }
+    .bk-row .btn svg { width: 18px; height: 18px; flex: 0 0 auto; }
     .surah-loading { position: fixed; inset: 0; display: grid; place-items: center; z-index: 400; background: var(--bg); color: var(--muted); font-size: 15px; text-align: center; padding: 24px; }
     .surah-loading .btn { margin-top: 14px; }
     .arabic.tj { font-family: "Amiri Quran Local", "Amiri Quran", "Amiri", "KFGQPC Uthmanic Script HAFS", "Geeza Pro", serif; line-height: 2.3; }
@@ -1592,6 +1593,19 @@
     html.glass .resume { background: var(--glass-active); box-shadow: var(--glass-edge); }
     html.glass .pr-opt.ok { background: var(--glass-active); border-color: var(--accent); }
     html.glass .pr-opt.bad { background: rgba(192, 57, 43, 0.12); border-color: #c0392b; }
+  
+    /* ===== Yagona shaffoflik: barcha oynalar (kartalar, panellar, pastdan chiqadigan oynalar, pleyer,
+       tugmalar, menyular, so'rov oynasi) bir xil darajada shaffof — --g-a va --g-blur orqali ===== */
+    html.glass, html.glass[data-theme="dark"] {
+      --glass-card: var(--g-a); --glass-strong: var(--g-a); --glass-sheet: var(--g-a); --glass-player: var(--g-a);
+      --backdrop: rgba(0, 0, 0, 0.22);
+    }
+    html.glass { --g-a: rgba(255, 255, 255, 0.24); --g-blur: blur(16px) saturate(180%); --glass-active: rgba(150, 215, 190, 0.32); }
+    html.glass[data-theme="dark"] { --g-a: rgba(26, 38, 34, 0.32); --glass-active: rgba(40, 110, 86, 0.34); }
+    html.glass .section-header, html.glass .panel, html.glass .sheet, html.glass .sticky-player,
+    html.glass .rep-toast, html.glass .top-fab, html.glass .part-menu { -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur); }
+    html.glass .top-fab, html.glass[data-theme="dark"] .top-fab,
+    html.glass .part-menu, html.glass[data-theme="dark"] .part-menu { background: var(--g-a); }
   </style>
 </head>
 <body>
@@ -1913,8 +1927,8 @@
         <p class="bk-text">Yodlangan oyatlar, ⭐ belgilar, takrorlash jadvali, statistika, sozlamalar va namoz qaydlari bitta faylga saqlanadi. Telefon almashsa yoki ma’lumot o‘chib ketsa — shu fayldan tiklaysiz.</p>
         <small class="st-free" id="bkLast">Hali zaxira olinmagan</small>
         <div class="bk-row">
-          <button class="btn btn-primary" id="bkExport" type="button">📤 Saqlab olish</button>
-          <button class="btn btn-soft" id="bkImport" type="button">📥 Fayldan tiklash</button>
+          <button class="btn btn-primary" id="bkExport" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10.5"/><path d="M7.5 10l4.5 4.5 4.5-4.5"/><path d="M4.5 15.5v2.5a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-2.5"/></svg>Saqlab olish</button>
+          <button class="btn btn-soft" id="bkImport" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4.5V9h4.5"/><path d="M12 8v4.2l2.8 1.8"/></svg>Fayldan tiklash</button>
         </div>
         <input type="file" id="bkFile" accept=".json,application/json,text/plain" hidden />
       </div>
