@@ -4722,9 +4722,13 @@
             if (m.actualBoundingBoxAscent > a) a = m.actualBoundingBoxAscent;
           }));
           d /= fs; a /= fs;
-          const GAP = 0.07, H = Math.max(3 / fs, 0.11);
-          const L = Math.max(cssL, d + GAP + H + a + 0.06);
-          const top = b3 + (L - 3) / 2 + d + GAP;
+          // GAP ≈ 6–7px (30px harfda): kasra/tanvin bilan chiziq orasida aniq bo'shliq qoladi
+          const GAP = 0.22, H = Math.max(3 / fs, 0.11);
+          const base = b3 + (cssL - 3) / 2;                   // CSS qator oralig'ida tayanch chiziq (yuqoridan)
+          const oldRel = cssL + 0.2 - H - base;               // avvalgi chiziq o'rni — undan yuqoriga chiqmaydi
+          const rel = Math.max(d + GAP, oldRel);              // chiziq tepasi tayanch chiziqdan pastda
+          const L = Math.max(cssL, rel + H + a + 0.08);
+          const top = b3 + (L - 3) / 2 + rel;
           const over = Math.max(0, top + H - L);
           boxes.forEach(b => {
             b.style.lineHeight = L.toFixed(3);
