@@ -600,7 +600,8 @@
     body.tp-open #tpSheet { box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.25); }
     #tpSheet.editing .sheet-body { padding-bottom: 14px; }
     .tl { display: flex; flex-direction: column; gap: 8px; }
-    .tl-i { border: 1px solid var(--border); border-radius: 16px; padding: 12px 10px 12px 14px; background: var(--card); display: flex; gap: 6px; align-items: center; }
+    .tl-i { border: 1px solid var(--border); border-radius: 16px; padding: 12px 10px 12px 14px; background: var(--card); display: flex; gap: 6px; align-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform 0.1s ease; }
+    .tl-i:active:not(:has(button:active)) { transform: scale(0.985); }
     .tl-i.cur { border-color: var(--accent); background: var(--accent-soft); }
     .tl-i .t { flex: 1; min-width: 0; }
     .tl-i .t > b { font-size: 15.5px; display: block; }
@@ -1793,8 +1794,10 @@
     }
     tpBody.addEventListener("input", e => { if (e.target.id === "tpName" && tpDraft) tpDraft.name = e.target.value; });
     tpBody.addEventListener("click", e => {
-      const b = e.target.closest("[data-act], [data-n]");
-      if (!b) return;
+      let b = e.target.closest("[data-act], [data-n]");
+      // to'plam kartasining istalgan joyi bosilsa ham boshlanadi (⋯ va amal tugmalaridan tashqari)
+      if (!b && !tpDraft) { const card = e.target.closest(".tl-i"); if (card) b = card.querySelector('[data-act="go"]'); }
+      if (!b || b.disabled) return;
       const act = b.dataset.act, st = tpBody.scrollTop;
       if (!tpDraft) {
         const id = (b.closest("[data-id]") || {}).dataset?.id, s = id ? getSet(id) : null;
