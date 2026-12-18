@@ -1864,7 +1864,8 @@
       sw.classList.toggle("drag", !anim);
       c.style.transform = x ? `translateX(${x}px)` : "";
       // shaffof karta ortidan tugmalar ko'rinmasin — faqat ochilgan qismi ko'rinadi
-      sw.style.clipPath = `inset(0 0 0 ${Math.max(0, sw.offsetWidth + Math.min(0, x))}px)`;
+      // ochilgan qismning chap burchaklari ham o'ngdagidek yumaloq
+      sw.style.clipPath = `inset(0 0 0 ${Math.max(0, sw.offsetWidth + Math.min(0, x))}px round 16px)`;
       if (x) w.classList.add("sw");
     }
     function tlClose(now) {
