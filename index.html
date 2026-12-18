@@ -492,7 +492,7 @@
       line-height: 2.15;
       text-align: right;
       direction: rtl;
-      margin: 6px 0 10px;
+      margin: 6px 0 calc(10px + var(--ul-over, 0em));
       color: var(--arabic);
     }
 
@@ -514,7 +514,8 @@
       position: absolute;
       right: 0;
       left: 0;
-      bottom: -0.2em;
+      /* --ul-top: fitArabic() shriftga qarab hisoblaydi — chiziq harflarning eng pastki nuqtasidan pastda turadi */
+      top: var(--ul-top, calc(100% + 0.2em - max(3px, 0.11em)));
       height: max(3px, 0.11em);
       border-radius: 99px;
       background: linear-gradient(to left, var(--accent) var(--wp, 0%), var(--wtrack) var(--wp, 0%));
@@ -4684,9 +4685,59 @@
             box.innerHTML = box.dataset.plain; box.classList.remove("tj");
           }
         });
+        if (typeof fitArabic === "function") fitArabic();
       }
       $("tajvidCb").addEventListener("change", (e) => { settings.tajvid = e.target.checked; saveSettings(); applyTajvid(); });
       applyTajvid();
+
+      // ---------- So'z ostidagi yuruvchi chiziq o'rni ----------
+      // Chiziq harflarning pastki qismiga (kasra, tanvin, mim/ro dumi) tegmasligi va keyingi qatordagi
+      // harflarga yopishmasligi uchun: sahifadagi so'zlarning haqiqiy shrift o'lchamlari olinib,
+      // chiziq eng pastki nuqtadan pastga qo'yiladi, kerak bo'lsa qator oralig'i kattalashtiriladi.
+      function fitArabic() {
+        const ulCtx = fitArabic.ctx || (fitArabic.ctx = document.createElement("canvas").getContext("2d"));
+        const groups = new Map();
+        document.querySelectorAll(".verse-card .arabic").forEach(b => {
+          const k = b.className;
+          if (!groups.has(k)) groups.set(k, []);
+          groups.get(k).push(b);
+        });
+        groups.forEach((boxes, cls) => {
+          const probe = document.createElement("div");
+          probe.className = cls;
+          probe.style.cssText = "position:absolute;left:0;top:0;visibility:hidden;pointer-events:none";
+          probe.innerHTML = '<span class="arabic-word">\u0628<i style="display:inline-block;width:0;height:0"></i></span>';
+          document.body.appendChild(probe);
+          const word = probe.firstChild, cs = getComputedStyle(word), fs = parseFloat(cs.fontSize);
+          const cssL = parseFloat(getComputedStyle(probe).lineHeight) / fs;
+          probe.style.lineHeight = "3";
+          const b3 = (word.lastChild.getBoundingClientRect().top - word.getBoundingClientRect().top) / fs;
+          ulCtx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+          probe.remove();
+          if (!fs || !isFinite(b3)) return;
+          let d = 0, a = 0;
+          boxes.forEach(b => b.querySelectorAll(".arabic-word").forEach(w => {
+            const m = ulCtx.measureText(w.textContent);
+            if (m.actualBoundingBoxDescent > d) d = m.actualBoundingBoxDescent;
+            if (m.actualBoundingBoxAscent > a) a = m.actualBoundingBoxAscent;
+          }));
+          d /= fs; a /= fs;
+          const GAP = 0.07, H = Math.max(3 / fs, 0.11);
+          const L = Math.max(cssL, d + GAP + H + a + 0.06);
+          const top = b3 + (L - 3) / 2 + d + GAP;
+          const over = Math.max(0, top + H - L);
+          boxes.forEach(b => {
+            b.style.lineHeight = L.toFixed(3);
+            b.style.setProperty("--ul-top", top.toFixed(3) + "em");
+            b.style.setProperty("--ul-over", over.toFixed(3) + "em");
+          });
+        });
+      }
+      fitArabic();
+      if (document.fonts) {
+        document.fonts.ready.then(fitArabic);
+        document.fonts.addEventListener && document.fonts.addEventListener("loadingdone", fitArabic);
+      }
 
 
       // ---------- Zaxira nusxa: saqlab olish / fayldan tiklash ----------
