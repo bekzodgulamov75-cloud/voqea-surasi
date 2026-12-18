@@ -448,8 +448,10 @@
     html.glass .field input, html.glass .field textarea { background: var(--glass-strong); border-color: var(--glass-border); }
     .dhikr-ar { font-family: "Amiri Quran", "Amiri", "Scheherazade New", "Geeza Pro", "Traditional Arabic", serif; font-size: 30px; line-height: 1.7; direction: rtl; margin-top: 6px; }
     .dhikr-ar.long { font-size: 23px; line-height: 1.8; }
+    .dhikr-ar.xlong { font-size: 19px; line-height: 1.85; }
     .dhikr-tr { font-size: 17px; font-weight: 750; color: var(--accent); line-height: 1.35; margin: 2px 0 3px; }
     .dhikr-tr[hidden] { display: none; }
+    .dhikr-tr.long { font-size: 14.5px; font-weight: 650; line-height: 1.45; }
     .dhikr-uz { font-size: 13.5px; color: var(--muted); margin-bottom: 6px; }
     .dhikr-uz:empty { display: none; }
     .tap {
@@ -1341,18 +1343,22 @@
       ["Subhanalloh", "سُبْحَانَ ٱللَّٰهِ", "Alloh barcha nuqsonlardan pokdir", "Subhanalloh"],
       ["Alhamdulillah", "ٱلْحَمْدُ لِلَّٰهِ", "Barcha hamdlar Allohga xosdir", "Alhamdu lillah"],
       ["Allohu akbar", "ٱللَّٰهُ أَكْبَرُ", "Alloh eng buyukdir", "Allohu akbar"],
-      ["La ilaha illalloh", "لَا إِلَٰهَ إِلَّا ٱللَّٰهُ", "Allohdan o‘zga iloh yo‘q", "La ilaha illalloh"],
-      ["Astag‘firulloh", "أَسْتَغْفِرُ ٱللَّٰهَ", "Allohdan mag‘firat so‘rayman", "Astag‘firulloh"],
-      ["Salovat", "ٱللَّٰهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ", "Allohim, Muhammadga salovot yo‘lla", "Allohumma solli ‘ala Muhammad"],
-      ["Subhanallohi va bihamdihi", "سُبْحَانَ ٱللَّٰهِ وَبِحَمْدِهِ", "Allohni Unga hamd aytib poklayman", "Subhanallohi va bihamdihi"],
-      ["Subhanallohil azim", "سُبْحَانَ ٱللَّٰهِ ٱلْعَظِيمِ", "Ulug‘ Alloh barcha nuqsonlardan pokdir", "Subhanallohil ‘azim"],
-      ["La havla va la quvvata", "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِٱللَّٰهِ", "Kuch va quvvat faqat Alloh bilandir", "La havla va la quvvata illa billah"],
-      ["Hasbunalloh", "حَسْبُنَا ٱللَّٰهُ وَنِعْمَ ٱلْوَكِيلُ", "Alloh bizga kifoya, U naqadar yaxshi vakildir", "Hasbunallohu va ni’mal vakil"],
-      ["Istig‘for", "أَسْتَغْفِرُ ٱللَّٰهَ ٱلْعَظِيمَ وَأَتُوبُ إِلَيْهِ", "Ulug‘ Allohdan mag‘firat so‘rayman va Unga tavba qilaman", "Astag‘firullohal ‘azima va atubu ilayh"],
-      ["Kalimai tayyiba", "لَا إِلَٰهَ إِلَّا ٱللَّٰهُ مُحَمَّدٌ رَسُولُ ٱللَّٰهِ", "Allohdan o‘zga iloh yo‘q, Muhammad Allohning Rasulidir", "La ilaha illallohu Muhammadur Rasululloh"],
-      ["Kalimai tavhid", "لَا إِلَٰهَ إِلَّا ٱللَّٰهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ ٱلْمُلْكُ وَلَهُ ٱلْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ", "Allohdan o‘zga iloh yo‘q, U yagona, sherigi yo‘q. Mulk Uniki, hamd Unga xos va U har narsaga qodirdir", "La ilaha illallohu vahdahu la sharika lah, lahul mulku va lahul hamdu va huva ‘ala kulli shay’in qodir"],
-      ["Yunus duosi", "لَا إِلَٰهَ إِلَّا أَنتَ سُبْحَانَكَ إِنِّي كُنتُ مِنَ ٱلظَّٰلِمِينَ", "Sendan o‘zga iloh yo‘q, Sen poksan, men zolimlardan bo‘ldim", "La ilaha illa anta subhanaka inni kuntu minaz-zolimin"],
-      ["Robbig‘fir li", "رَبِّ ٱغْفِرْ لِي", "Robbim, meni kechirgin", "Robbig‘fir li"]
+      ["Kalimai tavhid", "لَا إِلَٰهَ إِلَّا ٱللَّٰهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ ٱلْمُلْكُ وَلَهُ ٱلْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ", "Allohdan o‘zga iloh yo‘q, U yagona, sherigi yo‘q. Mulk Uniki, hamd Unga xos va U har narsaga qodirdir", "La ilaha illallohu vahdahu la shariyka lah, lahul mulku va lahul hamdu va huva ‘ala kulli shay’in qodiyr"],
+      ["Salovat", "ٱللَّٰهُمَّ صَلِّ عَلَىٰ سَيِّدِنَا وَنَبِيِّنَا مُحَمَّدٍ", "Allohim, sayyidimiz va Payg‘ambarimiz Muhammadga salovot yo‘lla", "Allohumma solli ‘ala sayyidina va nabiyyina Muhammad"],
+      ["La havla va la quvvata", "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِٱللَّٰهِ ٱلْعَلِيِّ ٱلْعَظِيمِ", "Kuch va quvvat faqat Oliy va Ulug‘ Alloh bilandir", "La havla va la quvvata illa billahil ‘aliyyil ‘aziym"],
+      ["Hasbunalloh", "حَسْبُنَا ٱللَّٰهُ وَنِعْمَ ٱلْوَكِيلُ", "Alloh bizga kifoya, U naqadar yaxshi vakildir", "Hasbunallohu va ni‘mal vakil"],
+      ["Subhanallohi va bihamdihi", "سُبْحَانَ ٱللَّٰهِ وَبِحَمْدِهِ، سُبْحَانَ ٱللَّٰهِ ٱلْعَظِيمِ", "Allohni Unga hamd aytib poklayman, Ulug‘ Alloh barcha nuqsonlardan pokdir", "Subhanallohi va bihamdihi, subhanallohil ‘aziym"],
+      ["Istig‘for", "أَسْتَغْفِرُ ٱللَّٰهَ ٱلْعَظِيمَ وَأَتُوبُ إِلَيْهِ", "Ulug‘ Allohdan mag‘firat so‘rayman va Unga tavba qilaman", "Astag‘firullohal ‘aziyma va atubu ilayh"],
+      ["Yunus duosi", "لَا إِلَٰهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ ٱلظَّالِمِينَ", "Sendan o‘zga iloh yo‘q, Sen poksan, men zolimlardan bo‘ldim", "La ilaha illa anta subhanaka inniy kuntu minaz-zolimiyn"],
+      ["Malikul Haqqul Mubin", "لَا إِلَٰهَ إِلَّا ٱللَّٰهُ ٱلْمَلِكُ ٱلْحَقُّ ٱلْمُبِينُ، مُحَمَّدٌ رَسُولُ ٱللَّٰهِ صَادِقُ ٱلْوَعْدِ ٱلْأَمِينُ", "Allohdan o‘zga iloh yo‘q, U haq va ochiq-oydin Podshohdir. Muhammad Allohning Rasuli, va’dasiga sodiq, ishonchli zotdir", "La ilaha illallohul Malikul Haqqul Mubin, Muhammadur Rasululloh, sodiqul va‘dil amin"],
+      ["Allohumma lakal hamdu", "ٱللَّٰهُمَّ لَكَ ٱلْحَمْدُ كَمَا يَنْبَغِي لِجَلَالِ وَجْهِكَ وَعَظِيمِ سُلْطَانِكَ", "Allohim, Senga yuzingning ulug‘ligiga va saltanatingning buyukligiga loyiq hamd bo‘lsin", "Allohumma lakal hamdu kama yanbag‘iy li-jalali vajhika va ‘aziymi sultonik"],
+      ["Sulaymon duosi", "رَبِّ ٱغْفِرْ لِي وَهَبْ لِي مُلْكًا لَا يَنْبَغِي لِأَحَدٍ مِنْ بَعْدِي إِنَّكَ أَنْتَ ٱلْوَهَّابُ", "Robbim, meni kechirgin va menga mendan keyin hech kimga nasib qilmaydigan mulk ato etgin. Albatta, Sen O‘zing Vahhobsan (ko‘p ato qiluvchisan)", "Robbig‘fir liy va hab liy mulkan la yanbag‘iy li-ahadin min ba‘diy, innaka antal-Vahhob"],
+      ["Muso duosi", "رَبِّ إِنِّي لِمَا أَنْزَلْتَ إِلَيَّ مِنْ خَيْرٍ فَقِيرٌ", "Robbim, men Sen menga tushiradigan har qanday yaxshilikka muhtojman", "Robbi inniy lima anzalta ilayya min xoyrin faqiyr"],
+      ["Ismi a’zam duosi", "ٱللَّٰهُمَّ إِنِّي أَسْأَلُكَ بِأَنِّي أَشْهَدُ أَنَّكَ أَنْتَ ٱللَّٰهُ لَا إِلَٰهَ إِلَّا أَنْتَ ٱلْأَحَدُ ٱلصَّمَدُ ٱلَّذِي لَمْ يَلِدْ وَلَمْ يُولَدْ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ", "Allohim, Sendan so‘rayman, chunki guvohlik beramanki, Sen Allohsan, Sendan o‘zga iloh yo‘q. Sen Yagona, Behojatsan, tug‘magansan va tug‘ilmagansan, hech kim Senga teng emas", "Allohumma inniy as’aluka bi-anniy ashhadu annaka Antallohu, la ilaha illa Antal-Ahadus-Somadullaziy lam yalid va lam yulad va lam yakun lahu kufuvan ahad"],
+      ["Salovati Tunjiyna", "ٱللَّٰهُمَّ صَلِّ عَلَىٰ سَيِّدِنَا مُحَمَّدٍ صَلَاةً تُنْجِينَا بِهَا مِنْ جَمِيعِ ٱلْأَهْوَالِ وَٱلْآفَاتِ، وَتَقْضِي لَنَا بِهَا جَمِيعَ ٱلْحَاجَاتِ، وَتُطَهِّرُنَا بِهَا مِنْ جَمِيعِ ٱلسَّيِّئَاتِ، وَتَرْفَعُنَا بِهَا عِنْدَكَ أَعْلَى ٱلدَّرَجَاتِ، وَتُبَلِّغُنَا بِهَا أَقْصَى ٱلْغَايَاتِ مِنْ جَمِيعِ ٱلْخَيْرَاتِ فِي ٱلْحَيَاةِ وَبَعْدَ ٱلْمَمَاتِ، وَعَلَىٰ آلِهِ وَصَحْبِهِ وَسَلِّمْ تَسْلِيمًا كَثِيرًا", "Allohim, sayyidimiz Muhammadga shunday salovot yo‘llaginki, u sababli bizni barcha dahshat va ofatlardan qutqargin, barcha hojatlarimizni ravo qilgin, barcha gunohlardan poklagin, huzuringda eng oliy darajalarga ko‘targin, hayotda ham, o‘limdan keyin ham barcha yaxshiliklarning eng oliy chegarasiga yetkazgin. Uning oila a’zolari va sahobalariga ham salovot va ko‘p salom yo‘llagin", "Allohumma solli ‘ala sayyidina Muhammadin solatan tunjiyna biha min jamiy‘il ahvali val ofat, va taqziy lana biha jamiy‘al hojat, va tutahhiruna biha min jamiy‘is sayyi’at, va tarfa‘una biha ‘indaka a‘lad-darajat, va tuballig‘una biha aqsol g‘oyati min jamiy‘il xoyroti fil hayati va ba‘dal mamat, va ‘ala olihi va sohbihi va sallim tasliyman kasiyro"],
+      ["Hidoyat duosi", "ٱللَّٰهُمَّ إِنِّي أَسْأَلُكَ ٱلْهُدَىٰ وَٱلتُّقَىٰ وَٱلْعَفَافَ وَٱلْغِنَىٰ", "Allohim, Sendan hidoyat, taqvo, iffat va behojatlik so‘rayman", "Allohumma inniy as’alukal-huda vat-tuqo val-‘afafa val-g‘ina"],
+      ["Ilm va rizq duosi", "ٱللَّٰهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا طَيِّبًا، وَعَمَلًا مُتَقَبَّلًا", "Allohim, Sendan foydali ilm, pok rizq va qabul bo‘ladigan amal so‘rayman", "Allohumma inniy as’aluka ‘ilman nafi‘an, va rizqan toyyiban, va ‘amalan mutaqobbalan"],
+      ["G‘am va qarzdan panoh", "ٱللَّٰهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ ٱلْهَمِّ وَٱلْحَزَنِ، وَأَعُوذُ بِكَ مِنَ ٱلْعَجْزِ وَٱلْكَسَلِ، وَأَعُوذُ بِكَ مِنَ ٱلْجُبْنِ وَٱلْبُخْلِ، وَأَعُوذُ بِكَ مِنْ غَلَبَةِ ٱلدَّيْنِ وَقَهْرِ ٱلرِّجَالِ", "Allohim, Sendan g‘am va qayg‘udan, ojizlik va dangasalikdan, qo‘rqoqlik va baxillikdan, qarz bosib ketishidan va odamlar zo‘ravonligidan panoh so‘rayman", "Allohumma inniy a‘uzu bika minal-hammi val-hazan, va a‘uzu bika minal-‘ajzi val-kasal, va a‘uzu bika minal-jubni val-buxl, va a‘uzu bika min g‘alabatid-dayni va qahrir-rijol"]
     ];
     const T_KEY = "tasbeh";
     const ts = Object.assign(
@@ -1397,6 +1403,35 @@
     const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     const allDhikrs = () => DHIKRS.concat(ts.custom.map(c => [c.name, c.ar || "", c.uz || "", c.tr || ""]));
     const isCustom = i => i >= DHIKRS.length;
+    // Zikrlar ro'yxati yangilandi (dv 2): eski tayyor zikrlarning hisobi va tarixi yangi o'rinlariga ko'chiriladi.
+    // Ro'yxatdan olingan zikrlarning tarixi nomi bilan saqlanadi ("o:nomi"), statistikada yo'qolmaydi.
+    if (ts.dv !== 2) {
+      const OLD = ["Subhanalloh", "Alhamdulillah", "Allohu akbar", "La ilaha illalloh", "Astag‘firulloh", "Salovat", "Subhanallohi va bihamdihi", "Subhanallohil azim", "La havla va la quvvata", "Hasbunalloh", "Istig‘for", "Kalimai tayyiba", "Kalimai tavhid", "Yunus duosi", "Robbig‘fir li"];
+      const MAP = [0, 1, 2, -1, 8, 4, 7, 7, 5, 6, 8, -1, 3, 9, -1];
+      const oldNb = ts.nb || 6;
+      const mapKey = k => {
+        const m = /^b(\d+)$/.exec(k);
+        if (!m || +m[1] >= oldNb) return k;
+        const n = MAP[+m[1]];
+        return n === undefined ? k : (n < 0 ? "o:" + OLD[+m[1]] : "b" + n);
+      };
+      const nc = {};
+      Object.entries(ts.counts).forEach(([k, n]) => { const nk = mapKey(k); if (nk.startsWith("o:")) return; nc[nk] = Math.max(nc[nk] || 0, n); });
+      ts.counts = nc;
+      Object.keys(ts.hist).forEach(day => {
+        const nd = {};
+        Object.entries(ts.hist[day]).forEach(([k, n]) => { const nk = mapKey(k); nd[nk] = (nd[nk] || 0) + n; });
+        ts.hist[day] = nd;
+      });
+      if (ts.d < oldNb) {
+        const n = MAP[ts.d];
+        ts.d = n === undefined || n < 0 ? 0 : n;
+        if (!ts.after) ts.count = ts.counts["b" + ts.d] || 0;
+      }
+      ts.dv = 2;
+      ts.nb = ts.nb || 6;
+      ts.nbFix = true;
+    }
     // tayyor zikrlar soni o'zgarsa, tanlangan o'z zikri boshqasiga almashib qolmasin
     const prevNb = ts.nb || 6;
     if (prevNb !== DHIKRS.length && ts.d >= prevNb) ts.d += DHIKRS.length - prevNb;
@@ -1426,7 +1461,7 @@
       dedup = true;
     }
     if (ts.d >= allDhikrs().length) ts.d = 0;
-    if (ts.nb !== DHIKRS.length || dedup) { ts.nb = DHIKRS.length; tSave(); }
+    if (ts.nb !== DHIKRS.length || dedup || ts.nbFix) { delete ts.nbFix; ts.nb = DHIKRS.length; tSave(); }
     // statistika yangi qo'shilganda bugungi hisob yo'qolmasin
     if (!Object.keys(ts.hist).length && ts.today > 0 && ts.day === todayKey()) { ts.hist[hKey()] = { [ckey(ts.d)]: ts.today }; tSave(); }
     function renderChips() {
@@ -1474,10 +1509,12 @@
       const ar = el("dhikrAr");
       ar.classList.toggle("latin", !dz[1]);
       ar.classList.toggle("long", !!dz[1] && dz[1].length > 45);
+      ar.classList.toggle("xlong", !!dz[1] && dz[1].length > 150);
       ar.textContent = dz[1] || dz[0];
       // o'qilishi: arabchasi bo'lsa — o'qilishi yoki nomi; arabchasi yo'q bo'lsa nomi katta yozilgan, takrorlanmaydi
       const tr = dz[1] ? (dz[3] || dz[0]) : (dz[3] && dz[3] !== dz[0] ? dz[3] : "");
       el("dhikrTr").textContent = tr;
+      el("dhikrTr").classList.toggle("long", tr.length > 90);
       el("dhikrTr").hidden = !tr;
       el("dhikrUz").textContent = ts.after && ts.finished ? "Tasbeh tugadi — Alloh qabul qilsin! Qayta boshlash uchun bosing."
         : dz[2] || (dz[1] ? "" : "O‘z zikringiz");
@@ -1615,6 +1652,7 @@
     // ---- Zikr statistikasi
     function dhikrName(k) {
       if (k[0] === "b") { const d = DHIKRS[+k.slice(1)]; return d ? d[0] : "—"; }
+      if (k.startsWith("o:")) return k.slice(2);
       const c = ts.custom.find(x => x.id === k);
       return c ? c.name : "O‘chirilgan zikr";
     }
