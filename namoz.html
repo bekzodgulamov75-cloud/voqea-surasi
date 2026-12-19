@@ -902,8 +902,13 @@
       #view-times > #logPanel { grid-column: 3; grid-row: 1 / span 2; margin-top: 0; }
       #view-times > #adjPanel { grid-column: 1; grid-row: 2; margin-top: 12px; }
       #view-times > #monthPanel { grid-column: 2; grid-row: 2; margin-top: 12px; }
-      #view-times > #adjPanel[open] { grid-column: 1 / 3; }
-      #view-times > #adjPanel[open] ~ #monthPanel { grid-column: 1 / 3; grid-row: 3; }
+      /* «Daqiqalarni to'g'rilash» ochilganda butun kenglikda, 6 namoz 3 ustunda; ustidagi ikki karta bir xil balandlikda */
+      #view-times:has(#adjPanel[open]) > #logPanel { grid-row: 1; }
+      #view-times:has(#adjPanel[open]) > section.panel:first-child { align-self: stretch; }
+      #view-times:has(#adjPanel[open]) > section.panel:first-child .times li { padding-top: 13px; padding-bottom: 13px; }
+      #view-times > #adjPanel[open] { grid-column: 1 / -1; grid-row: 2; }
+      #adjPanel[open] .adj-grid { grid-template-columns: repeat(3, minmax(0, 1fr) auto); column-gap: 28px; }
+      #view-times > #adjPanel[open] ~ #monthPanel { grid-column: 1 / -1; grid-row: 3; }
       #view-times > #monthPanel[open] { grid-column: 1 / -1; grid-row: 3; }
       #view-times > #adjPanel[open] ~ #monthPanel[open] { grid-column: 1 / -1; }
       #view-times > .note { grid-row: 4; }
