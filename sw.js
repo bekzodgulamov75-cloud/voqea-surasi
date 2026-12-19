@@ -1,4 +1,4 @@
-const STATIC_CACHE = "voqea-pwa-static-v100";
+const STATIC_CACHE = "voqea-pwa-static-v101";
 const DATA_CACHE = "oqi-sura-data-v1"; // ochilgan suralar matni: versiya yangilansa ham saqlanib qoladi
 const AUDIO_CACHE = "voqea-pwa-audio-v5"; // nomi o'zgarmasin: yuklangan audiolar saqlanib qoladi
 const CORE_ASSETS = [
@@ -6,10 +6,10 @@ const CORE_ASSETS = [
   "./index.html",
   "./namoz.html",
   "./manifest.json",
-  "./oqi-icon.svg",
-  "./oqi-192.png",
-  "./oqi-512.png",
-  "./oqi-180.png",
+  "./oqi-g2-icon.svg",
+  "./oqi-g2-192.png",
+  "./oqi-g2-512.png",
+  "./oqi-g2-180.png",
   "./tajvid-56.json",
   "./fonts/amiri-quran.woff2",
   "./dialog.js"
