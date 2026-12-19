@@ -960,6 +960,31 @@
       #view-ramazon > #qzPanel { margin-top: 12px; }
       #view-ramazon > .note { margin-top: 8px; }
     }
+    /* Baland keng ekran (iPad Pro tik): Vaqtlar, Qibla, Tasbeh ekranni oxirigacha to'ldiradi — pastda bo'sh joy qolmaydi */
+    @media (min-width: 960px) and (min-height: 1200px) {
+      .view:not([hidden]) { min-height: calc(100dvh - 376px - env(safe-area-inset-top)); }
+      #view-times:not([hidden]) { grid-template-rows: 1fr auto auto auto; }
+      #view-times > section.panel:first-child, #view-times > #logPanel { align-self: stretch; display: flex; flex-direction: column; }
+      #view-times > section.panel:first-child .times { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; }
+      #view-times > section.panel:first-child .times li { padding-top: 20px; padding-bottom: 20px; border: 1px solid var(--border); border-radius: 18px; background: color-mix(in srgb, var(--text) 2%, transparent); }
+      #view-times > section.panel:first-child .times li + li { margin-top: 0; }
+      #view-times > section.panel:first-child .times li.current { border-color: var(--accent); background: var(--accent-soft); }
+      #view-times .times .t-name { font-size: 19px; }
+      #view-times .times .t-time { font-size: 24px; }
+      #view-times .times .t-icon { width: 46px; height: 46px; }
+      #logPanel #logWeekGrid { flex: 1; align-content: space-evenly; }
+      #logWeekGrid > i { width: 32px; height: 32px; }
+      #logWeekGrid .lw-n { font-size: 13px; }
+      #logPanel .log-hint { margin-top: auto; }
+      #view-qibla:not([hidden]) { display: flex; flex-direction: column; }
+      #view-qibla > .panel.qibla { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 18px; }
+      #view-qibla > .panel.qibla > .compass-wrap { width: min(500px, 100%); margin: 0 auto; }
+      #view-tasbeh:not([hidden]) { grid-template-rows: auto 1fr auto; }
+      #view-tasbeh > .panel.tasbeh { grid-row: 1 / span 3; align-self: stretch; display: flex; flex-direction: column; justify-content: space-between; }
+      #view-tasbeh .tap { width: min(380px, 90%); }
+      #view-tasbeh .tap-count { font-size: 92px; }
+      #view-tasbeh > #tNote { grid-column: 2; grid-row: 3; margin: 12px 0 0; font-size: 12.5px; }
+    }
   </style>
 </head>
 <body>
@@ -2391,9 +2416,12 @@
     function renderTpPanel() {
       const list = el("tpList");
       if (!list) return;
-      list.innerHTML = ts.sets.map(s => {
-        const has = setItems(s).length > 0;
-        return `<div class="tl-w" data-id="${s.id}"><div class="tl-i${ts.run === s.id ? " cur" : ""}${has ? "" : " empty"}" data-act="go" role="button" tabindex="0" aria-label="${esc(s.name)} — boshlash"><div class="t"><b>${esc(s.name)}${s.fixed ? "<em>TAYYOR</em>" : ""}</b><small>${tpSummary(s)} · jami ${tpTotal(setItems(s))}</small>${progNote(s)}</div></div></div>`;
+      // tepada tayyor to'plamlar: «Namozdan keyin» va «Allohning 99 ismi», keyin foydalanuvchiniki
+      list.innerHTML = [AFTER_SET, asmaSet("asma"), ...ts.sets].map(s => {
+        const its = setItems(s), has = its.length > 0, asma = s.id === "asma";
+        const name = asma ? "Allohning 99 ismi" : s.name;
+        const sum = asma ? `99 ism ketma-ket · ${its.every(it => it.n === its[0].n) ? `har biri ${its[0].n} marta` : "har biri o‘z sonida"}` : tpSummary(s);
+        return `<div class="tl-w" data-id="${s.id}"><div class="tl-i${ts.run === s.id ? " cur" : ""}${has ? "" : " empty"}" data-act="go" role="button" tabindex="0" aria-label="${esc(name)} — boshlash"><div class="t"><b>${esc(name)}${s.fixed ? "<em>TAYYOR</em>" : ""}</b><small>${sum} · jami ${tpTotal(its)}</small>${progNote(s)}</div></div></div>`;
       }).join("");
     }
     function tpPanelGo(e) {
