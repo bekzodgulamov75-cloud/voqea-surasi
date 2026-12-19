@@ -1541,21 +1541,29 @@
     @media (prefers-reduced-motion: reduce) { .rc-st.t { animation: none; } }
     .rc-moon { position: absolute; right: 20px; top: 78px; width: 48px; height: 48px; border-radius: 50%; box-shadow: -12px 5px 0 0 #f6d98a; transform: rotate(-20deg); filter: drop-shadow(0 0 12px rgba(246, 217, 138, 0.55)); pointer-events: none; }
     .rc-lan { position: absolute; top: 0; pointer-events: none; }
-    .rc-ar { position: relative; font-family: "Amiri Quran Local", "Amiri Quran", "Amiri", "Geeza Pro", serif; font-size: 22px; line-height: 1.2; color: #f6d98a; text-shadow: 0 0 14px rgba(246, 217, 138, 0.45); margin: -2px 0 10px; }
-    .rc-k { position: relative; font-size: 12px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: rgba(255, 255, 255, 0.75); }
-    .rc-l { position: relative; font-size: 13px; font-weight: 600; letter-spacing: 0.3px; color: rgba(255, 255, 255, 0.78); margin-top: 8px; }
+    .rc-ar { position: relative; font-family: "Amiri Quran Local", "Amiri Quran", "Amiri", "Geeza Pro", serif; font-size: 22px; line-height: 1.2; color: #f6d98a; text-shadow: 0 0 14px rgba(246, 217, 138, 0.45); display: inline-block; vertical-align: middle; margin: -4px 10px 2px 0; }
+    /* «Ochish» tugmasi uchun joy: sarlavha arabcha yozuv yonida, saharlik/iftorlik bir qatorda — karta balandligi avvalgidek */
+    .rc-k { display: inline-block; vertical-align: middle; position: relative; font-size: 12px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: rgba(255, 255, 255, 0.75); }
+    .rc-l { position: relative; font-size: 13px; font-weight: 600; letter-spacing: 0.3px; color: rgba(255, 255, 255, 0.78); margin-top: 4px; }
     .rc-big { position: relative; display: flex; align-items: baseline; gap: 8px; }
     .rc-big b { font-size: 50px; font-weight: 800; line-height: 1.05; letter-spacing: -2px; background: linear-gradient(180deg, #fff, #f6d98a); -webkit-background-clip: text; background-clip: text; color: transparent; }
     .rc-big span { font-size: 17px; font-weight: 700; color: rgba(255, 255, 255, 0.9); }
     .rc-big b.txt { font-size: 32px; letter-spacing: -0.5px; }
     .rc-sub { position: relative; font-size: 13px; color: rgba(255, 255, 255, 0.75); margin-top: 2px; }
     .rc-row { position: relative; display: flex; gap: 8px; margin-top: 12px; }
-    .rc-row div { flex: 1; border-radius: 13px; background: rgba(255, 255, 255, 0.09); border: 1px solid rgba(255, 255, 255, 0.12); padding: 8px 10px; }
-    .rc-row small { display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 650; color: rgba(255, 255, 255, 0.7); }
-    .rc-row small svg { width: 14px; height: 14px; flex: 0 0 auto; }
-    .rc-row b { font-size: 18px; }
+    .rc-row div { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 4px; border-radius: 13px; background: rgba(255, 255, 255, 0.09); border: 1px solid rgba(255, 255, 255, 0.12); padding: 7px 9px; }
+    .rc-row small { display: flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 650; white-space: nowrap; color: rgba(255, 255, 255, 0.7); }
+    .rc-row small svg { display: none; }
+    .rc-row b { font-size: 16px; }
+    @media (max-width: 374px) { .rc-row div { padding: 7px 7px; } .rc-row small { font-size: 9.5px; } .rc-row b { font-size: 15px; } }
     .rc-row .nx { background: rgba(246, 217, 138, 0.16); border-color: rgba(246, 217, 138, 0.45); }
     .rc-row .nx b { color: #f6d98a; }
+    .rc-go { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 11px; height: 42px; border-radius: 12px; background: #f6d98a; color: #173d31; font-size: 14px; font-weight: 800; box-shadow: 0 4px 14px rgba(246, 217, 138, 0.25); }
+    .rc-go svg { width: 16px; height: 16px; }
+    .ram-card.hy .rc-big { margin-top: 0 !important; }
+    .ram-card.hy .rc-big b.txt { font-size: 28px; }
+    .ram-card.hy .rc-sub { margin-top: 0; }
+    .ram-card.hy .rc-go { height: 34px; margin-top: 7px; }
     .rc-dots { position: relative; display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
     .rc-dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, 0.16); }
     .rc-dots i.on { background: #f6d98a; }
@@ -5543,13 +5551,15 @@
             else if (t.maghrib && now < t.maghrib.date) { lab = "Iftorgacha"; at = t.maghrib.date; nx = "i"; }
             else if (idx + 1 < r.days.length) { tt = timesFor(addD(today, 1), st, p); lab = "Ertangi saharlik tugashiga"; at = tt.fajr && tt.fajr.date; nx = "s"; tag = "Ertaga "; }
             const dots = `<div class="rc-dots">${r.days.map((_, i) => `<i class="${i < idx ? "on" : i === idx ? "now" : ""}"></i>`).join("")}</div>`;
-            body = `<div class="rc-k">Ramazonning ${idx + 1}-kuni · ${r.days.length} dan</div>` +
+            body = `<div class="rc-k">Ramazon · ${idx + 1}-kun</div>` +
               (at ? `<div class="rc-l">${lab}</div><div class="rc-big"><b id="rcCount"></b></div>` : `<div class="rc-big" style="margin-top:8px"><b class="txt">Hayit muborak!</b></div>`) +
               `<div class="rc-row">${box("s", tag ? tag + "saharlik" : "Saharlik", tt.fajr, nx === "s")}${box("i", tag ? tag + "iftorlik" : "Iftorlik", tt.maghrib, nx === "i")}</div>` + dots;
             ramAt = at || null;
           }
           ramCard.innerHTML = STARS + `<div class="rc-moon"></div>` + lantern(ramCard.clientWidth ? ramCard.clientWidth - 46 : 300, 18, 22) +
-            lantern(ramCard.clientWidth ? ramCard.clientWidth - 76 : 270, 4, 16) + `<div class="rc-ar" lang="ar">رمضان كريم</div>` + body;
+            lantern(ramCard.clientWidth ? ramCard.clientWidth - 76 : 270, 4, 16) + `<div class="rc-ar" lang="ar">رمضان كريم</div>` + body +
+            `<div class="rc-go">Ramazon bo‘limini ochish<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></div>`;
+          ramCard.classList.toggle("hy", today >= r.start && idx < 0);
           ramCard.setAttribute("aria-label", "Ramazon taqvimini ochish");
           ramCard.hidden = false;
           if (!ramCard.clientWidth) return;
