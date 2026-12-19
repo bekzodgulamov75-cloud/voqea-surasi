@@ -208,5 +208,11 @@ html.glass .cal-arr{background:var(--g-a);border-color:var(--glass-border)}
     next.addEventListener("click", () => { if (!next.disabled) { view.setMonth(view.getMonth() + 1); draw(); } });
     draw();
   }); };
+  // uiPanel({ title, text, cls, build(box, close) }) — o'zi tuziladigan oyna; close(qiymat) bilan yopiladi (tashqarisi -> null)
+  window.uiPanel = o => show(done => {
+    const { box, close } = mount(done, null, o.cls);
+    head(box, o);
+    o.build(box, close, list => buttons(box, list));
+  });
   window.uiFmtDay = fmtDay;
 })();

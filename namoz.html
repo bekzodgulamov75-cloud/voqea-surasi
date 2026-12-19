@@ -482,7 +482,21 @@
     .t-stats b { color: var(--text); font-size: 15px; }
     /* Zikr statistikasi */
     .zs-goal { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
-    .zs-goal select { flex: 0 0 auto; width: auto; height: 34px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--card-2); color: var(--text); font: inherit; font-size: 13px; font-weight: 650; }
+    .zs-gbtn { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 8px 0 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--card-2); color: var(--text); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .zs-gbtn svg { width: 15px; height: 15px; color: var(--muted); }
+    html.glass .zs-gbtn { background: var(--glass-strong); border-color: var(--glass-border); }
+    .gp-list { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 14px; }
+    .gp-it { position: relative; display: flex; }
+    .gp-it > button.v { flex: 1; min-width: 0; height: 44px; border-radius: 13px; border: 1px solid var(--border); background: var(--card-2); color: var(--text); font: inherit; font-size: 15.5px; font-weight: 750; cursor: pointer; padding: 0 8px; }
+    .gp-it.own > button.v { padding: 0 34px; }
+    .gp-it.on > button.v { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+    .gp-it > button.x { position: absolute; right: 5px; top: 50%; transform: translateY(-50%); width: 28px; height: 28px; border-radius: 9px; border: 0; background: rgba(214, 69, 53, 0.14); color: #d64535; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; padding: 0; }
+    [data-theme="dark"] .gp-it > button.x { color: #ff7a6a; background: rgba(255, 122, 106, 0.15); }
+    .gp-it.on > button.x { background: rgba(255, 255, 255, 0.25); color: var(--on-accent); }
+    html.glass .gp-it > button.v { background: var(--g-a); border-color: var(--glass-border); }
+    html.glass .gp-it.on > button.v { background: var(--accent); border-color: var(--accent); }
+    .gp-add { width: 100%; height: 44px; margin-top: 8px; border-radius: 13px; border: 1px dashed var(--accent); background: transparent; color: var(--accent); font: inherit; font-size: 14.5px; font-weight: 750; cursor: pointer; }
+    .gp-hint { margin-top: 8px; font-size: 12px; color: var(--muted); text-align: center; line-height: 1.4; }
     .zs-goal span { flex: 1; font-size: 13px; color: var(--muted); font-weight: 600; }
     .zs-goal span b { color: var(--text); }
     .zs-bar { height: 10px; border-radius: 6px; background: var(--card-2); border: 1px solid var(--border); overflow: hidden; margin-bottom: 14px; }
@@ -899,11 +913,7 @@
         <h2 class="panel-title"><span class="pt-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>Zikr statistikasi</h2>
         <div class="zs-goal">
           <span id="zsGoalText">Kunlik maqsad</span>
-          <select id="zsGoal" aria-label="Kunlik zikr maqsadi">
-            <option value="0">Maqsadsiz</option><option value="100">100</option><option value="300">300</option>
-            <option value="500">500</option><option value="1000">1000</option><option value="3000">3000</option>
-            <option value="custom">Boshqa son…</option>
-          </select>
+          <button type="button" class="zs-gbtn" id="zsGoal" aria-label="Kunlik zikr maqsadi"><span id="zsGoalV">Maqsadsiz</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10l4-4 4 4M8 14l4 4 4-4"/></svg></button>
         </div>
         <div class="zs-bar" id="zsBar"><i></i></div>
         <div class="zs-week" id="zsWeek"></div>
@@ -2382,8 +2392,7 @@
       const sig = hKey() + "|" + tot + "|" + ts.goal + "|" + ts.custom.length;
       if (sig === zsSig) return; // har bosishda qayta chizmaslik uchun
       zsSig = sig;
-      goalOpt();
-      el("zsGoal").value = String(ts.goal);
+      el("zsGoalV").textContent = ts.goal ? String(ts.goal) : "Maqsadsiz";
       const g = ts.goal;
       el("zsGoalText").innerHTML = g ? (tot >= g ? `✓ Maqsad bajarildi: <b>${tot}</b> / ${g}` : `Bugun <b>${tot}</b> / ${g} · yana ${g - tot}`) : `Bugun <b>${tot}</b> ta zikr`;
       el("zsBar").hidden = !g;
@@ -2401,32 +2410,50 @@
       const t30 = zsList(m, el("zs30"));
       el("zs30N").textContent = t30 ? `jami ${t30}` : "";
     }
-    // o'zi kiritgan maqsad ro'yxatda alohida qator bo'lib turadi
-    function goalOpt() {
-      const sel = el("zsGoal");
-      sel.querySelectorAll("[data-own]").forEach(o => o.remove());
-      const base = [...sel.options].map(o => o.value);
-      // o'zi kiritgan sonlar tayyorlari orasida, o'sish tartibida
-      ts.goals.filter(n => !base.includes(String(n))).forEach(n => {
-        const o = document.createElement("option");
-        o.value = String(n); o.textContent = n + " (o‘zim)"; o.dataset.own = "1";
-        const next = [...sel.options].find(x => x.value !== "custom" && +x.value > n) || sel.querySelector('[value="custom"]');
-        sel.insertBefore(o, next);
-      });
-    }
-    el("zsGoal").addEventListener("change", e => {
-      const v = e.target.value;
-      const set = n => { ts.goal = n; tSave(); zsSig = ""; renderZs(); };
-      if (v !== "custom") return set(+v);
-      e.target.value = String(ts.goal);
-      uiPrompt({ title: "Kunlik maqsad", text: "Bir kunda necha marta zikr qilmoqchisiz? (1 dan 100000 gacha)", value: ts.goal || "", numeric: true, placeholder: "masalan, 700",
-        validate: s => (/^\d+$/.test(s) && +s >= 1 && +s <= 100000) ? "" : "1 dan 100000 gacha son kiriting" })
-        .then(s => {
-          if (s === null) return;
-          const n = +s;
-          if (![0, 100, 300, 500, 1000, 3000].includes(n) && !ts.goals.includes(n)) { ts.goals.push(n); ts.goals.sort((a, b) => a - b); if (ts.goals.length > 8) ts.goals.shift(); }
-          set(n);
+    // Kunlik maqsad tanlash oynasi: tayyor sonlar + o'zi kiritganlari (✕ bilan o'chiriladi) + «Boshqa son»
+    const GOALS = [0, 100, 300, 500, 1000, 3000];
+    const setGoal = n => { ts.goal = n; tSave(); zsSig = ""; renderZs(); };
+    function goalPicker() {
+      return uiPanel({ title: "Kunlik maqsad", text: "Bir kunda necha marta zikr qilmoqchisiz?", build(box, close, buttons) {
+        const list = document.createElement("div"); list.className = "gp-list";
+        const hint = document.createElement("div"); hint.className = "gp-hint";
+        const add = document.createElement("button"); add.type = "button"; add.className = "gp-add"; add.textContent = "＋ Boshqa son kiritish";
+        const draw = () => {
+          const all = GOALS.concat(ts.goals.filter(n => !GOALS.includes(n))).sort((x, y) => x - y);
+          list.innerHTML = all.map(n => {
+            const own = !GOALS.includes(n);
+            return `<div class="gp-it${own ? " own" : ""}${n === ts.goal ? " on" : ""}"><button type="button" class="v" data-g="${n}">${n ? n : "Maqsadsiz"}</button>` +
+              (own ? `<button type="button" class="x" data-del="${n}" aria-label="${n} ni o‘chirish">✕</button>` : "") + `</div>`;
+          }).join("");
+          hint.textContent = ts.goals.length ? "O‘zingiz kiritgan sonni ✕ bilan ro‘yxatdan o‘chirasiz." : "";
+        };
+        list.addEventListener("click", e => {
+          const x = e.target.closest("[data-del]"), v = e.target.closest("[data-g]");
+          if (x) {
+            const n = +x.dataset.del;
+            ts.goals = ts.goals.filter(k => k !== n);
+            if (ts.goal === n) ts.goal = 0; // tanlangan son o'chirilsa — maqsadsiz
+            tSave(); zsSig = ""; renderZs(); draw();
+            return;
+          }
+          if (v) close(+v.dataset.g);
         });
+        add.addEventListener("click", () => close("custom"));
+        draw();
+        box.append(list, add, hint);
+        buttons([{ label: "Yopish", on: () => close(null) }]);
+      } });
+    }
+    el("zsGoal").addEventListener("click", async () => {
+      const v = await goalPicker();
+      if (v === null || v === undefined) return;
+      if (v !== "custom") return setGoal(v);
+      const s = await uiPrompt({ title: "Kunlik maqsad", text: "Bir kunda necha marta zikr qilmoqchisiz? (1 dan 100000 gacha)", value: "", numeric: true, placeholder: "masalan, 700",
+        validate: s => (/^\d+$/.test(s) && +s >= 1 && +s <= 100000) ? "" : "1 dan 100000 gacha son kiriting" });
+      if (s === null) return;
+      const n = +s;
+      if (!GOALS.includes(n) && !ts.goals.includes(n)) { ts.goals.push(n); ts.goals.sort((a, b) => a - b); if (ts.goals.length > 12) ts.goals.shift(); }
+      setGoal(n);
     });
     el("tTargetGroup").addEventListener("click", e => {
       const b = e.target.closest(".seg-btn");
