@@ -1606,6 +1606,53 @@
     html.glass .rep-toast, html.glass .top-fab, html.glass .part-menu { -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur); }
     html.glass .top-fab, html.glass[data-theme="dark"] .top-fab,
     html.glass .part-menu, html.glass[data-theme="dark"] .part-menu { background: var(--g-a); }
+    /* ===== Katta pleyer (C): pastdagi pleyerni bossangiz yoki tepaga sursangiz ochiladi, pastga sursangiz yig'iladi ===== */
+    .sticky-player { padding-top: 16px; }
+    .sp-handle { position: absolute; left: 50%; top: 6px; width: 36px; height: 4px; margin-left: -18px; border-radius: 3px; background: currentColor; opacity: 0.35; pointer-events: none; }
+    .player-info, .player-badge { cursor: pointer; }
+    body.bp-open .sticky-player { opacity: 0; pointer-events: none; }
+    body.bp-open .rep-toast { display: none; }
+    .bp-back { position: fixed; inset: 0; z-index: 160; background: rgba(0, 0, 0, 0.4); opacity: 0; pointer-events: none; transition: opacity 0.25s ease; }
+    body.bp-open .bp-back { opacity: 1; pointer-events: auto; }
+    html.glass .bp-back { background: var(--backdrop, rgba(0, 0, 0, 0.22)); }
+    .bp { position: fixed; left: 50%; bottom: max(10px, calc(env(safe-area-inset-bottom, 0px) - 12px)); z-index: 161; width: calc(100% - 20px); max-width: 520px; box-sizing: border-box;
+      padding: 10px 18px 18px; border-radius: 30px; color: #fff; background: linear-gradient(160deg, var(--player-1) 0%, var(--player-2) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08); box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.3);
+      transform: translate(-50%, calc(100% + 30px)); visibility: hidden; transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s linear 0.32s; touch-action: none; }
+    body.bp-open .bp { transform: translate(-50%, 0); visibility: visible; transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s; }
+    .bp.dragging { transition: none !important; }
+    html.glass .bp { color: var(--text); background: var(--g-a); border-color: var(--glass-border); box-shadow: var(--glass-edge), 0 -10px 40px rgba(0, 0, 0, 0.28); -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur); }
+    .bp-hd { width: 40px; height: 5px; border-radius: 3px; background: currentColor; opacity: 0.35; margin: 2px auto 14px; }
+    .bp-top { display: flex; align-items: center; gap: 14px; }
+    .bp-bd { width: 60px; height: 60px; border-radius: 18px; flex: 0 0 auto; display: grid; place-items: center; font-weight: 800; font-size: 22px; background: #f1c463; color: #0a4a38; }
+    html.glass .bp-bd { background: var(--accent); color: var(--on-accent); }
+    .bp-tt { flex: 1; min-width: 0; }
+    .bp-tt b { display: block; font-size: 19px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bp-tt span { display: block; font-size: 14px; opacity: 0.72; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    html.glass .bp-tt span { opacity: 1; color: var(--muted); }
+    .bp-x { flex: 0 0 auto; width: 38px; height: 38px; border-radius: 50%; border: 0; padding: 0; background: rgba(255, 255, 255, 0.12); color: inherit; display: grid; place-items: center; cursor: pointer; }
+    html.glass .bp-x { background: var(--glass-line, rgba(255, 255, 255, 0.12)); }
+    .bp-x svg { width: 20px; height: 20px; }
+    .bp-st { margin-top: 16px; text-align: center; font-size: 15px; font-weight: 750; min-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bp-pr { margin-top: 10px; height: 6px; border-radius: 4px; background: rgba(255, 255, 255, 0.16); overflow: hidden; }
+    html.glass .bp-pr { background: var(--glass-line, rgba(255, 255, 255, 0.12)); }
+    .bp-pr i { display: block; height: 100%; width: 0; border-radius: 4px; background: #f1c463; transition: width 0.25s linear; }
+    html.glass .bp-pr i { background: var(--accent); }
+    .bp-main { display: flex; align-items: center; justify-content: center; gap: 26px; margin-top: 16px; }
+    .bp-main button { width: 58px; height: 58px; border: 0; border-radius: 50%; padding: 0; background: transparent; color: inherit; display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .bp-main button svg { width: 32px; height: 32px; }
+    .bp-main button:active { transform: scale(0.92); }
+    .bp-main .pp { width: 76px; height: 76px; background: #fff; color: #0c5a45; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25); }
+    html.glass .bp-main .pp { background: linear-gradient(180deg, rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0) 55%), var(--accent); color: var(--on-accent); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 8px 20px rgba(18, 118, 91, 0.35); }
+    .bp-main .pp svg { width: 38px; height: 38px; }
+    .bp-sec { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 18px; }
+    .bp-sec button { position: relative; height: 48px; border-radius: 15px; border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.08); color: inherit; font: inherit; font-size: 13.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 0 6px; cursor: pointer; white-space: nowrap; }
+    html.glass .bp-sec button { background: var(--g-a); border-color: var(--glass-border); }
+    .bp-sec button svg { width: 19px; height: 19px; flex: 0 0 auto; }
+    .bp-sec button.on { color: #f1c463; border-color: #f1c463; }
+    html.glass .bp-sec button.on { color: var(--accent); border-color: var(--accent); }
+    .bp-sec .dot { position: absolute; top: 7px; right: 9px; width: 8px; height: 8px; border-radius: 50%; background: #f1c463; display: none; }
+    .bp-sec button.has-dot .dot { display: block; }
   </style>
 </head>
 <body>
@@ -3490,7 +3537,7 @@
         lastPlayingState = playing;
       }
       stickyPlayer.classList.toggle("is-playing", currentVerse !== null);
-      playerBadge.textContent = currentVerse !== null ? currentVerse : "56";
+      playerBadge.textContent = currentVerse !== null ? currentVerse : SURAH;
     }
 
     function syncProgress() {
@@ -5241,6 +5288,100 @@
       }
       document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") render(); });
       window.addEventListener("pageshow", render);
+    })();
+  </script>
+  <script>
+    // ===== Katta pleyer (C) — pastdagi pleyerning tugmalarini ishlatadi, matni va holatini undan oladi =====
+    (function () {
+      const sp = document.getElementById("stickyPlayer");
+      if (!sp) return;
+      const $ = id => document.getElementById(id);
+      const hnd = document.createElement("div"); hnd.className = "sp-handle"; sp.appendChild(hnd);
+      const SVG = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+      const icon = id => { const b = $(id); const v = b && b.querySelector("svg"); return v ? v.outerHTML : ""; };
+      const back = document.createElement("div"); back.className = "bp-back";
+      const bp = document.createElement("div"); bp.className = "bp"; bp.id = "bigPlayer";
+      bp.setAttribute("role", "dialog"); bp.setAttribute("aria-modal", "true"); bp.setAttribute("aria-label", "Pleyer");
+      bp.innerHTML = `<div class="bp-hd"></div>` +
+        `<div class="bp-top"><div class="bp-bd" id="bpBadge"></div><div class="bp-tt"><b id="bpTitle"></b><span id="bpSub"></span></div>` +
+        `<button type="button" class="bp-x" id="bpClose" aria-label="Pleyerni yig‘ish">${SVG('<path d="M6 9l6 6 6-6"/>')}</button></div>` +
+        `<div class="bp-st" id="bpStatus"></div><div class="bp-pr"><i id="bpFill"></i></div>` +
+        `<div class="bp-main"><button type="button" data-p="prevBtn" aria-label="Oldingi oyat">${icon("prevBtn")}</button>` +
+        `<button type="button" class="pp" data-p="togglePlayBtn" id="bpPlay" aria-label="Eshitish"></button>` +
+        `<button type="button" data-p="nextBtn" aria-label="Keyingi oyat">${icon("nextBtn")}</button></div>` +
+        `<div class="bp-sec"><button type="button" data-p="repBtn" id="bpRep"><span id="bpRepI"></span><span id="bpRepT">Takror</span></button>` +
+        `<button type="button" data-p="stopBtn">${icon("stopBtn")}To‘xtatish</button>` +
+        `<button type="button" data-p="settingsBtn" id="bpSet">${icon("settingsBtn")}Sozlama<span class="dot"></span></button></div>`;
+      document.body.append(back, bp);
+
+      const REP_T = { "Takror: o‘chiq": "Takror", "Takror: bitta oyat": "1 oyat", "Takror: qism / oraliq": "Oraliq" };
+      let isOpen = false, raf = 0;
+      function sync() {
+        raf = 0;
+        if (!isOpen) return;
+        const S = window.SURAH || 56, bn = $("brandName");
+        const title = bn ? bn.textContent.trim() : "";
+        $("bpBadge").textContent = S;
+        $("bpTitle").textContent = title;
+        $("bpSub").textContent = ($("playerSub").textContent || "").replace(" · " + title, "");
+        $("bpStatus").textContent = $("playerStatus").textContent;
+        $("bpFill").style.width = $("playerProgressFill").style.width || "0";
+        const tp = $("togglePlayBtn");
+        $("bpPlay").innerHTML = tp.innerHTML;
+        $("bpPlay").setAttribute("aria-label", tp.getAttribute("aria-label") || "Eshitish");
+        const rb = $("repBtn");
+        $("bpRepI").innerHTML = rb.innerHTML;
+        $("bpRep").classList.toggle("on", rb.classList.contains("on"));
+        $("bpRepT").textContent = REP_T[rb.getAttribute("aria-label")] || "Takror";
+        $("bpSet").classList.toggle("has-dot", $("settingsBtn").classList.contains("has-dot"));
+      }
+      const later = () => { if (!raf) raf = requestAnimationFrame(sync); };
+      new MutationObserver(later).observe(sp, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["class", "style", "aria-label"] });
+
+      function open() {
+        if (isOpen) return;
+        isOpen = true; sync();
+        bp.style.transform = "";
+        document.body.classList.add("bp-open");
+      }
+      function close() {
+        if (!isOpen) return;
+        isOpen = false;
+        bp.style.transform = "";
+        document.body.classList.remove("bp-open");
+      }
+      // Ochish: pleyerning bo'sh joyini (matn, raqam, tutqich) bosish yoki tepaga surish
+      let sy = null;
+      sp.addEventListener("pointerdown", e => { sy = e.target.closest("button") ? null : e.clientY; });
+      sp.addEventListener("pointermove", e => { if (sy !== null && sy - e.clientY > 24) { sy = null; open(); } });
+      sp.addEventListener("click", e => { if (!e.target.closest("button")) open(); });
+      // Tugmalar — pastdagi pleyerning o'zinikini bosadi (hamma mantiq o'sha yerda)
+      bp.addEventListener("click", e => {
+        const b = e.target.closest("[data-p]");
+        if (b) { const t = $(b.dataset.p); if (t) t.click(); later(); }
+      });
+      $("bpClose").addEventListener("click", close);
+      back.addEventListener("click", close);
+      document.addEventListener("keydown", e => { if (e.key === "Escape" && isOpen && !document.querySelector(".dlg")) close(); });
+      // Yig'ish: panelni pastga surish
+      let dy0 = null, dy = 0;
+      bp.addEventListener("pointerdown", e => {
+        if (e.target.closest("button")) return;
+        dy0 = e.clientY; dy = 0; bp.classList.add("dragging");
+        try { bp.setPointerCapture(e.pointerId); } catch (err) {}
+      });
+      bp.addEventListener("pointermove", e => {
+        if (dy0 === null) return;
+        dy = Math.max(0, e.clientY - dy0);
+        bp.style.transform = `translate(-50%, ${dy}px)`;
+      });
+      const end = () => {
+        if (dy0 === null) return;
+        dy0 = null; bp.classList.remove("dragging");
+        if (dy > 70) close(); else bp.style.transform = "";
+      };
+      bp.addEventListener("pointerup", end);
+      bp.addEventListener("pointercancel", end);
     })();
   </script>
 </body>
