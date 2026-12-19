@@ -1755,6 +1755,17 @@
       .dock-pl.xs .bp-sec { display: none; }
       .dock-pl.xs .bp-main .pp { width: 58px; height: 58px; }
     }
+    /* ===== Keng ekran (960px+): oynalar kengroq, bo'limlar ikki ustunda, suralar uch ustunda, «O'zini sinash» o'rtada ===== */
+    @media (min-width: 960px) {
+      .sheet { max-width: 1080px; }
+      #appSheet .sheet-body, #settingsSheet .sheet-body { column-count: 2; column-gap: 14px; }
+      #appSheet .sheet-body > *, #settingsSheet .sheet-body > * { break-inside: avoid; }
+      #pickSheet:not([data-tab="map"]) .pick-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      #pickSheet .pick-item { min-width: 0; }
+      #pickSheet .pick-empty { grid-column: 1 / -1; }
+      #practiceSheet { max-width: 640px; top: 0; bottom: 0; margin: auto; height: -webkit-fit-content; height: fit-content; min-height: 0; border-radius: 28px; transform: translateY(100vh); }
+      body.practice-open #practiceSheet { transform: translateY(0); }
+    }
   </style>
 </head>
 <body>

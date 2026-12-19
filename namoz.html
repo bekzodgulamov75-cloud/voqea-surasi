@@ -887,6 +887,41 @@
     .tp-asall { width: 100%; height: 40px; margin: 8px 0; border-radius: 12px; border: 1px solid var(--accent); background: var(--accent-soft); color: var(--accent); font: inherit; font-weight: 750; font-size: 13.5px; cursor: pointer; }
     html.glass .as-q, html.glass .as-all button, html.glass .as-z, html.glass .as-pick button:not(.on) { background: var(--glass-strong); border-color: var(--glass-border); }
     html.glass .as-row { border-top-color: var(--glass-border); }
+    /* ===== Keng ekran (960px+, yotiq planshet / kompyuter): sahifa 1180px, bo'limlar ikki ustunda ===== */
+    @media (min-width: 960px) {
+      .inner, .container { max-width: 1180px; }
+      /* Vaqtlar: chapda namozlar va daqiqalar, o'ngda kundalik; oylik jadval to'liq kenglikda */
+      #view-times:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 18px; align-items: start; }
+      #view-times > * { grid-column: 1 / -1; min-width: 0; }
+      #view-times > section.panel:first-child { grid-column: 1; grid-row: 1; }
+      #view-times > #logPanel { grid-column: 2; grid-row: 1 / span 2; margin-top: 0; }
+      #view-times > #adjPanel { grid-column: 1; grid-row: 2; align-self: start; }
+      #view-times > #monthPanel { grid-column: 1 / -1; grid-row: 3; }
+      #view-times > section.panel:first-child .times li { padding-top: 14px; padding-bottom: 14px; }
+      #monthTable td, #monthTable th { font-size: 15px; }
+      /* Qibla: chapda katta kompas, o'ngda ma'lumot */
+      .panel.qibla { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 34px; align-items: center; padding: 26px 30px; }
+      .panel.qibla > * { grid-column: 2; }
+      .panel.qibla > .compass-wrap { grid-column: 1; grid-row: 1 / span 8; width: min(400px, 100%); margin: 0 auto; }
+      .panel.qibla .q-deg { font-size: 64px; }
+      /* Tasbeh: chapda sanagich, o'ngda statistika */
+      #view-tasbeh:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: 18px; align-items: start; }
+      #view-tasbeh > * { grid-column: 1 / -1; min-width: 0; }
+      #view-tasbeh > .panel.tasbeh { grid-column: 1; grid-row: 1; }
+      #view-tasbeh > #zsPanel { grid-column: 2; grid-row: 1; margin-top: 0; }
+      /* 99 ism: 3 ustunli katakchalar */
+      .as-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+      .as-list > .as-row { border: 1px solid var(--border); border-radius: 14px; padding: 10px; background: color-mix(in srgb, var(--text) 2.5%, transparent); }
+      .as-list > .as-row:first-child { border-top: 1px solid var(--border); }
+      /* Ramazon: chapda sanoq kartasi (joyida turadi), o'ngda taqvim */
+      #view-ramazon:not([hidden]) { display: grid; grid-template-columns: 380px minmax(0, 1fr); column-gap: 18px; align-items: start; }
+      #view-ramazon > * { grid-column: 2; min-width: 0; }
+      #view-ramazon > #ramHead { grid-column: 1; grid-row: 1 / span 5; position: sticky; top: 14px; }
+      /* Oynalar kengroq, bo'limlar ikki ustunda */
+      .sheet { max-width: 1080px; }
+      #setSheet .sheet-body { column-count: 2; column-gap: 14px; }
+      #setSheet .sheet-body > * { break-inside: avoid; }
+    }
   </style>
 </head>
 <body>
