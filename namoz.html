@@ -151,6 +151,23 @@
       margin: 2px 0;
     }
     .hero-dates { font-size: 13px; color: rgba(255, 255, 255, 0.75); }
+    /* Kunlik yo'lak: 5 namoz, hozirgi vaqt — quyosh (kechasi — oy) */
+    .dt { margin: 16px 4px 0; }
+    .dt-tr { position: relative; height: 6px; border-radius: 6px; background: rgba(255, 255, 255, 0.16); }
+    .dt-f { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; background: linear-gradient(90deg, rgba(255, 255, 255, 0.3), #fff); }
+    .dt-p { position: absolute; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: rgba(255, 255, 255, 0.35); box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.12); }
+    .dt-p.done { background: #fff; }
+    .dt-sun {
+      position: absolute; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%;
+      background: radial-gradient(circle, #ffe7a3 0 40%, #f2c14e 41% 100%);
+      box-shadow: 0 0 0 4px rgba(242, 193, 78, 0.25), 0 0 18px rgba(242, 193, 78, 0.8);
+      transition: left 1s linear;
+    }
+    .dt-sun.night { background: radial-gradient(circle at 62% 38%, #fff 0 30%, #dfe6f0 31% 100%); box-shadow: 0 0 0 4px rgba(223, 230, 240, 0.2), 0 0 16px rgba(223, 230, 240, 0.7); }
+    .dt-l { position: relative; height: 30px; margin-top: 9px; font-size: 10.5px; font-weight: 700; color: rgba(255, 255, 255, 0.7); }
+    .dt-l span { position: absolute; transform: translateX(-50%); line-height: 1.25; white-space: nowrap; }
+    .dt-l b { display: block; color: #fff; font-size: 11px; }
+    .dt-l .nx b { color: #f2c14e; }
 
     /* ===== Asosiy qism ===== */
     .container { max-width: 760px; margin: 0 auto; padding: 16px 14px; }
@@ -222,12 +239,25 @@
     .pchk-sp { width: 34px; flex: 0 0 auto; margin-left: 2px; }
     .log-hint { font-size: 12px; color: var(--muted); margin: 10px 2px 0; line-height: 1.5; }
     .log-hint b { color: var(--text-2); }
-    .log-week { display: grid; grid-template-columns: 34px repeat(7, 1fr); gap: 4px; align-items: center; font-size: 11px; font-weight: 700; color: var(--muted); text-align: center; }
-    .log-week .lw-h.now { color: var(--accent); }
-    .log-week .lw-n { text-align: left; }
-    .log-week i { display: block; height: 16px; border-radius: 5px; background: var(--card-2); border: 1px solid var(--border); }
-    .log-week i.ok { background: var(--accent); border-color: var(--accent); }
-    .log-week i.qz { background: rgba(214, 137, 16, 0.55); border-color: #d68910; }
+    .log-week { display: grid; grid-template-columns: 38px repeat(7, 1fr); row-gap: 9px; align-items: center; justify-items: center; font-size: 11px; font-weight: 750; color: var(--muted); }
+    .log-week .lw-h { padding: 2px 7px; border-radius: 8px; }
+    .log-week .lw-h.now { color: #fff; background: var(--accent); }
+    .log-week .lw-n { justify-self: start; }
+    .log-week i {
+      width: 24px; height: 24px; border-radius: 50%; box-sizing: border-box;
+      display: grid; place-items: center; font-style: normal; font-size: 12px; font-weight: 900;
+      border: 1.5px dashed color-mix(in srgb, var(--muted) 40%, transparent);
+    }
+    .log-week i.ok { border: 0; background: var(--accent); color: #fff; box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 40%, transparent); }
+    .log-week i.ok::before { content: "✓"; }
+    .log-week i.qz { border: 0; background: linear-gradient(160deg, #f6d58a, #d9a441); color: #3b2a06; font-size: 11px; }
+    .log-week i.qz::before { content: "Q"; }
+    .log-week i.miss { border: 0; background: color-mix(in srgb, var(--muted) 14%, transparent); }
+    .log-week i.miss::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: color-mix(in srgb, var(--muted) 60%, transparent); }
+    .log-week i.fut { border-color: color-mix(in srgb, var(--muted) 22%, transparent); }
+    .log-leg { display: flex; justify-content: center; gap: 14px; margin-top: 12px; font-size: 11px; font-weight: 650; color: var(--muted); }
+    .log-leg span { display: inline-flex; align-items: center; gap: 5px; }
+    .log-leg b { width: 11px; height: 11px; border-radius: 50%; }
     .log-sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
     .log-sum div { background: var(--card-2); border: 1px solid var(--border); border-radius: 14px; padding: 10px 6px; text-align: center; }
     .log-sum b { display: block; font-size: 20px; font-variant-numeric: tabular-nums; }
@@ -788,6 +818,7 @@
         <div class="hero-next" id="heroNext">Keyingi namoz</div>
         <div class="hero-count" id="heroCount">--:--:--</div>
         <div class="hero-dates" id="heroDates"></div>
+        <div class="dt" id="heroDay" aria-hidden="true"></div>
       </div>
     </div>
   </header>
@@ -824,6 +855,7 @@
         <div><b id="logStreak">0</b><small>kun to‘liq</small></div>
       </div>
       <div class="log-week" id="logWeekGrid"></div>
+      <div class="log-leg"><span><b style="background:var(--accent)"></b>o‘qildi</span><span><b style="background:#d9a441"></b>qazo</span><span><b style="background:color-mix(in srgb, var(--muted) 45%, transparent)"></b>o‘qilmadi</span></div>
       <div class="qz-title">Qazo namozlar <small>jami: <span id="qzTotal">0</span></small></div>
       <div class="qz-grid" id="qzGrid"></div>
       <p class="log-hint">«Q» belgilansa, qazo hisobiga o‘zi qo‘shiladi. Qazosini o‘qiganingizda «−» ni bosing. Avvalgi qazolaringiz bo‘lsa, «+» bilan kiriting.</p>
@@ -1301,7 +1333,8 @@
       PRAYERS.filter(p => !p.sun).forEach(p => {
         h += `<span class="lw-n">${p.name.slice(0, 3)}</span>` + days.map(d => {
           const v = (nlog[dKey(d)] || {})[p.key] || 0;
-          return `<i class="${v === 1 ? "ok" : v === 2 ? "qz" : ""}" title="${dKey(d)}"></i>`;
+          const fut = sameDay(d, today) && !(tt[p.key] && tt[p.key].date <= new Date());
+          return `<i class="${v === 1 ? "ok" : v === 2 ? "qz" : fut ? "fut" : "miss"}" title="${dKey(d)}"></i>`;
         }).join("");
       });
       el("logWeekGrid").innerHTML = h;
@@ -1341,6 +1374,29 @@
       }
       const now = cityNow();
       el("heroDates").textContent = `${now.getDate()}-${MONTHS[now.getMonth()]} ${now.getFullYear()} · ${hijri(now)}`;
+      renderDayLine();
+    }
+
+    // Kunlik yo'lak: namozlar teng oraliqda, quyosh ikki namoz orasida vaqtga qarab siljiydi
+    function renderDayLine() {
+      const box = el("heroDay");
+      const t = timesFor(dayOnly(cityNow()));
+      const F = PRAYERS.filter(p => !p.sun && t[p.key]);
+      if (F.length < 5) { box.hidden = true; return; }
+      box.hidden = false;
+      const POS = [7, 28.5, 50, 71.5, 93];
+      const now = Date.now(), at = F.map(p => +t[p.key].date);
+      const dayStart = at[0] - t[F[0].key].mins * 60000, dayEnd = dayStart + 86400000;
+      let x;
+      if (now < at[0]) x = POS[0] * Math.max(0, (now - dayStart) / (at[0] - dayStart));
+      else if (now >= at[4]) x = POS[4] + (100 - POS[4]) * Math.min(1, (now - at[4]) / (dayEnd - at[4]));
+      else { let i = 1; while (now >= at[i]) i++; x = POS[i - 1] + (POS[i] - POS[i - 1]) * (now - at[i - 1]) / (at[i] - at[i - 1]); }
+      const nx = at.findIndex(a => a > now);
+      const night = now < at[0] || now >= at[3];
+      box.innerHTML = `<div class="dt-tr"><div class="dt-f" style="width:${x}%"></div>` +
+        F.map((p, i) => `<i class="dt-p${at[i] <= now ? " done" : ""}" style="left:${POS[i]}%"></i>`).join("") +
+        `<i class="dt-sun${night ? " night" : ""}" style="left:${x}%"></i></div><div class="dt-l">` +
+        F.map((p, i) => `<span class="${i === (nx < 0 ? 0 : nx) ? "nx" : ""}" style="left:${POS[i]}%"><b>${p.name}</b>${fmt(t[p.key].mins)}</span>`).join("") + `</div>`;
     }
 
     function renderMonth() {
