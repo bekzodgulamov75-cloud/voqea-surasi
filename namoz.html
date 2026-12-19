@@ -940,6 +940,17 @@
       #setSheet .sheet-body { column-count: 2; column-gap: 14px; }
       #setSheet .sheet-body > * { break-inside: avoid; }
     }
+    /* Ramazon, baland keng ekran (iPad Pro yotiq): sahifa surilmaydi — chap ustun joyida, faqat taqvim o'z oynasida suriladi */
+    @media (min-width: 960px) and (min-height: 900px) {
+      #view-ramazon:not([hidden]) { height: calc(100dvh - 134px - env(safe-area-inset-top)); row-gap: 0; }
+      #view-ramazon > * { margin-top: 0; }
+      #view-ramazon > #duaPanel { align-self: stretch; position: static; margin-top: 12px; min-height: 0; overflow-y: auto; }
+      #duaPanel .dua-ar { font-size: 22px; }
+      #view-ramazon > #ramPanel { align-self: stretch; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+      #ramPanel > .month-wrap { flex: 1 1 0; min-height: 0; overflow-y: auto; }
+      #view-ramazon > #qzPanel { margin-top: 12px; }
+      #view-ramazon > .note { margin-top: 8px; }
+    }
   </style>
 </head>
 <body>
