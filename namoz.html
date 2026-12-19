@@ -649,6 +649,7 @@
     .tl-i .t { flex: 1; min-width: 0; }
     .tl-i .t > b { font-size: 15.5px; display: block; }
     .tl-i .t > small { display: block; font-size: 12.5px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+    .tl-i .t > small.tl-prog { color: var(--accent); font-weight: 700; margin-top: 3px; }
     .tl-i em { font-style: normal; font-size: 10.5px; font-weight: 800; color: var(--accent); border: 1px solid var(--accent); border-radius: 99px; padding: 1px 7px; margin-left: 6px; vertical-align: 2px; }
     .tl-new { border: 1.5px dashed var(--accent); color: var(--accent); background: none; border-radius: 16px; padding: 14px; font: inherit; font-weight: 750; font-size: 15px; cursor: pointer; }
     .tp-note { font-size: 12.5px; color: var(--muted); margin: 14px 4px 4px; line-height: 1.45; }
@@ -1706,6 +1707,11 @@
     // Zikr tarixi: ts.hist = { "2026-12-16": { b0: 120, c_xx: 33 } } — 400 kungacha saqlanadi
     if (!ts.hist || typeof ts.hist !== "object") ts.hist = {};
     if (typeof ts.goal !== "number") ts.goal = 0;
+    // o'zi kiritgan kunlik maqsadlar — ro'yxatda doim turadi
+    if (!Array.isArray(ts.goals)) ts.goals = [];
+    if (ts.goal && ![0, 100, 300, 500, 1000, 3000].includes(ts.goal) && !ts.goals.includes(ts.goal)) ts.goals.push(ts.goal);
+    // to'plamlarda to'xtagan joy: ts.prog = { setId: { step, count } } — chiqib qayta kirganda shu yerdan davom etadi
+    if (!ts.prog || typeof ts.prog !== "object") ts.prog = {};
     const hKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     function histAdd(n) {
       const k = ts.run ? runItems()[ts.step].k : ckey(ts.d);
@@ -1964,12 +1970,25 @@
     });
     el("tVib").addEventListener("click", () => { ts.vib = !ts.vib; tSave(); renderTasbeh(); if (ts.vib) haptic(false); });
     el("tAfter").addEventListener("click", () => openTp());
+    // to'plamdan chiqishda to'xtagan joy eslab qolinadi (tugagan bo'lsa — yo'q)
+    function keepProg() {
+      if (!ts.run) return;
+      if (!ts.finished && (ts.step || ts.count)) ts.prog[ts.run] = { step: ts.step, count: ts.count };
+      else delete ts.prog[ts.run];
+    }
     function startSet(id) {
       syncCount();
+      if (ts.run === id) { fixRun(); tSave(); renderTasbeh(); return; } // allaqachon shu to'plam — davom etadi
+      keepProg();
+      const p = ts.prog[id];
       ts.run = id; ts.step = 0; ts.count = 0; ts.finished = false;
+      const its = runItems();
+      if (p && p.step < its.length && p.count < its[p.step].n) { ts.step = p.step; ts.count = p.count; }
+      delete ts.prog[id];
       fixRun(); tSave(); renderTasbeh();
     }
     function stopSet() {
+      keepProg();
       ts.run = ""; ts.step = 0; ts.finished = false;
       ts.count = ts.counts[ckey(ts.d)] || 0;
       tSave(); renderTasbeh(); showActiveChip(false);
@@ -1999,6 +2018,12 @@
       const all = allDhikrs();
       return setItems(s).map(it => `${esc(all[keyIdx(it.k)][0])} ${it.n}`).join(" · ") || "Bo‘sh — zikr qo‘shilmagan";
     }
+    function progNote(s) {
+      const p = ts.run === s.id ? (ts.finished ? null : { step: ts.step, count: ts.count }) : ts.prog[s.id];
+      const its = setItems(s);
+      if (!p || !its[p.step] || !(p.step || p.count)) return "";
+      return `<small class="tl-prog">↻ ${ts.run === s.id ? "Hozir" : "To‘xtagan joy"}: ${p.step + 1}/${its.length} · ${esc(allDhikrs()[keyIdx(its[p.step].k)][0])} ${p.count}/${its[p.step].n}</small>`;
+    }
     function renderTp() {
       tlOpen = null;
       tpSheet.classList.toggle("editing", !!tpDraft);
@@ -2008,7 +2033,7 @@
         const card = s => {
           const has = setItems(s).length > 0;
           return `<div class="tl-w" data-id="${s.id}"><div class="tl-sw"><button type="button" class="cp" data-act="copy" tabindex="-1">${TP_CP}Nusxa</button>${s.fixed ? "" : `<button type="button" class="dl" data-act="del" tabindex="-1">${TP_TR}O‘chirish</button>`}</div>` +
-            `<div class="tl-i${ts.run === s.id ? " cur" : ""}${has ? "" : " empty"}" data-act="go" role="button" tabindex="0" aria-label="${esc(s.name)} — boshlash"><div class="t"><b>${esc(s.name)}${s.fixed ? "<em>TAYYOR</em>" : ""}</b><small>${tpSummary(s)} · jami ${tpTotal(setItems(s))}</small></div>` +
+            `<div class="tl-i${ts.run === s.id ? " cur" : ""}${has ? "" : " empty"}" data-act="go" role="button" tabindex="0" aria-label="${esc(s.name)} — boshlash"><div class="t"><b>${esc(s.name)}${s.fixed ? "<em>TAYYOR</em>" : ""}</b><small>${tpSummary(s)} · jami ${tpTotal(setItems(s))}</small>${progNote(s)}</div>` +
             `<button type="button" class="tl-ed" data-act="edit" aria-label="Tahrirlash">${TP_ED}</button></div></div>`;
         };
         tpBody.innerHTML = `<div class="tl">${ts.sets.map(card).join("")}<button type="button" class="tl-new" data-act="new">＋ Yangi to‘plam yaratish</button></div>` +
@@ -2124,7 +2149,7 @@
           askSheet(`«${s.name}» o‘chirilsinmi?`, `${its.length} ta zikr · jami ${tpTotal(its)}. Buni qaytarib bo‘lmaydi.`, "To‘plamni o‘chirish").then(ok => {
             if (!ok) { tlClose(); return; }
             tlOpen = null;
-            ts.sets = ts.sets.filter(x => x.id !== id);
+            ts.sets = ts.sets.filter(x => x.id !== id); delete ts.prog[id];
             if (ts.run === id) stopSet(); else tSave();
             renderTp(); tpBody.scrollTop = st;
           });
@@ -2193,7 +2218,7 @@
       if (!tpDraft || !tpDraft.items.length) return;
       const name = (tpDraft.name || "").trim().slice(0, 40) || `To‘plam ${ts.sets.length + 1}`;
       const items = tpDraft.items.map(it => ({ k: it.k, n: it.n }));
-      if (tpDraft.id) { const s = ts.sets.find(x => x.id === tpDraft.id); if (s) { s.name = name; s.items = items; } }
+      if (tpDraft.id) { const s = ts.sets.find(x => x.id === tpDraft.id); if (s) { if (JSON.stringify(s.items) !== JSON.stringify(items)) delete ts.prog[s.id]; s.name = name; s.items = items; } }
       else ts.sets.push({ id: "s_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name, items });
       if (ts.run && ts.run === tpDraft.id) { fixRun(); renderTasbeh(); }
       tSave();
@@ -2378,13 +2403,16 @@
     }
     // o'zi kiritgan maqsad ro'yxatda alohida qator bo'lib turadi
     function goalOpt() {
-      const sel = el("zsGoal"), old = sel.querySelector("[data-own]");
-      if (old) old.remove();
-      if (![...sel.options].some(o => o.value === String(ts.goal))) {
+      const sel = el("zsGoal");
+      sel.querySelectorAll("[data-own]").forEach(o => o.remove());
+      const base = [...sel.options].map(o => o.value);
+      // o'zi kiritgan sonlar tayyorlari orasida, o'sish tartibida
+      ts.goals.filter(n => !base.includes(String(n))).forEach(n => {
         const o = document.createElement("option");
-        o.value = String(ts.goal); o.textContent = String(ts.goal); o.dataset.own = "1";
-        sel.insertBefore(o, sel.querySelector('[value="custom"]'));
-      }
+        o.value = String(n); o.textContent = n + " (o‘zim)"; o.dataset.own = "1";
+        const next = [...sel.options].find(x => x.value !== "custom" && +x.value > n) || sel.querySelector('[value="custom"]');
+        sel.insertBefore(o, next);
+      });
     }
     el("zsGoal").addEventListener("change", e => {
       const v = e.target.value;
@@ -2393,7 +2421,12 @@
       e.target.value = String(ts.goal);
       uiPrompt({ title: "Kunlik maqsad", text: "Bir kunda necha marta zikr qilmoqchisiz? (1 dan 100000 gacha)", value: ts.goal || "", numeric: true, placeholder: "masalan, 700",
         validate: s => (/^\d+$/.test(s) && +s >= 1 && +s <= 100000) ? "" : "1 dan 100000 gacha son kiriting" })
-        .then(s => { if (s !== null) set(+s); });
+        .then(s => {
+          if (s === null) return;
+          const n = +s;
+          if (![0, 100, 300, 500, 1000, 3000].includes(n) && !ts.goals.includes(n)) { ts.goals.push(n); ts.goals.sort((a, b) => a - b); if (ts.goals.length > 8) ts.goals.shift(); }
+          set(n);
+        });
     });
     el("tTargetGroup").addEventListener("click", e => {
       const b = e.target.closest(".seg-btn");
