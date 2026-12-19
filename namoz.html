@@ -307,6 +307,26 @@
     table.month td { padding: 6px 4px; text-align: center; border-top: 1px solid var(--border); }
     table.month td:first-child { font-weight: 650; color: var(--text-2); }
     table.month tr.today td { background: var(--accent-soft); font-weight: 700; }
+    /* Oylik jadval — yumaloq qatorlar; Juma yashil, bugun oltin hoshiyada, o'tgan kunlar xira */
+    table.mm { border-collapse: separate; border-spacing: 0 5px; margin-top: -5px; font-size: 12.5px; }
+    table.mm th { padding: 0 2px 2px; font-size: 10.5px; }
+    table.mm th:first-child { text-align: left; padding-left: 9px; }
+    table.mm td { border-top: 0; padding: 8px 2px; background: color-mix(in srgb, var(--card-2) 85%, transparent); }
+    table.mm td:first-child { border-radius: 12px 0 0 12px; text-align: left; padding-left: 9px; width: 44px; }
+    table.mm td:last-child { border-radius: 0 12px 12px 0; }
+    table.mm .dn { display: block; font-size: 14.5px; font-weight: 800; color: var(--text); line-height: 1.1; }
+    table.mm .dw { display: block; font-size: 10px; font-weight: 700; color: var(--muted); }
+    table.mm tr.ju td { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+    table.mm tr.ju .dn, table.mm tr.ju .dw { color: var(--accent); }
+    table.mm tr.ju td:nth-child(4) { color: var(--accent); font-weight: 800; }
+    table.mm tr.past td { opacity: 0.55; }
+    table.mm tr.today td { background: color-mix(in srgb, var(--gold) 16%, transparent); box-shadow: inset 0 1.5px 0 var(--gold), inset 0 -1.5px 0 var(--gold); font-weight: 800; opacity: 1; }
+    table.mm tr.today td:first-child { box-shadow: inset 1.5px 1.5px 0 var(--gold), inset 0 -1.5px 0 var(--gold); }
+    table.mm tr.today td:last-child { box-shadow: inset -1.5px 1.5px 0 var(--gold), inset 0 -1.5px 0 var(--gold); }
+    table.mm tr.today .dn, table.mm tr.today .dw { color: var(--gold); }
+    .mm-leg { display: flex; justify-content: center; gap: 14px; font-size: 11.5px; font-weight: 650; color: var(--muted); margin: 2px 0 8px; }
+    .mm-leg span { display: inline-flex; align-items: center; gap: 5px; }
+    .mm-leg b { width: 11px; height: 11px; border-radius: 4px; }
     .note { font-size: 12.5px; color: var(--muted); line-height: 1.5; margin: 4px 4px 0; }
 
     /* ===== Liquid Glass ===== */
@@ -895,7 +915,8 @@
 
     <details class="panel" id="monthPanel">
       <summary><span class="st"><span class="pt-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span><span id="monthTitle">Oylik jadval</span></span></summary>
-      <div class="month-wrap"><table class="month" id="monthTable"></table></div>
+      <div class="mm-leg"><span><b style="background:color-mix(in srgb, var(--accent) 45%, transparent)"></b>Juma</span><span><b style="background:color-mix(in srgb, var(--gold) 45%, transparent);box-shadow:inset 0 0 0 1.5px var(--gold)"></b>Bugun</span></div>
+      <div class="month-wrap"><table class="month mm" id="monthTable"></table></div>
     </details>
 
     <p class="note">
@@ -1430,11 +1451,13 @@
       const days = new Date(y, mo + 1, 0).getDate();
       const today = dayOnly(cityNow());
       el("monthTitle").textContent = `Oylik jadval — ${MONTHS[mo]} ${y}`;
+      const WDM = ["Ya", "Du", "Se", "Ch", "Pa", "Juma", "Sh"];
       let html = "<thead><tr><th>Kun</th>" + PRAYERS.map(p => `<th>${p.name}</th>`).join("") + "</tr></thead><tbody>";
       for (let d = 1; d <= days; d++) {
         const date = new Date(y, mo, d);
         const t = timesFor(date);
-        html += `<tr class="${sameDay(date, today) ? "today" : ""}"><td>${d}</td>` +
+        const cls = [date.getDay() === 5 ? "ju" : "", sameDay(date, today) ? "today" : (date < today ? "past" : "")].filter(Boolean).join(" ");
+        html += `<tr class="${cls}"><td><span class="dn">${d}</span><span class="dw">${WDM[date.getDay()]}</span></td>` +
           PRAYERS.map(p => `<td>${fmt(t[p.key] && t[p.key].mins)}</td>`).join("") + "</tr>";
       }
       el("monthTable").innerHTML = html + "</tbody>";
