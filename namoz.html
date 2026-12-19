@@ -901,6 +901,7 @@
           <select id="zsGoal" aria-label="Kunlik zikr maqsadi">
             <option value="0">Maqsadsiz</option><option value="100">100</option><option value="300">300</option>
             <option value="500">500</option><option value="1000">1000</option><option value="3000">3000</option>
+            <option value="custom">Boshqa son…</option>
           </select>
         </div>
         <div class="zs-bar" id="zsBar"><i></i></div>
@@ -910,7 +911,7 @@
         <div class="zs-sub">Oxirgi 30 kun <small id="zs30N"></small></div>
         <div class="zs-list" id="zs30"></div>
       </section>
-      <p class="note" id="tNote">«To‘plamlar»: zikr va duolarni o‘zingiz tanlagan sonda ketma-ket aytish — biri tugasa, o‘zi keyingisiga o‘tadi. Tayyor «Namozdan keyin» to‘plami: Subhanalloh 33, Alhamdulillah 33, Allohu akbar 33. Tebranish: Android’da — har bosishda; iPhone’da — har bosishda bitta yengil tebranish (tizim sozlamasida «Tizim haptikasi» yoqilgan bo‘lishi kerak). iPhone’da davra tugaganda kuchli tebranish bo‘lmaydi — o‘rniga halqa yonib o‘chadi.</p>
+      <p class="note" id="tNote">«To‘plamlar»: zikr va duolarni o‘zingiz tanlagan sonda ketma-ket aytish — biri tugasa, o‘zi keyingisiga o‘tadi. Tayyor «Namozdan keyin» to‘plami: Subhanalloh 33, Alhamdulillah 33, Allohu akbar 33. Tebranish: har aylana to‘lganda (33, 99, 100 yoki to‘plamdagi zikr tugaganda) tebranadi. Android’da — kuchli tebranish; iPhone’da — bitta yengil tebranish (tizim sozlamasida «Tizim haptikasi» yoqilgan bo‘lishi kerak). «∞» rejimida aylana yo‘q, shuning uchun tebranmaydi.</p>
     </div>
 
     <div class="view" id="view-asma" hidden>
@@ -1900,9 +1901,9 @@
 
     function tap() {
       if (ts.day !== todayKey()) { ts.day = todayKey(); ts.today = 0; }
-      const tg = curTarget();
       if (ts.run && ts.finished) { ts.step = 0; ts.count = 0; ts.finished = false; }
-      else if (tg && ts.count >= tg) ts.count = 0;
+      const tg = curTarget();
+      if (tg && ts.count >= tg) ts.count = 0;
       ts.count++;
       ts.today++;
       histAdd(1);
@@ -1916,7 +1917,8 @@
           ts.rounds++;
         }
       }
-      if (ts.vib) haptic(strong);
+      // tebranish faqat aylana (davra) to'lganda
+      if (ts.vib && strong) haptic(true);
       if (strong) {
         const b = el("tapBtn");
         b.classList.remove("pulse"); void b.offsetWidth; b.classList.add("pulse");
@@ -1924,15 +1926,23 @@
       tSave();
       renderTasbeh();
     }
+    // shu bosish aylanani to'ldiradimi (tap() bilan bir xil hisob)
+    function nextCompletes() {
+      const fin = ts.run && ts.finished;
+      const tg = fin ? runItems()[0].n : curTarget();
+      if (!tg) return false;
+      const c = fin || ts.count >= tg ? 0 : ts.count;
+      return c + 1 === tg;
+    }
     const tapBtn = el("tapBtn"), tapSwitch = el("tapSwitch");
     tapBtn.addEventListener("click", e => {
       if (e.target === tapSwitch) return; // label switch'ga uzatgan click — hisob "change"da
-      if (!ts.vib || CAN_VIBRATE) {
-        // Tebranish o'chiq (yoki Android): switch almashmaydi — iPhone tebranmaydi, hisob shu yerda
+      if (!ts.vib || CAN_VIBRATE || !nextCompletes()) {
+        // Oddiy bosish (yoki Android): switch almashmaydi — iPhone tebranmaydi, hisob shu yerda
         e.preventDefault();
         tap();
       }
-      // iPhone + tebranish yoqiq: label switch'ni almashtiradi → iOS tebranadi → "change" → tap()
+      // iPhone + tebranish yoqiq + aylana to'ladi: label switch'ni almashtiradi → iOS tebranadi → "change" → tap()
     });
     tapSwitch.addEventListener("change", () => tap());
     document.addEventListener("keydown", e => {
@@ -1941,7 +1951,15 @@
     el("tUndo").addEventListener("click", () => {
       if (ts.count > 0) { histAdd(-1); ts.count--; ts.today = Math.max(0, ts.today - 1); ts.finished = false; tSave(); renderTasbeh(); }
     });
-    el("tReset").addEventListener("click", () => {
+    el("tReset").addEventListener("click", async () => {
+      if (!ts.count && !ts.step && !ts.rounds && !ts.finished) return;
+      const tg = curTarget(), nm = ts.run ? (getSet(ts.run) || {}).name : (allDhikrs()[curDhikr()] || [])[0];
+      const ok = await uiConfirm({
+        title: "Hisob nolga qaytarilsinmi?",
+        text: `${nm ? nm + ": " : ""}${ts.count}${tg ? " / " + tg : ""}${ts.rounds ? " · davra: " + ts.rounds : ""}\nBugungi jami va statistika o‘chmaydi.`,
+        ok: "Nolga qaytarish", danger: true
+      });
+      if (!ok) return;
       ts.count = 0; ts.step = 0; ts.finished = false; ts.rounds = 0; tSave(); renderTasbeh();
     });
     el("tVib").addEventListener("click", () => { ts.vib = !ts.vib; tSave(); renderTasbeh(); if (ts.vib) haptic(false); });
@@ -2339,6 +2357,7 @@
       const sig = hKey() + "|" + tot + "|" + ts.goal + "|" + ts.custom.length;
       if (sig === zsSig) return; // har bosishda qayta chizmaslik uchun
       zsSig = sig;
+      goalOpt();
       el("zsGoal").value = String(ts.goal);
       const g = ts.goal;
       el("zsGoalText").innerHTML = g ? (tot >= g ? `✓ Maqsad bajarildi: <b>${tot}</b> / ${g}` : `Bugun <b>${tot}</b> / ${g} · yana ${g - tot}`) : `Bugun <b>${tot}</b> ta zikr`;
@@ -2357,7 +2376,25 @@
       const t30 = zsList(m, el("zs30"));
       el("zs30N").textContent = t30 ? `jami ${t30}` : "";
     }
-    el("zsGoal").addEventListener("change", e => { ts.goal = +e.target.value; tSave(); zsSig = ""; renderZs(); });
+    // o'zi kiritgan maqsad ro'yxatda alohida qator bo'lib turadi
+    function goalOpt() {
+      const sel = el("zsGoal"), old = sel.querySelector("[data-own]");
+      if (old) old.remove();
+      if (![...sel.options].some(o => o.value === String(ts.goal))) {
+        const o = document.createElement("option");
+        o.value = String(ts.goal); o.textContent = String(ts.goal); o.dataset.own = "1";
+        sel.insertBefore(o, sel.querySelector('[value="custom"]'));
+      }
+    }
+    el("zsGoal").addEventListener("change", e => {
+      const v = e.target.value;
+      const set = n => { ts.goal = n; tSave(); zsSig = ""; renderZs(); };
+      if (v !== "custom") return set(+v);
+      e.target.value = String(ts.goal);
+      uiPrompt({ title: "Kunlik maqsad", text: "Bir kunda necha marta zikr qilmoqchisiz? (1 dan 100000 gacha)", value: ts.goal || "", numeric: true, placeholder: "masalan, 700",
+        validate: s => (/^\d+$/.test(s) && +s >= 1 && +s <= 100000) ? "" : "1 dan 100000 gacha son kiriting" })
+        .then(s => { if (s !== null) set(+s); });
+    });
     el("tTargetGroup").addEventListener("click", e => {
       const b = e.target.closest(".seg-btn");
       if (!b) return;
