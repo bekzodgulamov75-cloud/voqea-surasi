@@ -2429,13 +2429,7 @@
         };
         list.addEventListener("click", e => {
           const x = e.target.closest("[data-del]"), v = e.target.closest("[data-g]");
-          if (x) {
-            const n = +x.dataset.del;
-            ts.goals = ts.goals.filter(k => k !== n);
-            if (ts.goal === n) ts.goal = 0; // tanlangan son o'chirilsa — maqsadsiz
-            tSave(); zsSig = ""; renderZs(); draw();
-            return;
-          }
+          if (x) { close({ del: +x.dataset.del }); return; } // tasdiqlash so'raladi, keyin oyna qayta ochiladi
           if (v) close(+v.dataset.g);
         });
         add.addEventListener("click", () => close("custom"));
@@ -2445,7 +2439,18 @@
       } });
     }
     el("zsGoal").addEventListener("click", async () => {
-      const v = await goalPicker();
+      let v;
+      for (;;) {
+        v = await goalPicker();
+        if (!v || typeof v !== "object") break;
+        const n = v.del;
+        const ok = await uiConfirm({ title: `${n} o‘chirilsinmi?`, text: ts.goal === n ? "Bu son hozir kunlik maqsad qilib tanlangan — o‘chirilsa, maqsad «Maqsadsiz» bo‘ladi." : "Kiritgan soningiz ro‘yxatdan olib tashlanadi.", ok: "O‘chirish", danger: true });
+        if (ok) {
+          ts.goals = ts.goals.filter(k => k !== n);
+          if (ts.goal === n) ts.goal = 0; // tanlangan son o'chirilsa — maqsadsiz
+          tSave(); zsSig = ""; renderZs();
+        }
+      }
       if (v === null || v === undefined) return;
       if (v !== "custom") return setGoal(v);
       const s = await uiPrompt({ title: "Kunlik maqsad", text: "Bir kunda necha marta zikr qilmoqchisiz? (1 dan 100000 gacha)", value: "", numeric: true, placeholder: "masalan, 700",
