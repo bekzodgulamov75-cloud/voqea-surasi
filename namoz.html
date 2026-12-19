@@ -794,6 +794,7 @@
     .tl-i em { font-style: normal; font-size: 10.5px; font-weight: 800; color: var(--accent); border: 1px solid var(--accent); border-radius: 99px; padding: 1px 7px; margin-left: 6px; vertical-align: 2px; }
     .tl-new { border: 1.5px dashed var(--accent); color: var(--accent); background: none; border-radius: 16px; padding: 14px; font: inherit; font-weight: 750; font-size: 15px; cursor: pointer; }
     .tp-note { font-size: 12.5px; color: var(--muted); margin: 14px 4px 4px; line-height: 1.45; }
+    #tpPanel { display: none; }
     .tp-in { width: 100%; box-sizing: border-box; height: 46px; border-radius: 14px; border: 1px solid var(--border); background: var(--card); padding: 0 14px; font: inherit; font-size: 16px; color: var(--text); }
     .tp-lbl { font-size: 12px; font-weight: 750; color: var(--muted); margin: 14px 2px 7px; display: flex; justify-content: space-between; gap: 8px; text-transform: uppercase; letter-spacing: 0.2px; }
     .tp-lbl b { color: var(--accent); text-transform: none; }
@@ -925,6 +926,9 @@
       #view-tasbeh > * { grid-column: 1 / -1; min-width: 0; }
       #view-tasbeh > .panel.tasbeh { grid-column: 1; grid-row: 1; }
       #view-tasbeh > #zsPanel { grid-column: 2; grid-row: 1; margin-top: 0; }
+      /* O'ng pastda to'plamlar ro'yxati (faqat boshlash; tahrirlash «To'plamlar» oynasida) */
+      #view-tasbeh > .panel.tasbeh { grid-row: 1 / span 2; }
+      #view-tasbeh > #tpPanel { display: block; grid-column: 2; grid-row: 2; margin-top: 12px; align-self: stretch; }
       /* 99 ism: 3 ustunli katakchalar */
       .as-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
       .as-list > .as-row { border: 1px solid var(--border); border-radius: 14px; padding: 10px; background: color-mix(in srgb, var(--text) 2.5%, transparent); }
@@ -1121,6 +1125,11 @@
         <div class="zs-list" id="zsToday"></div>
         <div class="zs-sub">Oxirgi 30 kun <small id="zs30N"></small></div>
         <div class="zs-list" id="zs30"></div>
+      </section>
+      <section class="panel" id="tpPanel">
+        <h2 class="panel-title"><span class="pt-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h10M4 18h7"/><path d="M17 15l3 3-3 3"/></svg></span>Zikr to‘plamlari</h2>
+        <div class="tl" id="tpList"></div>
+        <p class="tp-note">Kartani bosing — zikrlar ketma-ket boshlanadi, biri tugasa o‘zi keyingisiga o‘tadi.</p>
       </section>
       <p class="note" id="tNote">«To‘plamlar»: zikr va duolarni o‘zingiz tanlagan sonda ketma-ket aytish — biri tugasa, o‘zi keyingisiga o‘tadi. Tayyor «Namozdan keyin» to‘plami: Subhanalloh 33, Alhamdulillah 33, Allohu akbar 33. Tebranish: tugmani bosib tanlaysiz — o‘chiq, har aylanada (33, 99, 100 yoki to‘plamdagi zikr tugaganda) yoki har bosishda. Android’da ham, iPhone’da ham bitta yengil tebranish (iPhone’da tizim sozlamasida «Tizim haptikasi» yoqilgan bo‘lishi kerak). «∞» rejimida aylana yo‘q — «har aylanada» tebranmaydi.</p>
     </div>
@@ -2178,6 +2187,7 @@
     function curTarget() { return ts.run ? runItems()[ts.step].n : ts.target; }
 
     function renderTasbeh() {
+      renderTpPanel();
       if (ts.day !== todayKey()) { ts.day = todayKey(); ts.today = 0; tSave(); }
       const di = curDhikr(), tg = curTarget();
       el("dhikrList").querySelectorAll(".dchip[data-i]").forEach(b => {
@@ -2377,8 +2387,26 @@
       if (!p || !its[p.step] || !(p.step || p.count)) return "";
       return `<small class="tl-prog">↻ ${ts.run === s.id ? "Hozir" : "To‘xtagan joy"}: ${p.step + 1}/${its.length} · ${esc(allDhikrs()[keyIdx(its[p.step].k)][0])} ${p.count}/${its[p.step].n}</small>`;
     }
+    // keng ekranda Tasbeh yonidagi to'plamlar ro'yxati — faqat bosib boshlash
+    function renderTpPanel() {
+      const list = el("tpList");
+      if (!list) return;
+      list.innerHTML = ts.sets.map(s => {
+        const has = setItems(s).length > 0;
+        return `<div class="tl-w" data-id="${s.id}"><div class="tl-i${ts.run === s.id ? " cur" : ""}${has ? "" : " empty"}" data-act="go" role="button" tabindex="0" aria-label="${esc(s.name)} — boshlash"><div class="t"><b>${esc(s.name)}${s.fixed ? "<em>TAYYOR</em>" : ""}</b><small>${tpSummary(s)} · jami ${tpTotal(setItems(s))}</small>${progNote(s)}</div></div></div>`;
+      }).join("");
+    }
+    function tpPanelGo(e) {
+      const c = e.target.closest(".tl-i");
+      if (!c) return;
+      const id = c.closest(".tl-w").dataset.id, s = getSet(id);
+      if (s && setItems(s).length) startSet(id);
+    }
+    el("tpList").addEventListener("click", tpPanelGo);
+    el("tpList").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tpPanelGo(e); } });
     function renderTp() {
       tlOpen = null;
+      renderTpPanel();
       tpSheet.classList.toggle("editing", !!tpDraft);
       tpFoot.hidden = !tpDraft;
       if (!tpDraft) {
