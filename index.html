@@ -1467,6 +1467,9 @@
       #todayPanel:has(> #namozCard:not([hidden])) > #weekChart { grid-column: 1; grid-row: 3; }
       #todayPanel:has(> #namozCard:not([hidden])) > .today-actions { grid-column: 1; grid-row: 4; }
       #todayPanel:has(> #namozCard:not([hidden])) > #namozCard { grid-column: 2; grid-row: 2 / 5; align-self: stretch; margin-top: 0; }
+      #todayPanel > #namozCard:not([hidden]) { display: flex; flex-direction: column; justify-content: space-between; }
+      #todayPanel > #namozCard .na-top { position: static; }
+      #todayPanel > #namozCard .na-go { margin-top: 0; }
       .verse-card .arabic-word { font-size: 40px; }
       .verse-card .translit, .verse-card .translation { font-size: 16.5px; }
     }
@@ -1515,21 +1518,29 @@
     .namoz-card[hidden] { display: none; }
     /* Namoz kartasi — quyosh yoyi: 5 namoz yoy ustida, quyosh (kechasi oy) hozirgi joyida */
     .namoz-card { background-image: linear-gradient(180deg, rgba(74, 163, 216, 0.13), transparent 70%); }
-    .na-top { display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 650; color: var(--muted); }
-    .na-top .nr-go { font-size: 20px; line-height: 1; }
-    .na-arc { position: relative; height: 124px; margin-top: 2px; }
+    /* «Toshkent» yoy qutisining bo'sh chap burchagida — pastki chetida yashil lenta (bo'limlar); karta balandligi avvalgidek */
+    .namoz-card { position: relative; overflow: hidden; }
+    .na-top { position: absolute; left: 14px; right: 14px; top: 12px; z-index: 1; display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 650; color: var(--muted); pointer-events: none; }
+    .na-top .nr-go { display: none; }
+    .na-arc { position: relative; height: 105px; margin-top: 0; }
     .na-arc > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
     .na-ic { position: absolute; transform: translate(-50%, -100%); color: var(--muted); opacity: 0.85; line-height: 0; }
     .na-ic svg { width: 14px; height: 14px; }
     .na-ic.past { color: var(--accent); }
     .na-ic.nx { color: var(--gold); opacity: 1; }
-    .na-c { position: absolute; left: 0; right: 0; top: 46px; text-align: center; pointer-events: none; }
+    .na-c { position: absolute; left: 0; right: 0; top: 42px; text-align: center; pointer-events: none; }
     .na-c small { display: block; font-size: 13px; font-weight: 600; letter-spacing: 0.4px; color: color-mix(in srgb, var(--text) 72%, transparent); }
     .na-c strong { display: block; font-size: 32px; font-weight: 800; letter-spacing: -1px; line-height: 1.12; font-variant-numeric: tabular-nums; color: var(--text); }
     .na-lab { display: grid; grid-template-columns: repeat(5, 1fr); margin-top: 4px; text-align: center; font-size: 10.5px; font-weight: 700; color: var(--muted); }
     .na-lab b { display: block; margin-top: 1px; font-size: 12.5px; color: var(--text); font-variant-numeric: tabular-nums; }
     .na-lab .past { opacity: 0.6; }
     .na-lab .nx, .na-lab .nx b { color: var(--gold); }
+    .na-go { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin: 8px -14px -12px; padding: 8px 10px 8px 14px; border-top: 1px solid transparent; background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 70%, #0b3b2e)); }
+    .na-go span { flex: 0 0 auto; display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 750; color: #fff; }
+    .na-go span svg { width: 16px; height: 16px; }
+    .na-go b { flex: 0 0 auto; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.2); color: #fff; }
+    .na-go b svg { width: 15px; height: 15px; }
+    @media (max-width: 374px) { .na-go { padding: 8px 8px 8px 10px; } .na-go span { gap: 3px; font-size: 11px; } .na-go span svg { width: 14px; height: 14px; } }
     /* Ramazon kartasi — tungi osmon, hilol, fonarlar (Ramazonga 10 kun qolganda o'zi chiqadi; Sozlamada «Ramazon rejimi») */
     .ram-card { position: relative; display: block; margin-top: 12px; padding: 14px 16px 14px; border-radius: 22px; overflow: hidden; color: #fff; text-decoration: none; -webkit-tap-highlight-color: transparent; font-variant-numeric: tabular-nums;
       background: radial-gradient(120% 90% at 85% 10%, #3b3f8f 0%, #1c1f4a 45%, #0e1130 100%); border: 1px solid rgba(246, 217, 138, 0.4); box-shadow: 0 10px 30px rgba(14, 17, 48, 0.4); }
@@ -1856,6 +1867,13 @@
         <div class="na-top"><span id="nrPlace">Namoz vaqtlari</span><span class="nr-go">›</span></div>
         <div class="na-arc" id="naArc"></div>
         <div class="na-lab" id="ntStrip"></div>
+        <div class="na-go" aria-hidden="true">
+          <span data-h="times"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Vaqtlar</span>
+          <span data-h="qibla"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>Qibla</span>
+          <span data-h="tasbeh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="1.6"/><circle cx="17.3" cy="6.7" r="1.6"/><circle cx="19.5" cy="12" r="1.6"/><circle cx="17.3" cy="17.3" r="1.6"/><circle cx="6.7" cy="6.7" r="1.6"/><circle cx="4.5" cy="12" r="1.6"/><circle cx="6.7" cy="17.3" r="1.6"/><path d="M12 17.5v4M10.5 21.5h3"/></svg>Tasbeh</span>
+          <span data-h="asma"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="5.6" y="5.6" width="12.8" height="12.8" rx="1"/><path d="M12 2.9l6.4 2.7 2.7 6.4-2.7 6.4-6.4 2.7-6.4-2.7L2.9 12l2.7-6.4z"/></svg>99 ism</span>
+          <b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></b>
+        </div>
       </a>
       <a class="ram-card" id="ramCard" href="namoz.html#ramazon" hidden></a>
       <button class="hard-row" id="hardRow" type="button" hidden>
@@ -5283,6 +5301,8 @@
     (function () {
       const card = document.getElementById("namozCard");
       if (!card) return;
+      // pastki paneldagi bo'lim belgisi bosilsa — to'g'ridan-to'g'ri o'sha bo'lim ochiladi
+      card.addEventListener("click", e => { const it = e.target.closest(".na-go [data-h]"); if (it) { e.preventDefault(); location.href = "namoz.html#" + it.dataset.h; } });
       const dtr = d => d * Math.PI / 180, rtd = r => r * 180 / Math.PI;
       const sin = d => Math.sin(dtr(d)), cos = d => Math.cos(dtr(d)), tan = d => Math.tan(dtr(d));
       const asin = x => rtd(Math.asin(x)), acos = x => rtd(Math.acos(x));
@@ -5391,7 +5411,7 @@
           document.getElementById("nrPlace").textContent = p.name;
           // Quyosh yoyi: namozlar yoy ustida teng oraliqda (pastdagi vaqtlar bilan bir chiziqda),
           // quyosh ikki namoz orasida vaqtga qarab siljiydi; kechasi (Shomdan Bomdodgacha) — oy
-          const W = 320, H = 124, cx = 160, cy = 114, rx = 148, ry = 96;
+          const W = 320, H = 105, cx = 160, cy = H - 10, rx = 148, ry = H - 28;
           const ANG = [150, 115.6, 90, 64.4, 30];
           const pt = a => [cx + rx * Math.cos(a * Math.PI / 180), cy - ry * Math.sin(a * Math.PI / 180)];
           const arc = (a1, a2) => { const [x1, y1] = pt(a1), [x2, y2] = pt(a2); return `M${x1.toFixed(1)},${y1.toFixed(1)} A${rx},${ry} 0 0 1 ${x2.toFixed(1)},${y2.toFixed(1)}`; };
@@ -5422,7 +5442,7 @@
           };
           const icons = ANG.map((a, i) => {
             const [x, y] = pt(a), k = FIVE[i][0], isN = i === nxI, past = !isN && (tomorrow || at[i] <= ms);
-            return `<span class="na-ic${isN ? " nx" : past ? " past" : ""}" style="left:${(x / W * 100).toFixed(2)}%;top:${((y - 9) / H * 124).toFixed(1)}px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg></span>`;
+            return `<span class="na-ic${isN ? " nx" : past ? " past" : ""}" style="left:${(x / W * 100).toFixed(2)}%;top:${(y - 9).toFixed(1)}px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg></span>`;
           }).join("");
           document.getElementById("naArc").innerHTML =
             `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs>` +
