@@ -1,4 +1,4 @@
-const STATIC_CACHE = "voqea-pwa-static-v68";
+const STATIC_CACHE = "voqea-pwa-static-v69";
 const DATA_CACHE = "oqi-sura-data-v1"; // ochilgan suralar matni: versiya yangilansa ham saqlanib qoladi
 const AUDIO_CACHE = "voqea-pwa-audio-v5"; // nomi o'zgarmasin: yuklangan audiolar saqlanib qoladi
 const CORE_ASSETS = [
@@ -11,7 +11,8 @@ const CORE_ASSETS = [
   "./oqi-512.png",
   "./oqi-180.png",
   "./tajvid-56.json",
-  "./fonts/amiri-quran.woff2"
+  "./fonts/amiri-quran.woff2",
+  "./dialog.js"
 ];
 
 self.addEventListener("install", (event) => {

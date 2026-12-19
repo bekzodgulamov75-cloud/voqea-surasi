@@ -1983,6 +1983,7 @@
     </div>
   </div>
 
+  <script src="dialog.js"></script>
   <script type="text/plain" id="appMain">
     const SURAH = window.SURAH || 56;
     const SD = window.SURAH_DATA || null;
@@ -2669,7 +2670,8 @@
       if (!g) return;
       const name = SURAH_NAMES[g.surah] || `${g.surah}-sura`;
       const rec = reciterByFolder(g.folder);
-      if (!confirm(`${name} · ${rec.short} audiolari o'chirilsinmi?\n${g.count} ta fayl, ${fmtSize(g.bytes)} bo'shaydi.\nKeyin qayta yuklab olish mumkin.`)) return;
+      if (!(await uiConfirm({ title: `${name} · ${rec.short} audiolari o‘chirilsinmi?`, text: `${g.count} ta fayl, ${fmtSize(g.bytes)} bo‘shaydi.\nKeyin qayta yuklab olish mumkin.`, ok: "O‘chirish", danger: true }))) return;
+      if (storageBusy || isDownloading) return;
       storageBusy = true;
       b.disabled = true;
       b.textContent = "⏳";
@@ -2684,7 +2686,8 @@
     clearAllAudioBtn.addEventListener("click", async () => {
       if (storageBusy || isDownloading) return;
       const total = storageGroups.reduce((s, g) => s + g.bytes, 0);
-      if (!confirm(`Barcha yuklangan audiolar o'chirilsinmi?\n${fmtSize(total)} bo'shaydi.\nKeyin qayta yuklab olish mumkin.`)) return;
+      if (!(await uiConfirm({ title: "Barcha yuklangan audiolar o‘chirilsinmi?", text: `${fmtSize(total)} bo‘shaydi.\nKeyin qayta yuklab olish mumkin.`, ok: "O‘chirish", danger: true }))) return;
+      if (storageBusy || isDownloading) return;
       storageBusy = true;
       clearAllAudioBtn.disabled = true;
       try { await caches.delete(AUDIO_CACHE); } catch (err) {}
@@ -4688,7 +4691,7 @@
         }
         if (on && !tjData) {
           fetch("tajvid-56.json").then(r => r.json()).then(d => { tjData = d; applyTajvid(); })
-            .catch(() => { $("tajvidCb").checked = false; settings.tajvid = false; saveSettings(); alert("Tajvid ma’lumotini yuklab bo‘lmadi. Internetga ulanib, qayta urinib ko‘ring."); });
+            .catch(() => { $("tajvidCb").checked = false; settings.tajvid = false; saveSettings(); uiAlert({ title: "Tajvid ma’lumotini yuklab bo‘lmadi", text: "Internetga ulanib, qayta urinib ko‘ring." }); });
           return;
         }
         document.querySelectorAll(".verse-card").forEach(c => {
@@ -4818,13 +4821,13 @@
         let obj = null;
         try { obj = JSON.parse(await f.text()); } catch (err) {}
         if (!obj || obj.app !== "oqi" || !obj.data || typeof obj.data !== "object") {
-          alert("Bu fayl O‘qi ilovasining zaxira nusxasi emas.\nSozlamalar → «Saqlab olish» orqali olingan .json faylni tanlang.");
+          uiAlert({ title: "Bu fayl O‘qi ilovasining zaxira nusxasi emas", text: "Sozlamalar → «Saqlab olish» orqali olingan .json faylni tanlang." });
           return;
         }
         const keys = Object.keys(obj.data).filter((k) => BK_RE.test(k) && k !== BK_LAST && typeof obj.data[k] === "string");
         const sm = bkSummary(obj.data);
         const when = obj.date && !isNaN(new Date(obj.date)) ? fmtDate(new Date(obj.date)) : "sanasi noma’lum";
-        if (!confirm(`Zaxira nusxa: ${when}\n• ${sm.sur} ta surada ${sm.mem} ta yodlangan oyat\n\nTelefondagi hozirgi ma’lumotlar shu fayldagilar bilan almashtiriladi. Davom etasizmi?`)) return;
+        if (!(await uiConfirm({ title: "Zaxira nusxadan tiklansinmi?", text: `Zaxira nusxa: ${when}\n${sm.sur} ta surada ${sm.mem} ta yodlangan oyat\n\nTelefondagi hozirgi ma’lumotlar shu fayldagilar bilan almashtiriladi.`, ok: "Tiklash" }))) return;
         try { if (currentVerse !== null) stopAudio(); } catch (err) {}
         const before = bkCollect();
         window.__oqiRestoring = true;
@@ -4836,10 +4839,10 @@
           Object.keys(bkCollect()).forEach((k) => localStorage.removeItem(k));
           Object.keys(before).forEach((k) => { try { localStorage.setItem(k, before[k]); } catch (e2) {} });
           window.__oqiRestoring = false;
-          alert("Tiklab bo‘lmadi: telefon xotirasi yetmadi. Ma’lumotlaringiz o‘zgarmadi.");
+          uiAlert({ title: "Tiklab bo‘lmadi", text: "Telefon xotirasi yetmadi. Ma’lumotlaringiz o‘zgarmadi." });
           return;
         }
-        alert(`Tiklandi ✓\n${sm.sur} ta surada ${sm.mem} ta yodlangan oyat qaytarildi.`);
+        await uiAlert({ title: "Tiklandi ✓", text: `${sm.sur} ta surada ${sm.mem} ta yodlangan oyat qaytarildi.` });
         location.replace(location.pathname);
       });
       bkShowLast();
