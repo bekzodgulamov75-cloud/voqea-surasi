@@ -903,6 +903,8 @@
       #view-times > #logPanel { grid-column: 3; grid-row: 1 / span 2; margin-top: 0; }
       #view-times > #adjPanel { grid-column: 1; grid-row: 2; margin-top: 12px; }
       #view-times > #monthPanel { grid-column: 2; grid-row: 2; margin-top: 12px; }
+      /* yopiq «Oylik jadval» — faqat nomi, «Daqiqalarni to'g'rilash» bilan bir xil balandlikda (oy nomi ochilganda chiqadi) */
+      #monthPanel:not([open]) .mt-mo { display: none; }
       /* «Daqiqalarni to'g'rilash» ochilganda butun kenglikda, 6 namoz 3 ustunda; ustidagi ikki karta bir xil balandlikda */
       #view-times:has(#adjPanel[open]) > #logPanel { grid-row: 1; }
       #view-times:has(#adjPanel[open]) > section.panel:first-child { align-self: stretch; }
@@ -1645,7 +1647,7 @@
       const y = viewDay.getFullYear(), mo = viewDay.getMonth();
       const days = new Date(y, mo + 1, 0).getDate();
       const today = dayOnly(cityNow());
-      el("monthTitle").textContent = `Oylik jadval — ${MONTHS[mo]} ${y}`;
+      el("monthTitle").innerHTML = `Oylik jadval<span class="mt-mo"> — ${MONTHS[mo]} ${y}</span>`;
       const WDM = ["Ya", "Du", "Se", "Ch", "Pa", "Juma", "Sh"];
       let html = "<thead><tr><th>Kun</th>" + PRAYERS.map(p => `<th>${p.name}</th>`).join("") + "</tr></thead><tbody>";
       for (let d = 1; d <= days; d++) {
