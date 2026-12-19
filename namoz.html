@@ -913,10 +913,17 @@
       .as-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
       .as-list > .as-row { border: 1px solid var(--border); border-radius: 14px; padding: 10px; background: color-mix(in srgb, var(--text) 2.5%, transparent); }
       .as-list > .as-row:first-child { border-top: 1px solid var(--border); }
-      /* Ramazon: chapda sanoq kartasi (joyida turadi), o'ngda taqvim */
+      /* Ramazon: chapda sanoq kartasi va duolar, o'ngda taqvim va qazolar */
       #view-ramazon:not([hidden]) { display: grid; grid-template-columns: 380px minmax(0, 1fr); column-gap: 18px; align-items: start; }
       #view-ramazon > * { grid-column: 2; min-width: 0; }
-      #view-ramazon > #ramHead { grid-column: 1; grid-row: 1 / span 5; position: sticky; top: 14px; }
+      #view-ramazon:not([hidden]) { grid-template-rows: auto 1fr auto auto; }
+      #view-ramazon > #ramHead { grid-column: 1; grid-row: 1; }
+      #view-ramazon > #ramPanel { grid-row: 1 / span 2; }
+      /* Duolar chap ustunda, sanoq kartasi ostida — sahifa surilganda joyida turadi */
+      #view-ramazon > #duaPanel { grid-column: 1; grid-row: 2 / span 3; align-self: start; position: sticky; top: 14px; }
+      #view-ramazon > #qzPanel { grid-row: 3; }
+      #view-ramazon > .note { grid-row: 4; }
+      #duaPanel .dua-ar { font-size: 24px; }
       /* Oynalar kengroq, bo'limlar ikki ustunda */
       .sheet { max-width: 1080px; }
       #setSheet .sheet-body { column-count: 2; column-gap: 14px; }
@@ -1109,7 +1116,7 @@
 
     <div class="view" id="view-ramazon" hidden>
       <section class="panel ram-head" id="ramHead"></section>
-      <section class="panel">
+      <section class="panel" id="ramPanel">
         <h2 class="panel-title"><span class="pt-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span><span id="ramTitle">Ramazon taqvimi</span></h2>
         <div class="rz-sum" id="ramSum"></div>
         <div class="ram-leg"><span><b style="background:color-mix(in srgb, var(--accent) 45%, transparent)"></b>Juma</span><span><b style="background:color-mix(in srgb, var(--gold) 55%, transparent)"></b>✦ iftordan keyin toq kecha (Qadr kechasi ehtimoli)</span></div>
@@ -1119,7 +1126,7 @@
         <h2 class="panel-title"><span class="pt-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M9 15l2 2 4-4"/></svg></span>Qazo ro‘zalar</h2>
         <div id="qzBody"></div>
       </section>
-      <section class="panel">
+      <section class="panel" id="duaPanel">
         <h2 class="panel-title"><span class="pt-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V6a2 2 0 0 1 2-2h12v15.5"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H18v-3H5.5A1.5 1.5 0 0 0 4 19.5z"/></svg></span>Duolar</h2>
         <div class="dua">
           <b>Saharlik (ro‘za tutish) niyati</b>
