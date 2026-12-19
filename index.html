@@ -1354,17 +1354,22 @@
       font-size: 14px; font-weight: 800; color: var(--text);
     }
 
-    .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 14px 2px 4px; }
-    .wk { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-    .wk-bar {
-      width: 100%; max-width: 26px; height: 46px; border-radius: 7px;
-      background: var(--card-2); border: 1px solid var(--border);
-      display: flex; align-items: flex-end; overflow: hidden;
+    /* Haftalik chiziqli grafik */
+    .week { position: relative; margin: 16px 2px 2px; }
+    .wk-h { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; color: var(--muted); font-weight: 650; margin-bottom: 10px; }
+    .wk-h b { color: var(--text); font-weight: 800; }
+    .wk-plot { position: relative; height: 86px; }
+    .wk-plot svg { display: block; width: 100%; height: 86px; overflow: visible; }
+    .wk-dot {
+      position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%;
+      background: var(--accent); box-shadow: 0 0 0 3px var(--card);
     }
-    .wk-bar i { display: block; width: 100%; background: var(--accent); opacity: 0.8; border-radius: 6px 6px 0 0; }
-    .wk.met .wk-bar i { background: var(--gold); opacity: 1; }
-    .wk small { font-size: 10.5px; color: var(--muted); font-weight: 700; }
-    .wk.now small { color: var(--accent); }
+    html.glass .wk-dot { box-shadow: 0 0 0 3px color-mix(in srgb, var(--card) 80%, transparent); }
+    .wk-dot.met { background: var(--gold); }
+    .wk-dot.now { width: 12px; height: 12px; margin: -6px 0 0 -6px; }
+    .wk-lab { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; margin-top: 8px; }
+    .wk-lab small { font-size: 11px; font-weight: 750; color: var(--muted); }
+    .wk-lab small.now { color: var(--accent); }
 
     .today-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
     .today-actions .btn { height: 44px; }
@@ -1584,7 +1589,6 @@
     html.glass .stat,
     html.glass .size-ctl,
     html.glass .pr-opt,
-    html.glass .wk-bar,
     html.glass .pr-track {
       background: var(--glass-strong);
       border-color: var(--glass-border);
@@ -4331,18 +4335,33 @@
         $("reviewBadge").textContent = due;
         $("reviewBadge").style.display = due ? "" : "none";
         renderHard();
-        // 7 kunlik grafik
+        // 7 kunlik chiziqli grafik
         const wk = $("weekChart");
-        let html = "";
+        const goalMin = settings.goal, days = [];
         for (let i = 6; i >= 0; i--) {
           const d = new Date(); d.setDate(d.getDate() - i);
           const k = dayStr(d);
           const s = (stats.days[k] && stats.days[k].s) || 0;
-          const h = Math.min(100, (s / goalSec) * 100);
-          const cls = ["wk", s >= goalSec ? "met" : "", i === 0 ? "now" : ""].join(" ");
-          html += `<div class="${cls}" title="${k}: ${Math.floor(s / 60)} daq"><div class="wk-bar"><i style="height:${h > 0 ? Math.max(6, h) : 0}%"></i></div><small>${WD[d.getDay()]}</small></div>`;
+          days.push({ k, m: s / 60, wd: WD[d.getDay()], met: s >= goalSec, now: i === 0 });
         }
-        wk.innerHTML = html;
+        const tot = Math.floor(days.reduce((a, x) => a + x.m, 0));
+        const W = 300, H = 80, mx = Math.max(goalMin, ...days.map((x) => x.m)) * 1.15;
+        const pts = days.map((x, i) => [W / 14 + i * W / 7, H - (x.m / mx) * H]);
+        let path = `M${pts[0][0]},${pts[0][1]}`;
+        for (let i = 1; i < 7; i++) {
+          const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], cx = (x0 + x1) / 2;
+          path += ` C${cx},${y0} ${cx},${y1} ${x1},${y1}`;
+        }
+        const gy = H - (goalMin / mx) * H;
+        wk.innerHTML =
+          `<div class="wk-h"><span>Bu hafta <b>${tot} daq</b></span><span>maqsad · ${goalMin} daq/kun</span></div>` +
+          `<div class="wk-plot"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">` +
+          `<defs><linearGradient id="wkFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".45"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>` +
+          `<line x1="0" x2="${W}" y1="${gy}" y2="${gy}" stroke="var(--gold)" stroke-width="1.5" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>` +
+          `<path d="${path} L${pts[6][0]},${H} L${pts[0][0]},${H} Z" fill="url(#wkFill)"/>` +
+          `<path d="${path}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>` +
+          days.map((x, i) => `<span class="wk-dot${x.met ? " met" : ""}${x.now ? " now" : ""}" style="left:${(pts[i][0] / W) * 100}%;top:${(pts[i][1] / H) * 86}px" title="${x.k}: ${Math.floor(x.m)} daq"></span>`).join("") +
+          `</div><div class="wk-lab">${days.map((x) => `<small class="${x.now ? "now" : ""}">${x.wd}</small>`).join("")}</div>`;
         renderResume();
       }
       $("goalSelect").value = String(settings.goal);
