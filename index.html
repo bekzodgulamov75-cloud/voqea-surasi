@@ -1754,6 +1754,17 @@
       .dock-pl.sm .dp-ar, .dock-pl.sm .dp-tl { display: none; }
       .dock-pl.xs .bp-sec { display: none; }
       .dock-pl.xs .bp-main .pp { width: 58px; height: 58px; }
+      /* joy kam bo'lsa — ixcham pleyer: chapda sura, o'ngda tugmalar, pastda jarayon chizig'i */
+      body.dock-on .dock-pl.xxs { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 1fr auto auto; align-items: center; column-gap: 10px; row-gap: 6px; padding: 12px 16px; border-radius: 26px; }
+      .dock-pl.xxs .bp-top { grid-column: 1; grid-row: 1; min-width: 0; }
+      .dock-pl.xxs .bp-main { grid-column: 2; grid-row: 1; gap: 8px; }
+      .dock-pl.xxs .bp-main .pp { width: 50px; height: 50px; }
+      .dock-pl.xxs .bp-main button:not(.pp) { width: 36px; height: 36px; }
+      .dock-pl.xxs .bp-pr { grid-column: 1 / -1; grid-row: 2; }
+      .dock-pl.xxs .bp-st { grid-column: 1 / -1; grid-row: 3; text-align: center; font-size: 12px; }
+      .dock-pl.xxs .bp-bd { width: 44px; height: 44px; font-size: 17px; border-radius: 14px; }
+      /* Ramazon kartasi keng ekranda o'ng ustun tepasida */
+      body.dock-on #sectionsContainer > .ram-card { margin: 0 0 14px; }
     }
     /* ===== Keng ekran (960px+): oynalar kengroq, bo'limlar ikki ustunda, suralar uch ustunda, «O'zini sinash» o'rtada ===== */
     @media (min-width: 960px) {
@@ -5782,20 +5793,32 @@
         if (!document.body.classList.contains("dock-on")) return;
         const r = tp.getBoundingClientRect(), H = window.innerHeight;
         const top = Math.max(14, r.top), nat = tp.offsetParent ? tp.scrollHeight : 0;
-        const MIN = H < 900 ? 190 : 250, MAX = 560;
+        const MIN = 112, MAX = 560; // panel doim to'liq ko'rinadi; joy kam bo'lsa pleyer ixcham
         const ph = Math.max(MIN, Math.min(MAX, H - 14 - 12 - (top + nat)));
         tp.style.maxHeight = Math.max(120, H - top - 14 - 12 - ph) + "px";
         dp.style.left = r.left + "px"; dp.style.width = r.width + "px"; dp.style.height = ph + "px";
-        dp.classList.toggle("sm", ph < 330); dp.classList.toggle("xs", ph < 225);
+        dp.classList.toggle("sm", ph < 330); dp.classList.toggle("xs", ph < 225); dp.classList.toggle("xxs", ph < 185);
       }
       const refit = () => { if (!fraf) fraf = requestAnimationFrame(fit); };
+      // Ramazon kartasi: keng ekranda o'ng ustun tepasiga, aks holda joyiga (bugungi panel ichiga) qaytadi
+      const rc = document.getElementById("ramCard"), sc = document.getElementById("sectionsContainer");
+      const rcMark = rc ? document.createComment("ramCard") : null;
+      if (rc) rc.parentNode.insertBefore(rcMark, rc);
+      function placeRam(on) {
+        if (!rc || !sc) return;
+        if (on) { if (rc.parentNode !== sc) sc.insertBefore(rc, sc.firstChild); }
+        else if (rc.previousSibling !== rcMark) rcMark.parentNode.insertBefore(rc, rcMark.nextSibling);
+        const w = rc.clientWidth, l = rc.querySelectorAll(".rc-lan");
+        if (w && l.length === 2) { l[0].style.left = w - 46 + "px"; l[1].style.left = w - 76 + "px"; }
+      }
       function mode() {
         const on = mq.matches;
         document.body.classList.toggle("dock-on", on);
+        placeRam(on);
         if (on) { sync(); fit(); } else { tp.style.maxHeight = ""; }
       }
       window.addEventListener("scroll", refit, { passive: true });
-      window.addEventListener("resize", refit);
+      window.addEventListener("resize", () => { refit(); placeRam(mq.matches); });
       if (window.ResizeObserver) { const ro = new ResizeObserver(refit); [...tp.children].forEach(c => ro.observe(c)); new MutationObserver(() => { [...tp.children].forEach(c => ro.observe(c)); refit(); }).observe(tp, { childList: true, attributes: true, subtree: false }); }
       (mq.addEventListener ? mq.addEventListener("change", mode) : mq.addListener(mode));
       dp.addEventListener("click", e => {
