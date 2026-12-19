@@ -377,8 +377,11 @@
       border-color: var(--glass-border);
     }
     /* ===== Bo'limlar (tablar) ===== */
+    /* Ramazon — alohida ekran (bosh ekrandagi kartadan namoz.html#ramazon): bo'limlar va namoz hisoblagichi yashiriladi */
+    body.ram-mode .tabs, body.ram-mode .hero { display: none; }
+    body.ram-mode .container { padding-top: 14px; }
     .tabs {
-      display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px;
       padding: 3px; margin-bottom: 12px; border-radius: 15px;
       background: var(--card-2); border: 1px solid var(--border);
     }
@@ -852,7 +855,6 @@
       <button class="tab" data-view="qibla" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>Qibla</button>
       <button class="tab" data-view="tasbeh" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="1.6"/><circle cx="17.3" cy="6.7" r="1.6"/><circle cx="19.5" cy="12" r="1.6"/><circle cx="17.3" cy="17.3" r="1.6"/><circle cx="6.7" cy="6.7" r="1.6"/><circle cx="4.5" cy="12" r="1.6"/><circle cx="6.7" cy="17.3" r="1.6"/><path d="M12 17.5v4M10.5 21.5h3"/></svg>Tasbeh</button>
       <button class="tab" data-view="asma" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="5.6" y="5.6" width="12.8" height="12.8" rx="1"/><path d="M12 2.9l6.4 2.7 2.7 6.4-2.7 6.4-6.4 2.7-6.4-2.7L2.9 12l2.7-6.4z"/></svg>99 ism</button>
-      <button class="tab" data-view="ramazon" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 3.5a8.5 8.5 0 1 0 6 13.5 7 7 0 0 1-6-13.5z"/><path d="M18 5l.6 1.4L20 7l-1.4.6L18 9l-.6-1.4L16 7l1.4-.6z"/></svg>Ramazon</button>
     </nav>
     <div class="view" id="view-times">
     <section class="panel">
@@ -1531,7 +1533,7 @@
 
 
     // ===== Bo'limlar: Vaqtlar / Qibla / Tasbeh / Ramazon =====
-    const VIEWS = { times: "Namoz vaqtlari", qibla: "Qibla", tasbeh: "Tasbeh", asma: "Asmo ul-Husno", ramazon: "Ramazon taqvimi" };
+    const VIEWS = { times: "Namoz vaqtlari", qibla: "Qibla", tasbeh: "Tasbeh", asma: "Asmo ul-Husno", ramazon: "Ramazon" };
     let curView = "times";
     function showView(v) {
       if (!VIEWS[v]) v = "times";
@@ -1539,6 +1541,7 @@
       Object.keys(VIEWS).forEach(x => { el("view-" + x).hidden = x !== v; });
       document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.view === v));
       el("pageTitle").textContent = VIEWS[v];
+      document.body.classList.toggle("ram-mode", v === "ramazon");
       try { history.replaceState(null, "", v === "times" ? location.pathname + location.search : "#" + v); } catch (e) {}
       if (v === "qibla") renderQibla();
       if (v === "tasbeh") { renderTasbeh(); showActiveChip(false); }

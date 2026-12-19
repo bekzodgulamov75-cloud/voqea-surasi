@@ -1498,6 +1498,41 @@
     .na-lab b { display: block; margin-top: 1px; font-size: 12.5px; color: var(--text); font-variant-numeric: tabular-nums; }
     .na-lab .past { opacity: 0.6; }
     .na-lab .nx, .na-lab .nx b { color: var(--gold); }
+    /* Ramazon kartasi — tungi osmon, hilol, fonarlar (Ramazonga 10 kun qolganda o'zi chiqadi; Sozlamada «Ramazon rejimi») */
+    .ram-card { position: relative; display: block; margin-top: 12px; padding: 14px 16px 14px; border-radius: 22px; overflow: hidden; color: #fff; text-decoration: none; -webkit-tap-highlight-color: transparent; font-variant-numeric: tabular-nums;
+      background: radial-gradient(120% 90% at 85% 10%, #3b3f8f 0%, #1c1f4a 45%, #0e1130 100%); border: 1px solid rgba(246, 217, 138, 0.4); box-shadow: 0 10px 30px rgba(14, 17, 48, 0.4); }
+    .ram-card[hidden] { display: none; }
+    .ram-card:active { transform: scale(0.99); }
+    .rc-st { position: absolute; border-radius: 50%; background: #fff; pointer-events: none; }
+    .rc-st.t { animation: rcTw 2.6s ease-in-out infinite; }
+    @keyframes rcTw { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { .rc-st.t { animation: none; } }
+    .rc-moon { position: absolute; right: 20px; top: 78px; width: 48px; height: 48px; border-radius: 50%; box-shadow: -12px 5px 0 0 #f6d98a; transform: rotate(-20deg); filter: drop-shadow(0 0 12px rgba(246, 217, 138, 0.55)); pointer-events: none; }
+    .rc-lan { position: absolute; top: 0; pointer-events: none; }
+    .rc-ar { position: relative; font-family: "Amiri Quran Local", "Amiri Quran", "Amiri", "Geeza Pro", serif; font-size: 22px; line-height: 1.2; color: #f6d98a; text-shadow: 0 0 14px rgba(246, 217, 138, 0.45); margin: -2px 0 10px; }
+    .rc-k { position: relative; font-size: 12px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: rgba(255, 255, 255, 0.75); }
+    .rc-l { position: relative; font-size: 13px; font-weight: 600; letter-spacing: 0.3px; color: rgba(255, 255, 255, 0.78); margin-top: 8px; }
+    .rc-big { position: relative; display: flex; align-items: baseline; gap: 8px; }
+    .rc-big b { font-size: 50px; font-weight: 800; line-height: 1.05; letter-spacing: -2px; background: linear-gradient(180deg, #fff, #f6d98a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .rc-big span { font-size: 17px; font-weight: 700; color: rgba(255, 255, 255, 0.9); }
+    .rc-big b.txt { font-size: 32px; letter-spacing: -0.5px; }
+    .rc-sub { position: relative; font-size: 13px; color: rgba(255, 255, 255, 0.75); margin-top: 2px; }
+    .rc-row { position: relative; display: flex; gap: 8px; margin-top: 12px; }
+    .rc-row div { flex: 1; border-radius: 13px; background: rgba(255, 255, 255, 0.09); border: 1px solid rgba(255, 255, 255, 0.12); padding: 8px 10px; }
+    .rc-row small { display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 650; color: rgba(255, 255, 255, 0.7); }
+    .rc-row small svg { width: 14px; height: 14px; flex: 0 0 auto; }
+    .rc-row b { font-size: 18px; }
+    .rc-row .nx { background: rgba(246, 217, 138, 0.16); border-color: rgba(246, 217, 138, 0.45); }
+    .rc-row .nx b { color: #f6d98a; }
+    .rc-dots { position: relative; display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
+    .rc-dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, 0.16); }
+    .rc-dots i.on { background: #f6d98a; }
+    .rc-dots i.now { width: 9px; height: 9px; background: #fff; box-shadow: 0 0 0 3px rgba(246, 217, 138, 0.35); }
+    .ram-sw { margin-top: 12px; }
+    .ram-sw[hidden] { display: none; }
+    .ram-sw .switch:disabled { opacity: 0.6; }
+    .ram-sw small.lock { display: inline-flex; align-items: center; gap: 4px; color: var(--gold); font-weight: 700; }
+    .ram-sw small.lock svg { width: 12px; height: 12px; flex: 0 0 auto; }
     /* Belgilangan oyatlar (⭐ qo'lda + sinovda qiynalganlar) */
     .hard-row {
       display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 10px; padding: 10px 12px;
@@ -1727,6 +1762,7 @@
         <div class="na-arc" id="naArc"></div>
         <div class="na-lab" id="ntStrip"></div>
       </a>
+      <a class="ram-card" id="ramCard" href="namoz.html#ramazon" hidden></a>
       <button class="hard-row" id="hardRow" type="button" hidden>
         <span class="hr-ico"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></svg></span>
         <span><b id="hardTitle">Belgilangan oyatlar</b><small id="hardSub"></small></span>
@@ -1969,6 +2005,13 @@
         <label class="set-field">
           <span>Hisoblash usuli</span>
           <select id="nzMethod"></select>
+        </label>
+        <label class="switch-row ram-sw">
+          <span class="switch-text">
+            <strong>🌙 Ramazon rejimi</strong>
+            <small id="ramModeHint">Bosh ekranda Ramazon kartasi — xohlaganda yoqing yoki o‘chiring</small>
+          </span>
+          <input type="checkbox" class="switch" id="ramModeCb" />
         </label>
       </div>
 
@@ -5319,6 +5362,124 @@
         el.textContent = `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
       }
       setInterval(() => { if (!document.hidden && !card.hidden) tick(); }, 1000);
+
+      // ----- Ramazon kartasi va «Ramazon rejimi» -----
+      // Ko'rinadi: Sozlamada yoqilgan bo'lsa, yoki Ramazonga 10 kun qolgandan hayit kunigacha (bu vaqtda o'chirib bo'lmaydi)
+      const ramCard = document.getElementById("ramCard");
+      const RM_KEY = "ramazon_mode";
+      const MON = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"];
+      const WDN = ["Yakshanba", "Dushanba", "Seshanba", "Chorshanba", "Payshanba", "Juma", "Shanba"];
+      const addD = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+      function hijri(date) {
+        for (const cal of ["islamic-umalqura", "islamic-civil", "islamic"]) {
+          try {
+            const parts = new Intl.DateTimeFormat("en-u-ca-" + cal, { day: "numeric", month: "numeric", year: "numeric" }).formatToParts(new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12));
+            const g = t => parseInt((parts.find(x => x.type === t) || {}).value, 10);
+            const d = g("day"), m = g("month"), y = g("year") || g("relatedYear");
+            if (d && m && y) return { d, m, y };
+          } catch (e) {}
+        }
+        return null;
+      }
+      let ramC = null;
+      function findRam(today) {
+        const key = today.toDateString();
+        if (ramC && ramC.key === key) return ramC;
+        const h0 = hijri(today);
+        if (!h0) return null;
+        let start = null;
+        // Hayit kuni (Shavvol 1) — o'tgan Ramazonni olamiz
+        const ref = h0.m === 10 && h0.d === 1 ? addD(today, -1) : today;
+        if (hijri(ref).m === 9) { start = ref; while (hijri(addD(start, -1)).m === 9) start = addD(start, -1); }
+        else for (let i = 0; i < 400; i++) { const x = addD(today, i); if (hijri(x).m === 9) { start = x; break; } }
+        if (!start) return null;
+        const days = [];
+        let x = start;
+        while (hijri(x).m === 9 && days.length < 31) { days.push(x); x = addD(x, 1); }
+        ramC = { key, start, days, eid: x, year: hijri(start).y };
+        return ramC;
+      }
+      const RI = {
+        s: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h18"/><path d="M6.5 18a5.5 5.5 0 0 1 11 0"/><path d="M12 3v6M9.5 5.5 12 3l2.5 2.5"/></svg>',
+        i: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h18"/><path d="M6.5 18a5.5 5.5 0 0 1 11 0"/><path d="M12 9V3M9.5 6.5 12 9l2.5-2.5"/></svg>',
+        lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'
+      };
+      const lantern = (l, h, w) => `<svg class="rc-lan" style="left:${l}px;width:${w}px" viewBox="0 0 26 ${h + 34}" aria-hidden="true"><line x1="13" y1="0" x2="13" y2="${h}" stroke="#f6d98a" stroke-width="1"/><path d="M9 ${h}h8l2 4H7z" fill="#f6d98a"/><path d="M7 ${h + 4}h12l3 12-3 12H7l-3-12z" fill="rgba(246,217,138,.18)" stroke="#f6d98a" stroke-width="1.3"/><circle cx="13" cy="${h + 16}" r="4" fill="#ffe7a3"/><circle cx="13" cy="${h + 16}" r="10" fill="rgba(255,231,163,.25)"/></svg>`;
+      const STARS = [[150,6,2],[60,14,1.5],[120,30,2],[160,12,1.2],[200,40,1.6],[240,18,1.3],[90,60,1.2],[230,70,1.5],[30,80,1.3],[300,95,1.2]]
+        .map(([x, y, r], i) => `<i class="rc-st${i % 2 ? " t" : ""}" style="left:${x}px;top:${y}px;width:${r * 2}px;height:${r * 2}px;opacity:${(0.35 + r / 5).toFixed(2)};${i % 2 ? `animation-delay:${(i * 0.37).toFixed(2)}s` : ""}"></i>`).join("");
+      let ramAt = null;
+      function ramTick() {
+        const el = document.getElementById("rcCount");
+        if (!el || !ramAt) return;
+        let s = Math.max(0, Math.floor((ramAt - Date.now()) / 1000));
+        if (s === 0) { ramAt = null; setTimeout(renderRam, 1500); }
+        const h = Math.floor(s / 3600); s -= h * 3600;
+        const m = Math.floor(s / 60); s -= m * 60;
+        el.textContent = `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      }
+      function renderRam() {
+        const cb = document.getElementById("ramModeCb"), hint = document.getElementById("ramModeHint");
+        try {
+          const st = settings(), p = place(st), now = new Date();
+          let today = now;
+          if (p.tz !== null) today = new Date(now.getTime() + (p.tz * 60 + now.getTimezoneOffset()) * 60000);
+          today = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+          const r = findRam(today);
+          if (!r) { ramCard.hidden = true; if (cb) cb.closest(".ram-sw").hidden = true; return; }
+          const forced = today >= addD(r.start, -10) && today <= r.eid;
+          let on = false; try { on = localStorage.getItem(RM_KEY) === "1"; } catch (e) {}
+          if (cb) {
+            cb.checked = forced || on;
+            cb.disabled = forced;
+            hint.className = forced ? "lock" : "";
+            hint.innerHTML = forced ? `${RI.lock}Ramazon yaqin — hayitgacha doim ko‘rinadi` : "Bosh ekranda Ramazon kartasi — xohlaganda yoqing yoki o‘chiring";
+          }
+          if (!forced && !on) { ramCard.hidden = true; ramAt = null; return; }
+          const idx = r.days.findIndex(d => d.getTime() === today.getTime());
+          const fmtD = d => `${d.getDate()}-${MON[d.getMonth()]}, ${WDN[d.getDay()]}`;
+          const box = (k, label, t, nx) => `<div class="${nx ? "nx" : ""}"><small>${RI[k]}${label}</small><b>${t ? hm(t.mins) : "--:--"}</b></div>`;
+          let body = "";
+          ramAt = null;
+          if (today < r.start) {
+            const n = Math.round((r.start - today) / 86400000);
+            const t1 = timesFor(r.start, st, p);
+            body = `<div class="rc-k">Ramazon ${r.year}</div><div class="rc-l">Ramazongacha</div>` +
+              `<div class="rc-big"><b>${n}</b><span>kun qoldi</span></div><div class="rc-sub">1-kun: ${fmtD(r.start)}</div>` +
+              `<div class="rc-row">${box("s", "1-kun saharlik", t1.fajr)}${box("i", "1-kun iftorlik", t1.maghrib)}</div>`;
+          } else if (idx < 0) {
+            body = `<div class="rc-k">Ramazon ${r.year} · tugadi</div><div class="rc-big" style="margin-top:8px"><b class="txt">Hayit muborak!</b></div>` +
+              `<div class="rc-sub">Ro‘za va ibodatlaringiz qabul bo‘lsin</div>`;
+          } else {
+            const t = timesFor(today, st, p);
+            let lab, at, nx, tt = t, tag = "";
+            if (t.fajr && now < t.fajr.date) { lab = "Saharlik tugashiga"; at = t.fajr.date; nx = "s"; }
+            else if (t.maghrib && now < t.maghrib.date) { lab = "Iftorgacha"; at = t.maghrib.date; nx = "i"; }
+            else if (idx + 1 < r.days.length) { tt = timesFor(addD(today, 1), st, p); lab = "Ertangi saharlik tugashiga"; at = tt.fajr && tt.fajr.date; nx = "s"; tag = "Ertaga "; }
+            const dots = `<div class="rc-dots">${r.days.map((_, i) => `<i class="${i < idx ? "on" : i === idx ? "now" : ""}"></i>`).join("")}</div>`;
+            body = `<div class="rc-k">Ramazonning ${idx + 1}-kuni · ${r.days.length} dan</div>` +
+              (at ? `<div class="rc-l">${lab}</div><div class="rc-big"><b id="rcCount"></b></div>` : `<div class="rc-big" style="margin-top:8px"><b class="txt">Hayit muborak!</b></div>`) +
+              `<div class="rc-row">${box("s", tag ? tag + "saharlik" : "Saharlik", tt.fajr, nx === "s")}${box("i", tag ? tag + "iftorlik" : "Iftorlik", tt.maghrib, nx === "i")}</div>` + dots;
+            ramAt = at || null;
+          }
+          ramCard.innerHTML = STARS + `<div class="rc-moon"></div>` + lantern(ramCard.clientWidth ? ramCard.clientWidth - 46 : 300, 18, 22) +
+            lantern(ramCard.clientWidth ? ramCard.clientWidth - 76 : 270, 4, 16) + `<div class="rc-ar" lang="ar">رمضان كريم</div>` + body;
+          ramCard.setAttribute("aria-label", "Ramazon taqvimini ochish");
+          ramCard.hidden = false;
+          if (!ramCard.clientWidth) return;
+          // kenglik birinchi marta ma'lum bo'lganda fonarlarni o'ng chetga to'g'rilash
+          const [l1, l2] = ramCard.querySelectorAll(".rc-lan");
+          l1.style.left = ramCard.clientWidth - 46 + "px"; l2.style.left = ramCard.clientWidth - 76 + "px";
+          ramTick();
+        } catch (e) { ramCard.hidden = true; }
+      }
+      document.getElementById("ramModeCb")?.addEventListener("change", e => {
+        if (e.target.disabled) return;
+        try { localStorage.setItem(RM_KEY, e.target.checked ? "1" : "0"); } catch (er) {}
+        renderRam();
+      });
+      renderRam();
+      setInterval(renderRam, 20000);
+      setInterval(() => { if (!document.hidden && !ramCard.hidden) ramTick(); }, 1000);
       render();
       setInterval(render, 20000);
 
