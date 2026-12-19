@@ -5362,13 +5362,28 @@
         isOpen = true; sync();
         bp.style.transform = "";
         document.body.classList.add("bp-open");
+        arm();
       }
       function close() {
         if (!isOpen) return;
-        isOpen = false;
+        isOpen = false; clearTimeout(idleT);
         bp.style.transform = "";
         document.body.classList.remove("bp-open");
       }
+      // O'zi yig'ilishi: oxirgi tegishdan 5 soniya o'tgach (barmoq panelda, Sozlama yoki oyna ochiq bo'lsa — kutadi)
+      const IDLE_MS = 5000;
+      let idleT = 0, held = false;
+      function arm() {
+        clearTimeout(idleT);
+        if (!isOpen) return;
+        idleT = setTimeout(() => {
+          if (held || document.body.classList.contains("sheet-open") || document.querySelector(".dlg")) arm();
+          else close();
+        }, IDLE_MS);
+      }
+      bp.addEventListener("pointerdown", () => { held = true; clearTimeout(idleT); });
+      ["pointerup", "pointercancel"].forEach(t => bp.addEventListener(t, () => { held = false; arm(); }));
+      bp.addEventListener("click", arm);
       // Ochish: pleyerning bo'sh joyini (matn, raqam, tutqich) bosish yoki tepaga surish
       let sy = null;
       sp.addEventListener("pointerdown", e => { sy = e.target.closest("button") ? null : e.clientY; });
