@@ -227,15 +227,55 @@
     .times li.sun .t-name, .times li.sun .t-time { color: var(--text-2); font-weight: 600; }
     /* Namoz kundaligi */
     .pchk {
-      width: 34px; height: 34px; flex: 0 0 auto; margin-left: 2px; border-radius: 11px; cursor: pointer;
-      border: 1.5px dashed var(--border); background: transparent; color: var(--muted);
-      display: grid; place-items: center; font-weight: 800; font-size: 13px; padding: 0;
+      height: 34px; min-width: 96px; padding: 0 10px; flex: 0 0 auto; margin-left: 2px; border-radius: 99px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px; font: inherit; font-size: 12.5px; font-weight: 750;
+      border: 1.5px solid var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent);
+      -webkit-tap-highlight-color: transparent; transition: transform .12s ease;
     }
-    .pchk svg { width: 18px; height: 18px; }
-    .pchk.ok { border: 1.5px solid var(--accent); background: var(--accent); color: var(--on-accent); }
-    .pchk.qz { border: 1.5px solid #d68910; background: rgba(214, 137, 16, 0.14); color: #d68910; }
-    .pchk:disabled { opacity: 0.35; cursor: default; }
-    .pchk-sp { width: 34px; flex: 0 0 auto; margin-left: 2px; }
+    .pchk:active { transform: scale(.95); }
+    .pchk svg { width: 15px; height: 15px; }
+    .pchk.ok { background: var(--accent); color: #fff; }
+    .pchk.qz { border-color: #e09b2d; background: #e09b2d; color: #fff; }
+    .pchk:disabled { cursor: default; border-style: dashed; border-color: color-mix(in srgb, var(--text) 20%, transparent); color: color-mix(in srgb, var(--text) 38%, transparent); background: transparent; font-weight: 650; }
+    .pchk-sp { width: 96px; flex: 0 0 auto; margin-left: 2px; }
+    .times li .t-time { font-size: 18px; }
+    /* Belgilash oynasi */
+    .mk-back { position: fixed; inset: 0; z-index: 200; background: rgba(0, 0, 0, .28); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); opacity: 0; transition: opacity .2s ease; }
+    .mk-dlg { position: fixed; left: 50%; top: 50%; z-index: 201; width: min(346px, calc(100% - 44px)); transform: translate(-50%, -46%) scale(.96); opacity: 0; transition: opacity .2s ease, transform .22s ease;
+      padding: 30px 20px 20px; border-radius: 32px; text-align: center; color: var(--text); overflow: hidden;
+      background: var(--glass-strong, var(--card)); border: 1px solid var(--glass-border, var(--border));
+      box-shadow: var(--glass-edge, none), 0 24px 60px rgba(0, 0, 0, .35);
+      -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%); }
+    .mk-back.on { opacity: 1; } .mk-dlg.on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    .mk-dlg .glow { position: absolute; left: 50%; top: -80px; width: 280px; height: 280px; margin-left: -140px; border-radius: 50%; background: radial-gradient(circle, rgba(243, 207, 122, .28), transparent 65%); pointer-events: none; }
+    .mk-badge { position: relative; width: 104px; height: 104px; margin: 0 auto 12px; }
+    .mk-badge svg.st { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .mk-badge .s1 { animation: mkSpin 30s linear infinite; }
+    .mk-badge svg.s2 { inset: 14px; width: calc(100% - 28px); height: calc(100% - 28px); }
+    .mk-badge .ic { position: absolute; inset: 0; display: grid; place-items: center; color: #0c3a2d; }
+    .mk-badge .ic svg { width: 34px; height: 34px; }
+    @keyframes mkSpin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .mk-badge .s1 { animation: none; } }
+    .mk-dlg h4 { position: relative; margin: 0; font-size: 21px; }
+    .mk-dlg .sub { position: relative; margin: 5px 0 0; font-size: 13.5px; color: var(--muted); }
+    .mk-chips { display: flex; justify-content: center; gap: 6px; margin-top: 12px; }
+    .mk-chips span { width: 26px; height: 6px; border-radius: 9px; background: color-mix(in srgb, var(--text) 14%, transparent); }
+    .mk-chips .ok { background: #3fc596; } .mk-chips .qz { background: #e9a53a; } .mk-chips .cur { background: var(--text); }
+    .mk-cap { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+    .mk-row { display: flex; justify-content: center; gap: 30px; margin-top: 22px; }
+    .mk-c { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 10px; font-weight: 800; font-size: 15px; color: var(--text); -webkit-tap-highlight-color: transparent; }
+    .mk-c i { position: relative; width: 82px; height: 82px; border-radius: 50%; display: grid; place-items: center; transition: transform .12s ease; }
+    .mk-c:active i { transform: scale(.94); }
+    .mk-c i svg { position: relative; width: 36px; height: 36px; color: #fff; }
+    .mk-c i::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: linear-gradient(180deg, rgba(255, 255, 255, .45), rgba(255, 255, 255, 0) 55%); opacity: .5; }
+    .mk-c.ok i { background: radial-gradient(circle at 50% 30%, #5fe0b0, #1c9168); box-shadow: 0 0 0 6px rgba(63, 197, 150, .18), 0 0 0 13px rgba(63, 197, 150, .08), 0 14px 30px rgba(30, 160, 110, .45); }
+    .mk-c.qz i { background: radial-gradient(circle at 50% 30%, #ffc969, #cf8418); box-shadow: 0 0 0 6px rgba(233, 165, 58, .18), 0 0 0 13px rgba(233, 165, 58, .08), 0 14px 30px rgba(210, 140, 30, .4); }
+    .mk-c.sel i { outline: 2.5px solid var(--text); outline-offset: 4px; }
+    .mk-c:focus-visible i { outline: 2.5px solid var(--accent); outline-offset: 4px; }
+    .mk-foot { display: flex; gap: 8px; margin-top: 22px; }
+    .mk-foot button { flex: 1; height: 44px; border: 0; border-radius: 14px; font: inherit; font-weight: 700; font-size: 14.5px; cursor: pointer;
+      background: color-mix(in srgb, var(--text) 7%, transparent); color: var(--text-2); }
+    .mk-foot .rm { color: #d0553f; }
     .log-hint { font-size: 12px; color: var(--muted); margin: 10px 2px 0; line-height: 1.5; }
     .log-hint b { color: var(--text-2); }
     .log-week { display: grid; grid-template-columns: 38px repeat(7, 1fr); row-gap: 9px; align-items: center; justify-items: center; font-size: 11px; font-weight: 750; color: var(--muted); }
@@ -889,7 +929,7 @@
         <button id="nextDay" aria-label="Keyingi kun">›</button>
       </div>
       <ul class="times" id="timesList"></ul>
-      <p class="log-hint">O‘qigan namozingizni o‘ng tomondagi katakni bosib belgilang: bir marta — <b>✓ o‘qildi</b>, ikki marta — <b>Q qazo bo‘ldi</b>, uch marta — belgi olinadi.</p>
+      <p class="log-hint">Namoz yonidagi tugmani bosing va tanlang: <b>✓ O‘qildi</b> yoki <b>Qazo bo‘ldi</b>. Belgini o‘zgartirish yoki olish uchun yana bosing.</p>
     </section>
 
     <section class="panel" id="logPanel">
@@ -1338,20 +1378,72 @@
       const future = viewDay > today || (sameDay(viewDay, today) && t[p.key] && t[p.key].date > new Date());
       const v = (nlog[dKey(viewDay)] || {})[p.key] || 0;
       const label = v === 1 ? "o‘qildi" : v === 2 ? "qazo bo‘ldi" : "belgilanmagan";
-      return `<button class="pchk ${v === 1 ? "ok" : v === 2 ? "qz" : ""}" data-k="${p.key}" type="button" ${future ? "disabled" : ""} aria-label="${p.name}: ${label}">${v === 1 ? ICON_OK : v === 2 ? "Q" : ""}</button>`;
+      const txt = future ? "Kutilmoqda" : v === 1 ? ICON_OK + "O‘qildi" : v === 2 ? "Qazo" : "Belgilash";
+      return `<button class="pchk ${v === 1 ? "ok" : v === 2 ? "qz" : ""}" data-k="${p.key}" type="button" ${future ? "disabled" : ""} aria-haspopup="dialog" aria-label="${p.name}: ${label}">${txt}</button>`;
     }
-    function setLog(key) {
+    function setLog(key, nv) {
       const dk = dKey(viewDay);
       const day = nlog[dk] || (nlog[dk] = {});
-      const old = day[key] || 0, nv = (old + 1) % 3;
+      const old = day[key] || 0;
+      if (nv === old) return;
       if (nv) day[key] = nv; else delete day[key];
       if (!Object.keys(day).length) delete nlog[dk];
       // qazo hisobi: Q qo'yilsa +1, olib tashlansa −1
       if (nv === 2) qazo[key] = (qazo[key] || 0) + 1;
       if (old === 2) qazo[key] = Math.max(0, (qazo[key] || 0) - 1);
       saveLog(); saveQazo();
-      if (nv === 1 && navigator.vibrate) try { navigator.vibrate(10); } catch (e) {}
+      if (nv && navigator.vibrate) try { navigator.vibrate(10); } catch (e) {}
       renderList(); renderLog();
+    }
+    // Belgilash oynasi: «O‘qildi» yoki «Qazo bo‘ldi»
+    const STAR8 = (fill, op, sw) => `<svg class="st ${sw ? "s2" : "s1"}" viewBox="-160 -160 320 320" aria-hidden="true"><g fill="${sw ? "none" : fill}" stroke="${sw ? fill : "none"}" stroke-width="${sw || 0}" opacity="${op}"><rect x="-110" y="-110" width="220" height="220" rx="8"/><rect x="-110" y="-110" width="220" height="220" rx="8" transform="rotate(45)"/></g></svg>`;
+    const ICON_QZ = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
+    let mkOpen = null;
+    function closeMark() {
+      if (!mkOpen) return;
+      const { back, dlg, btn } = mkOpen; mkOpen = null;
+      back.classList.remove("on"); dlg.classList.remove("on");
+      setTimeout(() => { back.remove(); dlg.remove(); }, 220);
+      document.removeEventListener("keydown", mkKey);
+      const again = btn && document.querySelector(`.pchk[data-k="${btn}"]`); if (again) again.focus();
+    }
+    function mkKey(e) { if (e.key === "Escape") closeMark(); }
+    function openMark(key) {
+      closeMark();
+      const p = PRAYERS.find(x => x.key === key); if (!p) return;
+      const t = timesFor(viewDay);
+      const today = dayOnly(cityNow());
+      const isToday = sameDay(viewDay, today);
+      const dayName = isToday ? "Bugun" : sameDay(viewDay, addDays(today, -1)) ? "Kecha" : WEEKDAYS[viewDay.getDay()];
+      const day = nlog[dKey(viewDay)] || {};
+      const v = day[key] || 0;
+      const nOk = FARZ.filter(k => day[k] === 1).length, nQz = FARZ.filter(k => day[k] === 2).length;
+      const chips = FARZ.map(k => `<span class="${k === key ? "cur" : day[k] === 1 ? "ok" : day[k] === 2 ? "qz" : ""}"></span>`).join("");
+      const back = document.createElement("div"); back.className = "mk-back";
+      const dlg = document.createElement("div"); dlg.className = "mk-dlg";
+      dlg.setAttribute("role", "dialog"); dlg.setAttribute("aria-modal", "true"); dlg.setAttribute("aria-labelledby", "mkTitle");
+      dlg.innerHTML = `<div class="glow"></div>
+        <div class="mk-badge">${STAR8("url(#mkGold)", 1)}${STAR8("#0c3a2d", .35, 6)}<div class="ic">${p.icon}</div>
+          <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="mkGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbe7ad"/><stop offset=".5" stop-color="#e6b552"/><stop offset="1" stop-color="#b8842c"/></linearGradient></defs></svg></div>
+        <h4 id="mkTitle">${p.name} namozi</h4>
+        <p class="sub">${dayName}, ${viewDay.getDate()}-${MONTHS[viewDay.getMonth()]} · ${fmt(t[key] && t[key].mins)}</p>
+        <div class="mk-chips" aria-hidden="true">${chips}</div>
+        <div class="mk-cap">${dayName}: ${nOk} o‘qildi · ${nQz} qazo</div>
+        <div class="mk-row">
+          <button type="button" class="mk-c ok ${v === 1 ? "sel" : ""}" data-v="1"><i>${ICON_OK}</i>O‘qildi</button>
+          <button type="button" class="mk-c qz ${v === 2 ? "sel" : ""}" data-v="2"><i>${ICON_QZ}</i>Qazo bo‘ldi</button>
+        </div>
+        <div class="mk-foot">${v ? `<button type="button" class="rm" data-v="0">Belgini olish</button>` : ""}<button type="button" data-x>Bekor qilish</button></div>`;
+      document.body.append(back, dlg);
+      mkOpen = { back, dlg, btn: key };
+      back.addEventListener("click", closeMark);
+      dlg.addEventListener("click", e => {
+        const b = e.target.closest("button"); if (!b) return;
+        if (b.hasAttribute("data-x")) return closeMark();
+        setLog(key, +b.dataset.v); closeMark();
+      });
+      document.addEventListener("keydown", mkKey);
+      requestAnimationFrame(() => { back.classList.add("on"); dlg.classList.add("on"); (dlg.querySelector(".mk-c.sel") || dlg.querySelector(".mk-c")).focus({ preventScroll: true }); });
     }
     function renderLog() {
       if (!el("logPanel")) return;
@@ -1503,7 +1595,7 @@
     // ===== Hodisalar =====
     el("timesList").addEventListener("click", e => {
       const b = e.target.closest(".pchk");
-      if (b && !b.disabled) setLog(b.dataset.k);
+      if (b && !b.disabled) openMark(b.dataset.k);
     });
     el("qzGrid").addEventListener("click", e => {
       const b = e.target.closest("button[data-q]");
