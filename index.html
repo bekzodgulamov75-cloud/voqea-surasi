@@ -1730,6 +1730,31 @@
     html.glass .bp-sec button.on { color: var(--accent); border-color: var(--accent); }
     .bp-sec .dot { position: absolute; top: 7px; right: 9px; width: 8px; height: 8px; border-radius: 50%; background: #f1c463; display: none; }
     .bp-sec button.has-dot .dot { display: block; }
+    /* ===== Keng ekran (960px+): katta pleyer chap ustun pastida doim turadi, panel tugagan joydan pastgacha egallaydi ===== */
+    .dock-pl { display: none; }
+    @media (min-width: 960px) {
+      body.dock-on .sticky-player, body.dock-on .bp, body.dock-on .bp-back { display: none !important; }
+      body.dock-on .dock-pl { display: flex; }
+      .dock-pl { position: fixed; bottom: 14px; z-index: 100; box-sizing: border-box; flex-direction: column; justify-content: space-between; gap: 6px;
+        padding: 16px 18px; border-radius: 30px; overflow: hidden; color: #fff; background: linear-gradient(160deg, var(--player-1) 0%, var(--player-2) 100%);
+        border: 1px solid rgba(255, 255, 255, 0.08); box-shadow: 0 14px 34px rgba(5, 35, 27, 0.3); }
+      html.glass .dock-pl { color: var(--text); background: var(--g-a); border-color: var(--glass-border); box-shadow: var(--glass-edge), var(--glass-shadow); -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur); }
+      .dock-pl .bp-top { gap: 12px; cursor: pointer; }
+      .dock-pl .bp-bd { width: 52px; height: 52px; font-size: 19px; border-radius: 16px; }
+      .dock-pl .dp-ar { direction: rtl; text-align: center; font-size: 27px; line-height: 1.8; color: var(--arabic); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+      .dock-pl:not(.glassy) .dp-ar { color: #fff; }
+      .dock-pl .dp-tl { text-align: center; font-size: 13px; font-style: italic; opacity: 0.72; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: -4px; }
+      html.glass .dock-pl .dp-tl { opacity: 1; color: var(--muted); }
+      .dock-pl .bp-pr { margin-top: 0; }
+      .dock-pl .bp-st { margin-top: 0; font-size: 13px; font-weight: 700; opacity: 0.8; }
+      .dock-pl .bp-main { margin-top: 0; gap: 22px; }
+      .dock-pl .bp-main .pp { width: 68px; height: 68px; }
+      .dock-pl .bp-sec { margin-top: 2px; }
+      .dock-pl .bp-sec button { height: 42px; font-size: 12.5px; }
+      .dock-pl.sm .dp-ar, .dock-pl.sm .dp-tl { display: none; }
+      .dock-pl.xs .bp-sec { display: none; }
+      .dock-pl.xs .bp-main .pp { width: 58px; height: 58px; }
+    }
   </style>
 </head>
 <body>
@@ -5678,6 +5703,97 @@
       };
       bp.addEventListener("pointerup", end);
       bp.addEventListener("pointercancel", end);
+    })();
+  </script>
+  <script>
+    // ===== Keng ekranda (960px+) chap ustun pastidagi katta pleyer — tugmalari pastdagi pleyernikini bosadi =====
+    (function () {
+      const sp = document.getElementById("stickyPlayer"), tp = document.getElementById("todayPanel");
+      if (!sp || !tp) return;
+      const $ = id => document.getElementById(id);
+      const mq = window.matchMedia("(min-width: 960px)");
+      const icon = id => { const b = $(id); const v = b && b.querySelector("svg"); return v ? v.outerHTML : ""; };
+      const dp = document.createElement("div");
+      dp.className = "dock-pl"; dp.setAttribute("role", "region"); dp.setAttribute("aria-label", "Pleyer");
+      dp.innerHTML = `<div class="bp-top" title="O‘qilayotgan oyatga o‘tish"><div class="bp-bd"></div><div class="bp-tt"><b></b><span></span></div></div>` +
+        `<div class="dp-ar"></div><div class="dp-tl"></div>` +
+        `<div class="bp-pr"><i></i></div><div class="bp-st"></div>` +
+        `<div class="bp-main"><button type="button" data-p="prevBtn" aria-label="Oldingi oyat">${icon("prevBtn")}</button>` +
+        `<button type="button" class="pp" data-p="togglePlayBtn" aria-label="Eshitish"></button>` +
+        `<button type="button" data-p="nextBtn" aria-label="Keyingi oyat">${icon("nextBtn")}</button></div>` +
+        `<div class="bp-sec"><button type="button" data-p="repBtn" class="dp-rep"><span class="dp-repi"></span><span class="dp-rept">Takror</span></button>` +
+        `<button type="button" data-p="stopBtn">${icon("stopBtn")}To‘xtatish</button>` +
+        `<button type="button" data-p="settingsBtn" class="dp-set">${icon("settingsBtn")}Sozlama<span class="dot"></span></button></div>`;
+      document.body.appendChild(dp);
+      const q = c => dp.querySelector(c);
+      const REP_T = { "Takror: o‘chiq": "Takror", "Takror: bitta oyat": "1 oyat", "Takror: qism / oraliq": "Oraliq" };
+
+      // Hozirgi oyat: o'qilayotgan bo'lsa — o'sha, aks holda tanlangan oraliqning boshi
+      function verseNow() {
+        if (sp.classList.contains("is-playing")) { const n = parseInt($("playerBadge").textContent, 10); if (n) return n; }
+        const c = document.querySelector(".verse-card.playing");
+        if (c) return parseInt(c.id.replace("verse-", ""), 10) || null;
+        const m = ($("playerStatus").textContent || "").match(/(\d+)(?:–\d+)?(?:-oyat\S*)?\s*$/);
+        return m ? parseInt(m[1], 10) : null;
+      }
+      let raf = 0;
+      function sync() {
+        raf = 0;
+        if (!document.body.classList.contains("dock-on")) return;
+        const title = ($("brandName") || {}).textContent || "";
+        const v = verseNow(), card = v && $("verse-" + v);
+        q(".bp-bd").textContent = v || (window.SURAH || 56);
+        q(".bp-tt b").textContent = title.trim();
+        const total = (($("brandSub") || {}).textContent || "").match(/(\d+)\s*oyat/);
+        q(".bp-tt span").textContent = [($("playerSub").textContent || "").replace(" · " + title.trim(), ""), v && total ? `${v} / ${total[1]}-oyat` : ""].filter(Boolean).join(" · ");
+        const ar = card && card.querySelector(".arabic"), tl = card && card.querySelector(".translit");
+        q(".dp-ar").textContent = ar ? ar.textContent.trim() : "";
+        if (ar) q(".dp-ar").style.fontFamily = getComputedStyle(ar).fontFamily;
+        q(".dp-tl").textContent = tl ? tl.textContent.trim() : "";
+        q(".bp-st").textContent = $("playerStatus").textContent;
+        q(".bp-pr i").style.width = $("playerProgressFill").style.width || "0";
+        const t = $("togglePlayBtn");
+        q(".pp").innerHTML = t.innerHTML; q(".pp").setAttribute("aria-label", t.getAttribute("aria-label") || "Eshitish");
+        const rb = $("repBtn");
+        q(".dp-repi").innerHTML = rb.innerHTML;
+        q(".dp-rep").classList.toggle("on", rb.classList.contains("on"));
+        q(".dp-rept").textContent = REP_T[rb.getAttribute("aria-label")] || "Takror";
+        q(".dp-set").classList.toggle("has-dot", $("settingsBtn").classList.contains("has-dot"));
+        dp.classList.toggle("glassy", document.documentElement.classList.contains("glass"));
+      }
+      const later = () => { if (!raf) raf = requestAnimationFrame(sync); };
+      new MutationObserver(later).observe(sp, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["class", "style", "aria-label"] });
+
+      // Joylashuv: panel o'z balandligicha, qolgan joy pastgacha pleyerniki (sahifa surilganda pleyer tepaga o'sadi)
+      let fraf = 0;
+      function fit() {
+        fraf = 0;
+        if (!document.body.classList.contains("dock-on")) return;
+        const r = tp.getBoundingClientRect(), H = window.innerHeight;
+        const top = Math.max(14, r.top), nat = tp.offsetParent ? tp.scrollHeight : 0;
+        const MIN = H < 900 ? 190 : 250, MAX = 560;
+        const ph = Math.max(MIN, Math.min(MAX, H - 14 - 12 - (top + nat)));
+        tp.style.maxHeight = Math.max(120, H - top - 14 - 12 - ph) + "px";
+        dp.style.left = r.left + "px"; dp.style.width = r.width + "px"; dp.style.height = ph + "px";
+        dp.classList.toggle("sm", ph < 330); dp.classList.toggle("xs", ph < 225);
+      }
+      const refit = () => { if (!fraf) fraf = requestAnimationFrame(fit); };
+      function mode() {
+        const on = mq.matches;
+        document.body.classList.toggle("dock-on", on);
+        if (on) { sync(); fit(); } else { tp.style.maxHeight = ""; }
+      }
+      window.addEventListener("scroll", refit, { passive: true });
+      window.addEventListener("resize", refit);
+      if (window.ResizeObserver) { const ro = new ResizeObserver(refit); [...tp.children].forEach(c => ro.observe(c)); new MutationObserver(() => { [...tp.children].forEach(c => ro.observe(c)); refit(); }).observe(tp, { childList: true, attributes: true, subtree: false }); }
+      (mq.addEventListener ? mq.addEventListener("change", mode) : mq.addListener(mode));
+      dp.addEventListener("click", e => {
+        const b = e.target.closest("[data-p]");
+        if (b) { const t = $(b.dataset.p); if (t) t.click(); later(); return; }
+        if (e.target.closest(".bp-top")) { const v = verseNow(), c = v && $("verse-" + v); if (c) c.scrollIntoView({ behavior: "smooth", block: "center" }); }
+      });
+      mode();
+      window.addEventListener("load", () => { later(); refit(); });
     })();
   </script>
 </body>
