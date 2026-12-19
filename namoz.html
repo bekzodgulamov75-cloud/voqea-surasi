@@ -663,6 +663,19 @@
     .tl-i .t { flex: 1; min-width: 0; }
     .tl-i .t > b { font-size: 15.5px; display: block; }
     .tl-i .t > small { display: block; font-size: 12.5px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+    .vb-list { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+    .vb-o { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px; border-radius: 15px; border: 1px solid var(--border); background: var(--card-2); color: var(--text); font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    html.glass .vb-o { background: var(--g-a); border-color: var(--glass-border); }
+    .vb-o .ic { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); flex: 0 0 auto; }
+    .vb-o .ic svg { width: 21px; height: 21px; }
+    .vb-o .t { flex: 1; min-width: 0; }
+    .vb-o b { display: block; font-size: 15.5px; font-weight: 750; }
+    .vb-o small { display: block; font-size: 12.5px; color: var(--muted); line-height: 1.35; margin-top: 2px; }
+    .vb-o .ck { width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--border); flex: 0 0 auto; display: grid; place-items: center; font-size: 13px; font-weight: 900; color: transparent; }
+    .vb-o.on, html.glass .vb-o.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+    .vb-o.on .ck { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+    .vb-o.on .ic { background: var(--accent); color: var(--on-accent); }
+    .vb-note { margin-top: 10px; font-size: 12px; color: var(--muted); text-align: center; line-height: 1.4; }
     .tl-i .t > small.tl-prog { color: var(--accent); font-weight: 700; margin-top: 3px; }
     .tl-i em { font-style: normal; font-size: 10.5px; font-weight: 800; color: var(--accent); border: 1px solid var(--accent); border-radius: 99px; padding: 1px 7px; margin-left: 6px; vertical-align: 2px; }
     .tl-new { border: 1.5px dashed var(--accent); color: var(--accent); background: none; border-radius: 16px; padding: 14px; font: inherit; font-weight: 750; font-size: 15px; cursor: pointer; }
@@ -922,7 +935,7 @@
         <div class="zs-sub">Oxirgi 30 kun <small id="zs30N"></small></div>
         <div class="zs-list" id="zs30"></div>
       </section>
-      <p class="note" id="tNote">«To‘plamlar»: zikr va duolarni o‘zingiz tanlagan sonda ketma-ket aytish — biri tugasa, o‘zi keyingisiga o‘tadi. Tayyor «Namozdan keyin» to‘plami: Subhanalloh 33, Alhamdulillah 33, Allohu akbar 33. Tebranish: har aylana to‘lganda (33, 99, 100 yoki to‘plamdagi zikr tugaganda) tebranadi. Android’da — kuchli tebranish; iPhone’da — bitta yengil tebranish (tizim sozlamasida «Tizim haptikasi» yoqilgan bo‘lishi kerak). «∞» rejimida aylana yo‘q, shuning uchun tebranmaydi.</p>
+      <p class="note" id="tNote">«To‘plamlar»: zikr va duolarni o‘zingiz tanlagan sonda ketma-ket aytish — biri tugasa, o‘zi keyingisiga o‘tadi. Tayyor «Namozdan keyin» to‘plami: Subhanalloh 33, Alhamdulillah 33, Allohu akbar 33. Tebranish: tugmani bosib tanlaysiz — o‘chiq, har aylanada (33, 99, 100 yoki to‘plamdagi zikr tugaganda) yoki har bosishda. Android’da ham, iPhone’da ham bitta yengil tebranish (iPhone’da tizim sozlamasida «Tizim haptikasi» yoqilgan bo‘lishi kerak). «∞» rejimida aylana yo‘q — «har aylanada» tebranmaydi.</p>
     </div>
 
     <div class="view" id="view-asma" hidden>
@@ -1463,9 +1476,10 @@
     // tebratib bo'lmaydi — faqat barmoq haqiqatan tekkan <label>+<input switch> tizim tebranishini beradi.
     // Shuning uchun tasbeh tugmasining o'zi shunday label qilingan (pastda).
     const CAN_VIBRATE = typeof navigator.vibrate === "function";
-    function haptic(strong) {
+    // Android'da ham iPhone'dagidek bitta qisqa yengil tebranish (ikkalasida bir xil sezilsin)
+    function haptic() {
       if (!CAN_VIBRATE) return;
-      try { navigator.vibrate(strong ? [45, 70, 45, 70, 90] : 14); } catch (e) {}
+      try { navigator.vibrate(15); } catch (e) {}
     }
 
     // ===== Qibla =====
@@ -1708,6 +1722,9 @@
     // 99 ism: har ism necha marta aytilishi — ts.asma = { "1": 33, ... } (belgilanmagani 1 marta)
     if (!ts.asma || typeof ts.asma !== "object") ts.asma = {};
     const asmaN = n => ts.asma[n] || 1;
+    // Tebranish: ts.vm = "off" | "round" (har aylanada) | "tap" (har bosishda); eski ts.vib dan ko'chiriladi
+    if (!["off", "round", "tap"].includes(ts.vm)) ts.vm = ts.vib === false ? "off" : "round";
+    delete ts.vib;
     function syncCount() {
       if (ts.run) return;
       const k = ckey(ts.d);
@@ -1909,9 +1926,10 @@
       el("tToday").textContent = ts.today;
       renderZs();
       const vb = el("tVib");
-      vb.innerHTML = (ts.vib ? ICON_VIB : ICON_VIB_OFF) + (ts.vib ? "Tebranish: yoqiq" : "Tebranish: o‘chiq");
-      vb.className = "btn " + (ts.vib ? "on" : "off");
-      vb.setAttribute("aria-pressed", ts.vib ? "true" : "false");
+      const vOn = ts.vm !== "off";
+      vb.innerHTML = (vOn ? ICON_VIB : ICON_VIB_OFF) + ({ off: "Tebranish: o‘chiq", round: "Har aylanada", tap: "Har bosishda" })[ts.vm];
+      vb.className = "btn " + (vOn ? "on" : "off");
+      vb.setAttribute("aria-label", "Tebranish: " + ({ off: "o‘chiq", round: "har aylanada", tap: "har bosishda" })[ts.vm]);
       el("tAfter").classList.toggle("on", !!ts.run);
     }
 
@@ -1934,7 +1952,7 @@
         }
       }
       // tebranish faqat aylana (davra) to'lganda
-      if (ts.vib && strong) haptic(true);
+      if (ts.vm === "tap" || (ts.vm === "round" && strong)) haptic();
       if (strong) {
         const b = el("tapBtn");
         b.classList.remove("pulse"); void b.offsetWidth; b.classList.add("pulse");
@@ -1953,12 +1971,13 @@
     const tapBtn = el("tapBtn"), tapSwitch = el("tapSwitch");
     tapBtn.addEventListener("click", e => {
       if (e.target === tapSwitch) return; // label switch'ga uzatgan click — hisob "change"da
-      if (!ts.vib || CAN_VIBRATE || !nextCompletes()) {
+      const buzz = ts.vm === "tap" || (ts.vm === "round" && nextCompletes());
+      if (!buzz || CAN_VIBRATE) {
         // Oddiy bosish (yoki Android): switch almashmaydi — iPhone tebranmaydi, hisob shu yerda
         e.preventDefault();
         tap();
       }
-      // iPhone + tebranish yoqiq + aylana to'ladi: label switch'ni almashtiradi → iOS tebranadi → "change" → tap()
+      // iPhone + shu bosishda tebranishi kerak: label switch'ni almashtiradi → iOS tebranadi → "change" → tap()
     });
     tapSwitch.addEventListener("change", () => tap());
     document.addEventListener("keydown", e => {
@@ -1978,7 +1997,33 @@
       if (!ok) return;
       ts.count = 0; ts.step = 0; ts.finished = false; ts.rounds = 0; tSave(); renderTasbeh();
     });
-    el("tVib").addEventListener("click", () => { ts.vib = !ts.vib; tSave(); renderTasbeh(); if (ts.vib) haptic(false); });
+    // Tebranish tanlash oynasi
+    const VIB_OPTS = [
+      ["off", ICON_VIB_OFF, "O‘chiq", "Umuman tebranmaydi"],
+      ["round", '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>', "Har aylanada", "Aylana to‘lganda — 33, 99, 100 yoki to‘plamdagi zikr tugaganda"],
+      ["tap", ICON_VIB, "Har bosishda", "Har bir bosishda yengil tebranadi"]
+    ];
+    el("tVib").addEventListener("click", async () => {
+      const m = await uiPanel({ title: "Tebranish", text: "Qachon tebransin?", build(box, close, buttons) {
+        const l = document.createElement("div");
+        l.className = "vb-list";
+        l.innerHTML = VIB_OPTS.map(o => `<button type="button" class="vb-o${o[0] === ts.vm ? " on" : ""}" data-m="${o[0]}"><span class="ic">${o[1]}</span><span class="t"><b>${o[2]}</b><small>${o[3]}</small></span><span class="ck">✓</span></button>`).join("");
+        l.addEventListener("click", e => {
+          const b = e.target.closest(".vb-o");
+          if (!b) return;
+          l.querySelectorAll(".vb-o").forEach(x => x.classList.toggle("on", x === b));
+          setTimeout(() => close(b.dataset.m), 160);
+        });
+        const n = document.createElement("div");
+        n.className = "vb-note";
+        n.textContent = "iPhone’da tizim sozlamasida «Tizim haptikasi» yoqilgan bo‘lishi kerak.";
+        box.append(l, n);
+        buttons([{ label: "Yopish", on: () => close(null) }]);
+      } });
+      if (!m || m === ts.vm) return;
+      ts.vm = m; tSave(); renderTasbeh();
+      if (m !== "off") haptic();
+    });
     el("tAfter").addEventListener("click", () => openTp());
     // to'plamdan chiqishda to'xtagan joy eslab qolinadi (tugagan bo'lsa — yo'q)
     function keepProg() {
