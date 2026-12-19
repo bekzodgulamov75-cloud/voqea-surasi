@@ -140,8 +140,7 @@
     }
     .hero-place { font-size: 13px; color: rgba(255, 255, 255, 0.8); display: inline-flex; align-items: center; gap: 5px; }
     .hero-place .ico svg { width: 14px; height: 14px; }
-    .hero-next { margin-top: 6px; font-size: 15px; color: rgba(255, 255, 255, 0.85); }
-    .hero-next b { color: #fff; }
+    .hero-next { margin-top: 6px; font-size: 15px; font-weight: 600; letter-spacing: 0.3px; color: rgba(255, 255, 255, 0.82); }
     .hero-count {
       font-size: 44px;
       font-weight: 750;
@@ -1388,7 +1387,7 @@
       const { next, nextDate } = currentAndNext();
       const pr = PRAYERS.find(x => x.key === next);
       el("heroPlace").innerHTML = `<span class="ico">${ICON_PIN}</span>${p.name}`;
-      el("heroNext").innerHTML = `<b>${pr.name}</b>gacha qoldi`;
+      el("heroNext").textContent = pr.sun ? "Quyosh chiqishigacha" : `${pr.name} vaqtigacha`;
       if (nextDate) {
         let s = Math.max(0, Math.floor((nextDate - new Date()) / 1000));
         const h = Math.floor(s / 3600); s -= h * 3600;
