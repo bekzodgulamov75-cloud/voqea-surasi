@@ -1752,6 +1752,14 @@
       .dock-pl .bp-sec { margin-top: 2px; }
       .dock-pl .bp-sec button { height: 42px; font-size: 12.5px; }
       .dock-pl.sm .dp-ar, .dock-pl.sm .dp-tl { display: none; }
+      /* joy ko'p bo'lsa (tik iPad Pro, sahifa surilganda) — pleyer namoz kartasigacha cho'ziladi: arab matni kattaroq, ostida oyat tarjimasi */
+      .dock-pl .dp-tr { display: none; }
+      .dock-pl.lg .dp-tr { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; text-align: center; font-size: 15px; line-height: 1.5; opacity: 0.9; padding: 0 8px; }
+      html.glass .dock-pl.lg .dp-tr { opacity: 1; }
+      .dock-pl.lg .dp-ar { font-size: 34px; -webkit-line-clamp: 3; }
+      .dock-pl.lg .dp-tl { font-size: 14px; }
+      .dock-pl.lg .bp-main .pp { width: 76px; height: 76px; }
+      .dock-pl.lg .bp-sec button { height: 46px; }
       .dock-pl.xs .bp-sec { display: none; }
       .dock-pl.xs .bp-main .pp { width: 58px; height: 58px; }
       /* joy kam bo'lsa — ixcham pleyer: chapda sura, o'ngda tugmalar, pastda jarayon chizig'i */
@@ -5738,7 +5746,7 @@
       const dp = document.createElement("div");
       dp.className = "dock-pl"; dp.setAttribute("role", "region"); dp.setAttribute("aria-label", "Pleyer");
       dp.innerHTML = `<div class="bp-top" title="O‘qilayotgan oyatga o‘tish"><div class="bp-bd"></div><div class="bp-tt"><b></b><span></span></div></div>` +
-        `<div class="dp-ar"></div><div class="dp-tl"></div>` +
+        `<div class="dp-ar"></div><div class="dp-tl"></div><div class="dp-tr"></div>` +
         `<div class="bp-pr"><i></i></div><div class="bp-st"></div>` +
         `<div class="bp-main"><button type="button" data-p="prevBtn" aria-label="Oldingi oyat">${icon("prevBtn")}</button>` +
         `<button type="button" class="pp" data-p="togglePlayBtn" aria-label="Eshitish"></button>` +
@@ -5772,6 +5780,8 @@
         q(".dp-ar").textContent = ar ? ar.textContent.trim() : "";
         if (ar) q(".dp-ar").style.fontFamily = getComputedStyle(ar).fontFamily;
         q(".dp-tl").textContent = tl ? tl.textContent.trim() : "";
+        const tr = card && card.querySelector(".translation");
+        q(".dp-tr").textContent = tr ? tr.textContent.trim() : "";
         q(".bp-st").textContent = $("playerStatus").textContent;
         q(".bp-pr i").style.width = $("playerProgressFill").style.width || "0";
         const t = $("togglePlayBtn");
@@ -5793,11 +5803,11 @@
         if (!document.body.classList.contains("dock-on")) return;
         const r = tp.getBoundingClientRect(), H = window.innerHeight;
         const top = Math.max(14, r.top), nat = tp.offsetParent ? tp.scrollHeight : 0;
-        const MIN = 112, MAX = 560; // panel doim to'liq ko'rinadi; joy kam bo'lsa pleyer ixcham
+        const MIN = 112, MAX = 900; // panel doim to'liq ko'rinadi; joy kam bo'lsa pleyer ixcham, ko'p bo'lsa (tik iPad Pro) kattaroq va tarjima bilan
         const ph = Math.max(MIN, Math.min(MAX, H - 14 - 12 - (top + nat)));
         tp.style.maxHeight = Math.max(120, H - top - 14 - 12 - ph) + "px";
         dp.style.left = r.left + "px"; dp.style.width = r.width + "px"; dp.style.height = ph + "px";
-        dp.classList.toggle("sm", ph < 330); dp.classList.toggle("xs", ph < 225); dp.classList.toggle("xxs", ph < 185);
+        dp.classList.toggle("lg", ph >= 620); dp.classList.toggle("sm", ph < 330); dp.classList.toggle("xs", ph < 225); dp.classList.toggle("xxs", ph < 185);
       }
       const refit = () => { if (!fraf) fraf = requestAnimationFrame(fit); };
       // Ramazon kartasi: keng ekranda o'ng ustun tepasiga, aks holda joyiga (bugungi panel ichiga) qaytadi
