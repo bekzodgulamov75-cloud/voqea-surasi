@@ -186,12 +186,19 @@ function split(F, h, p, c, far) {
 }
 // Jonli chiziq: eshitilgan tovushlar matnning qaysi so‘zigacha va shu so‘zning qancha qismigacha yetdi
 export function cursor(F, L, h, hi) {
-  const q = L.parts.map((x) => [...x]), z = q[q.length - 1]; z[1] = Math.min(hi, z[1] + 2);
+  const q = L.parts.map((x) => [...x]), z = q[q.length - 1]; z[1] = Math.min(hi, z[1] + 5);
   const r = build(F, q), R = r.ph; let p = Array.from({ length: h.length + 1 }, (_, i) => i), best = p[h.length], pos = 0;
   for (let i = 1; i <= R.length; i++) { let d = p[0]; p[0] = i; for (let j = 1; j <= h.length; j++) { const u = p[j]; p[j] = Math.min(u + 1, p[j - 1] + 1, d + (R[i - 1] !== h[j - 1])); d = u; } if (p[h.length] < best) { best = p[h.length]; pos = i; } }
-  return { at: r.at, word: r.word, n: R.length, pos };
+  return { at: r.at, word: r.word, n: R.length, pos, ph: R };
 }
 export const where = (c, pos) => { let i = 0; while (i + 1 < c.at.length && c.at[i + 1] <= pos) i++; const e = i + 1 < c.at.length ? c.at[i + 1] : c.n; return { w: c.word[i], f: Math.min(1, (pos - c.at[i]) / Math.max(1, e - c.at[i])) }; };
+// Yashil chiziq uchun: har tovush odatda qancha cho‘ziladi (qorilar tilovatidan o‘lchangan, shartli birlikda). out[i] — i-tovushgacha o‘tadigan vaqt
+export function flow(R) {
+  const o = [0]; for (let i = 0; i < R.length;) {
+    let j = i; const c = R[i]; while (j < R.length && R[j] === c) j++; const n = j - i, t = "َُِ".includes(c) ? 1.15 : "اۥۦ".includes(c) ? (n < 3 ? 1.27 : 1.9) * n : "نمںۑ".includes(c) ? (n < 3 ? 0.18 * n : 5.1) : c === "ڇ" ? 1.6 : c === "ي" ? 1 * n : c === "و" ? 0.6 * n : n > 1 ? 1.8 : 0.2;
+    for (; i < j; i++) o.push(o[i] + t / n);
+  } return o;
+}
 // Ovoz balandligi (Hz, o‘rtacha): keyingi safar shu odam o‘qiyaptimi yoki boshqami — shundan bilinadi
 export function pitch(x) {
   const out = [], N0 = 1024;

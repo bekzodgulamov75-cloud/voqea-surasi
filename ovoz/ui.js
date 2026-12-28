@@ -55,8 +55,8 @@
   .ov-tt{display:flex;align-items:center;justify-content:space-between;font-size:21px;font-weight:800;margin-bottom:13px}
   .ov-res{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:13px;border-radius:18px;background:color-mix(in srgb,var(--ov-g) 13%,transparent);border:1px solid color-mix(in srgb,var(--ov-g) 38%,transparent)}.ov-res .ov-b{height:42px;padding:0 18px;border:0;background:var(--ov-g);color:#fff;font-size:14.5px}[data-theme="dark"] .ov-res .ov-b{color:#06251b}
   .ov-sg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:5px;border-radius:17px;background:color-mix(in srgb,var(--text) 6%,transparent)}.ov-sg button{height:44px;border:0;border-radius:13px;background:none;font:inherit;font-weight:750;font-size:14px;color:var(--muted);cursor:pointer}.ov-sg .on{background:var(--ov-g);color:#fff}[data-theme="dark"] .ov-sg .on{color:#06251b}
-  .ov-rg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.ov-rg>div{border-radius:18px;background:color-mix(in srgb,var(--text) 5%,transparent);border:1px solid var(--border);padding:11px 10px;text-align:center}.ov-rg small{font-size:12.5px;color:var(--muted);font-weight:650}.ov-rg p{display:flex;align-items:center;justify-content:space-between;margin:6px 0 0}.ov-rg p button{width:42px;height:42px;padding:0;border:0;border-radius:50%;background:color-mix(in srgb,var(--text) 9%,transparent);color:var(--accent);font:600 23px/1 inherit;font-size:23px;cursor:pointer;flex:0 0 auto}
-  .ov-rg select{appearance:none;-webkit-appearance:none;border:0;background:none;color:var(--text);font:inherit;font-size:26px;font-weight:800;text-align:center;text-align-last:center;width:70px;padding:0}
+  .ov-rg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:12px}.ov-rg>div{border-radius:18px;background:color-mix(in srgb,var(--text) 5%,transparent);border:1px solid var(--border);padding:11px 10px;text-align:center}.ov-rg small{font-size:12.5px;color:var(--muted);font-weight:650}.ov-rg p{display:flex;align-items:center;justify-content:space-between;margin:6px 0 0}.ov-rg p button{width:42px;height:42px;padding:0;border:0;border-radius:50%;background:color-mix(in srgb,var(--text) 9%,transparent);color:var(--accent);font:600 23px/1 inherit;font-size:23px;cursor:pointer;flex:0 0 auto}
+  .ov-rg select{appearance:none;-webkit-appearance:none;border:0;background:none;color:var(--text);font:inherit;font-size:26px;font-weight:800;text-align:center;text-align-last:center;flex:1 1 0;min-width:0;width:0;padding:0}
   .ov-by{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:12px;padding:4px;border-radius:14px;border:1px solid var(--border)}.ov-by button{height:36px;border:0;border-radius:10px;background:none;font:inherit;font-weight:700;font-size:13.5px;color:var(--muted);cursor:pointer}.ov-by .on{background:color-mix(in srgb,var(--ov-g) 20%,transparent);color:var(--ov-g)}
   .ov-pt label{position:relative;display:block;border-radius:18px;background:color-mix(in srgb,var(--text) 5%,transparent);border:1px solid var(--border);padding:11px 10px 12px;text-align:center;cursor:pointer}.ov-pt span{display:block;margin-top:6px;min-height:42px}.ov-pt b{display:block;font-size:21px;font-weight:800;line-height:1.2}.ov-pt em{display:block;font-style:normal;font-size:12.5px;color:var(--accent);font-weight:650;margin-top:3px}.ov-pt b::after{content:"";display:inline-block;width:7px;height:7px;margin:0 0 4px 8px;border:solid var(--accent);border-width:0 2px 2px 0;transform:rotate(45deg)}.ov-rg.ov-pt select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
   .ov-op{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 2px;border-bottom:1px solid var(--border);font-weight:700;font-size:15px;cursor:pointer}.ov-op small{display:block;color:var(--muted);font-weight:600;font-size:12.5px;margin-top:2px}.ov-op+.ov-op{border:0}
@@ -203,26 +203,47 @@
       return fail(no ? "Mikrofonga ruxsat berilmadi" : "Mikrofon topilmadi", no ? "Telefon sozlamalarida shu sayt uchun mikrofonga ruxsat bering, so‘ng qayta urinib ko‘ring." : "Bu qurilma yoki brauzer mikrofonni ochib bera olmadi.", listen);
     }
     if (ses !== s || s.state !== "listen") return micOff();
-    const o = get(FITK, null); lead = null; wk.postMessage({ t: "start", F: REF.w, lo: s.lo, hi: s.hi, p: s.p, fs, strict: s.strict, basm: SURAH === 1, last: OFF.slice(1).map((x) => x - 1), fit: s.fit, nat: s.nat, hz: s.hz, skip: [...s.skip], old: o && o.hz && o.sum ? o : null }); onMsg = heard; status();
+    const o = get(FITK, null); lead = new Lead(0.06, s.mem ? 2 : 99); /* 0,06 s — mikrofon yo‘li; yoddan o‘qishda chiziq eshitilgan so‘zdan 2 so‘zdan ortiq o‘zib ketmaydi (matn oldindan ochilib qolmasin) */ wk.postMessage({ t: "start", pace: s.pace, F: REF.w, lo: s.lo, hi: s.hi, p: s.p, fs, strict: s.strict, basm: SURAH === 1, last: OFF.slice(1).map((x) => x - 1), fit: s.fit, nat: s.nat, hz: s.hz, skip: [...s.skip], old: o && o.hz && o.sum ? o : null }); onMsg = heard; status();
   }
   function status(t) {
     const s = ses, e = panel.querySelector(".ov-t"); if (!s || !e) return; const n = ayahOf(Math.min(s.p, s.hi - 1)), mid = s.p > OFF[n - 1] && el(s.p);
     e.textContent = t || (mid ? `${n}-oyat, davom eting` : `${n}-oyatni o‘qing`); panel.querySelector(".ov-s").textContent = s.msg || count(); panel.querySelector(".ov-bar i").style.width = (s.p - s.lo) / (s.hi - s.lo) * 100 + "%";
   }
-  // Yashil chiziq o‘qilayotgan so‘z ostidan ovoz bilan birga yuradi: yangi xabar kelguncha oxirgi tezlikda bir tekis siljiydi
+  // Yashil chiziq o‘qilayotgan so‘z ostidan ovoz bilan birga yuradi. Fon jarayoni «hozir shu yerda, bundan keyin mana shu tezlikda» degan yo‘l beradi;
+  // chiziq shu yo‘l bo‘ylab to‘xtovsiz yuradi, ovoz tinsa — darhol to‘xtaydi, yangi yo‘l kelsa — sezdirmay to‘g‘rilanadi.
+  // <yurish>
+  class Lead {
+    constructor(lag = 0, max = 99) { this.lag = lag; this.max = max; this.on = false; this.loud = -9; this.sure = 0; }
+    at(t) { const k = this.k; let i = 1; while (i < k.length && k[i][1] < t) i++; if (i >= k.length) return k[k.length - 1][0]; const [x0, t0] = k[i - 1], [x1, t1] = k[i]; return t1 > t0 ? x0 + (x1 - x0) * Math.max(0, t - t0) / (t1 - t0) : x1; }
+    ev(m, t) { // t — soniya
+      if (m.t === "level") { if (m.loud) { if (this.on && this.g && t - this.loud > 0.14 && this.g[0] - this.x < 0.6) { this.tau = this.g[1]; this.g = null; } this.loud = t; } return; } // oyat oxiridagi nafasdan keyin ovoz chiqdi — keyingi oyat
+      if (m.t === "maybe") { this.hold = true; this.on = false; return; }
+      if (m.t === "result") { this.hold = false; if (m.id === undefined || m.id === this.id || (m.errors && m.errors.length)) this.on = false; return; }
+      if (m.t !== "word" || this.hold) return;
+      const old = this.k, tau = this.tau, g = this.g; this.k = m.k; this.g = m.g; const now = Math.min(m.g ? m.g[1] : 99, m.age + this.lag), x = this.at(now);
+      if (this.on && this.id === m.id && x < this.x - 1.2 && ++this.back < 2) { this.k = old; this.tau = tau; this.g = g; return; } // bir marta orqaga sakrash — xato eshitish; ikki marta — so‘z qaytarilyapti
+      if (!this.on || x < this.x - 1.2 || this.id !== m.id) { this.x = !this.on ? Math.max(m.a, x - 0.4) : x < this.x - 1.2 ? x : this.x; this.a = this.on ? Math.min(this.a, m.a) : m.a; this.jump = this.on && this.x === x; }
+      this.on = true; this.id = m.id; this.back = 0; this.tau = now; this.a = Math.min(this.a, m.a); this.sure = m.k[0][0];
+    }
+    tick(dt, t) {
+      if (!this.on) return; const end = this.g ? this.g[0] : this.k[this.k.length - 1][0], still = t - this.loud > 0.16 + this.lag && !(end - this.x < 0.5 && end % 1 > 0.98); if (!still) this.tau += dt; if (this.g) this.tau = Math.min(this.tau, this.g[1]);
+      const y = Math.min(this.at(this.tau), this.sure + this.max), e = y - this.x, v = still || (this.g && this.tau >= this.g[1]) ? 0 : (this.at(this.tau + 0.15) - y) / 0.15; this.x = e > 0 ? Math.min(y, this.x + (v + e / 0.1) * dt) : this.x + v * dt * Math.max(0, 1 + e / 0.4);
+    }
+  }
+  // </yurish>
   let lead = null;
-  const unlead = () => { lead = null; D.querySelectorAll(".ov-live,.ov-l1").forEach((w) => { w.classList.remove("ov-live", "ov-l1"); w.style.removeProperty("--ovp"); }); };
+  const wipe = () => D.querySelectorAll(".ov-live,.ov-l1").forEach((w) => { w.classList.remove("ov-live", "ov-l1"); w.style.removeProperty("--ovp"); }), unlead = () => { if (lead) lead.on = false; wipe(); };
   function follow(m) {
-    const s = ses, x = Math.min(m.w + m.f, s.hi - 0.001); if (!lead) { lead = { a: m.a, x: Math.min(x, Math.max(m.a, x - 0.6)), to: x, v: 1, t: performance.now(), raf: 0 }; requestAnimationFrame(glide); }
-    const back = x < lead.x - 1.2; if (back) lead.back = (lead.back || 0) + 1; else lead.back = 0; if (back && lead.back < 2) return; // bir marta orqaga sakrash — xato eshitish; ikki marta — so‘z qaytarilyapti
-    if (back) { lead.x = x; lead.a = Math.min(lead.a, m.w); D.querySelectorAll(".ov-l1").forEach((w) => w.classList.remove("ov-l1")); } lead.a = Math.min(lead.a, m.a); lead.to = Math.max(x, lead.x); lead.v = Math.max(0.25, (lead.to - lead.x) / 0.38);
-    const n = ayahOf(Math.floor(lead.to)); if (n >= s.from && n <= s.to && lead.to - OFF[n - 1] > 0.6 && !card(n).classList.contains("ov-now")) { now(n); if (!s.ok.has(n)) tag(n, "Tinglayapman"); }
+    const s = ses, was = lead.on, id = lead.id; lead.ev(m, performance.now() / 1000); if (!lead.on) return; if (lead.jump) { D.querySelectorAll(".ov-l1").forEach((w) => w.classList.remove("ov-l1")); lead.jump = false; }
+    if (!was) { lead.w = -1; lead.t = performance.now(); if (!lead.raf) { lead.raf = true; requestAnimationFrame(glide); } }
     if (!s.msg || s.msg.startsWith("Eshitil") || s.msg.startsWith("Aniq") || s.msg.startsWith("Endi")) { s.msg = ""; status(); }
   }
   function glide(t) {
-    const L = lead, s = ses; if (!L || !s || s.state !== "listen") return; const dt = Math.min(0.1, Math.max(0, (t - L.t) / 1000)); L.t = t; L.x = Math.min(L.to, L.x + L.v * dt);
-    const w = Math.floor(L.x), f = L.x - w; if (w !== L.w) { D.querySelectorAll(".ov-live").forEach((e) => { e.classList.remove("ov-live"); e.style.removeProperty("--ovp"); }); for (let k = L.a; k < w; k++) { const e = el(k); if (e) e.classList.add("ov-l1"); } const e = el(w); if (e) { e.classList.remove("ov-l1"); e.classList.add("ov-live"); } L.w = w; }
-    const e = el(w); if (e) e.style.setProperty("--ovp", (f * 100).toFixed(1) + "%"); requestAnimationFrame(glide);
+    const L = lead, s = ses; if (!L) return; if (!L.on || !s || s.state !== "listen") { L.raf = false; return; } L.tick(Math.min(0.1, Math.max(0, (t - L.t) / 1000)), performance.now() / 1000); L.t = t;
+    const w = Math.min(s.hi - 1, Math.floor(L.x)), f = Math.min(1, L.x - w); if (w !== L.w) { D.querySelectorAll(".ov-live").forEach((e) => { e.classList.remove("ov-live"); e.style.removeProperty("--ovp"); }); for (let k = L.a; k < w; k++) { const e = el(k); if (e) e.classList.add("ov-l1"); } const e = el(w); if (e) { e.classList.remove("ov-l1"); e.classList.add("ov-live"); } L.w = w; }
+    const e = el(w); if (e) e.style.setProperty("--ovp", (f * 100).toFixed(1) + "%");
+    const n = ayahOf(w); if (n >= s.from && n <= s.to && L.x - OFF[n - 1] > 0.6 && !card(n).classList.contains("ov-now")) { now(n); if (!s.ok.has(n)) tag(n, "Tinglayapman"); }
+    requestAnimationFrame(glide);
   }
   const lv = [];
   function heard(m) {
@@ -230,15 +251,16 @@
     if (!s || m.t === "fit") return;
     if (m.t === "error") { micOff(); return fail("Tekshirib bo‘lmadi", "Qayta urinib ko‘ring.", listen); }
     if (s.state !== "listen") return;
-    if (m.t === "level") {
+    if (m.t === "level") { lead.ev(m, performance.now() / 1000);
       const v = Math.max(0, Math.min(1, (m.db + 58) / 40)); lv.push(v); if (lv.length > 9) lv.shift(); const b = panel.querySelector(".ov-big"); if (b) b.style.setProperty("--lv", v.toFixed(2)); panel.querySelectorAll(".ov-wv i").forEach((e, i) => { e.style.height = 5 + (lv[i] || 0) * 28 + "px"; });
       if (m.on) s.quiet = Date.now(); else if (Date.now() - s.quiet > 9000 && !s.msg) { s.msg = "Eshitilmayapti — mikrofonga yaqinroq o‘qing"; status(); } return;
     }
     if (m.t === "word") return follow(m);
+    lead.ev(m, performance.now() / 1000);
     if (m.t === "maybe") { if (!m.words.length) return; unlead(); const k = m.words[0]; paint(OFF[ayahOf(k) - 1], k, 1); m.words.forEach((w) => paint(w, w + 1, 3)); s.msg = `«${el(k).textContent.trim()}» — qayta tinglayapman…`; return status(); }
     if (m.t === "wrong") { m.errors.forEach((x) => { if (!s.skip.has(x.type + x.word)) paint(x.word, x.word + 1, 2); }); return; }
     if (m.t === "busy") { s.msg = "Tekshirilmoqda…"; return status(); }
-    if (m.t !== "result") return; unlead(); s.msg = m.waiting ? "Tekshirilmoqda…" : "";
+    if (m.t !== "result") return; if (!lead.on) unlead(); if (m.pace) s.pace = m.pace; s.msg = m.waiting ? "Tekshirilmoqda…" : "";
     if (m.none) return status(); if (m.intro) { s.msg = "Endi oyatni o‘qing"; return status(); }
     if (m.unclear) { s.vague = true; s.msg = "Aniq eshitilmadi — shu joydan yana o‘qing"; return status(); }
     s.pcm = m.pcm; s.res = m;
@@ -256,7 +278,7 @@
       let all = true; for (let k = OFF[n - 1]; k < OFF[n]; k++) if (!s.cov.has(k)) all = false; if (n < s.from || s.ok.has(n)) continue;
       if (all) { s.ok.add(n); store.ok[n] = new Date().toISOString().slice(0, 10); okTag(n); } else if (!s.strict && s.bad[n]) { tag(n, "✕ Xato", "r"); }
     }
-    remember(); if (s.p >= s.hi) return finish(); const n = ayahOf(s.p); if (!card(n).classList.contains("ov-now")) { now(n); if (!s.ok.has(n)) tag(n, "Tinglayapman"); } else now(n, "ov-now", false); status();
+    remember(); if (s.p >= s.hi) return finish(); const n = ayahOf(s.p); if (lead.on && ayahOf(Math.floor(lead.x)) > n) return status(); if (!card(n).classList.contains("ov-now")) { now(n); if (!s.ok.has(n)) tag(n, "Tinglayapman"); } else now(n, "ov-now", false); status();
   }
   function remember() { const s = ses; store.last = s.p >= s.hi ? null : { from: s.from, to: s.to, p: s.p, at: ayahOf(s.p), done: s.ok.size, ok: [...s.ok], bad: s.bad }; save(); }
   const long = (h) => h.replace(/<[^>]*>/g, "").replace(/[\u064b-\u0670\u06d6-\u06ed]/g, "").length > 9 ? "m" : "";
