@@ -2091,7 +2091,7 @@
             <span><i style="background:var(--tj-m6)"></i>Madd lozim (6)</span>
             <span><i style="background:var(--tj-sl)"></i>O‘qilmaydigan harf</span>
           </div>
-          <p class="tj-src">Manba: Qur’on matni — <a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil.net</a> (Usmoniy, o‘zgartirilmagan). Tajvid belgilari — <a href="https://github.com/cpfair/quran-tajweed" target="_blank" rel="noopener">quran-tajweed</a> (CC BY 4.0). Shrift — Amiri Quran (SIL OFL).</p>
+          <p class="tj-src">Manba: Qur’on matni — <a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil.net</a> (Usmoniy, o‘zgartirilmagan). Tajvid belgilari — <a href="https://github.com/cpfair/quran-tajweed" target="_blank" rel="noopener">quran-tajweed</a> (CC BY 4.0). Shrift — Amiri Quran (SIL OFL). Ovozli tekshirish — <a href="ovoz/LITSENZIYA.txt" target="_blank" rel="noopener">HisnLabs tajweed-v2, ONNX Runtime, quran-transcript</a>.</p>
         </details>
       </div>
 
@@ -5278,6 +5278,9 @@
           el.textContent = src.textContent;
           document.body.appendChild(el);
         });
+        const ov = document.createElement("script"); // ovozli tekshirish (ovoz/): model faqat birinchi ishlatilganda yuklanadi
+        ov.src = "ovoz/ui.js";
+        document.body.appendChild(ov);
       }
       document.body.classList.add("uth"); // Usmoniy yozuv — barcha suralarda, Voqea ham
       if (S === 56) { run(); return; }

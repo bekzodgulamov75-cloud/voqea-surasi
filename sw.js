@@ -1,6 +1,7 @@
-const STATIC_CACHE = "voqea-pwa-static-v101";
+const STATIC_CACHE = "voqea-pwa-static-v102";
 const DATA_CACHE = "oqi-sura-data-v1"; // ochilgan suralar matni: versiya yangilansa ham saqlanib qoladi
 const AUDIO_CACHE = "voqea-pwa-audio-v5"; // nomi o'zgarmasin: yuklangan audiolar saqlanib qoladi
+const OVOZ_CACHE = "oqi-ovoz-v1"; // ovozli tekshirish modeli (38 MB): model almashsagina yangilanadi (ovoz/ui.js bilan birga)
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -12,7 +13,12 @@ const CORE_ASSETS = [
   "./oqi-g2-180.png",
   "./tajvid-56.json",
   "./fonts/amiri-quran.woff2",
-  "./dialog.js"
+  "./dialog.js",
+  "./ovoz/ui.js",
+  "./ovoz/worker.js",
+  "./ovoz/engine.js",
+  "./ovoz/ort.wasm.min.mjs",
+  "./ovoz/ort-wasm-simd-threaded.mjs"
 ];
 
 self.addEventListener("install", (event) => {
@@ -27,7 +33,7 @@ self.addEventListener("activate", (event) => {
     caches.keys().then((keys) =>
       Promise.all(
         keys
-          .filter((k) => k !== STATIC_CACHE && k !== AUDIO_CACHE && k !== DATA_CACHE)
+          .filter((k) => k !== STATIC_CACHE && k !== AUDIO_CACHE && k !== DATA_CACHE && k !== OVOZ_CACHE)
           .map((k) => caches.delete(k))
       )
     )
@@ -51,6 +57,21 @@ self.addEventListener("fetch", (event) => {
         if (res && res.status === 200 && !req.headers.has("range")) {
           cache.put(req.url, res.clone()).catch(() => {});
         }
+        return res;
+      })
+    );
+    return;
+  }
+
+  // Ovozli tekshirish: modelni fon jarayoni o'zi saqlaydi; talaffuz namunalari shu keshga yoziladi
+  if (url.origin === self.location.origin && /\/ovoz\/[^/]+\.(onnx|wasm)$/.test(url.pathname)) return;
+  if (url.origin === self.location.origin && /\/ovoz\/ref\/s\d{3}\.json$/.test(url.pathname)) {
+    event.respondWith(
+      caches.open(OVOZ_CACHE).then(async (cache) => {
+        const cached = await cache.match(req.url);
+        if (cached) return cached;
+        const res = await fetch(req);
+        if (res && res.ok) cache.put(req.url, res.clone()).catch(() => {});
         return res;
       })
     );
