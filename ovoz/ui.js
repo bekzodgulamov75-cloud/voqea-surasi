@@ -1,6 +1,6 @@
 // O‘qi · ovozli tekshirish: ekranlar. Asosiy ilova (index.html) ishga tushgach yuklanadi.
 (function () {
-  const BASE = "ovoz/", CACHE = "oqi-ovoz-v1", BYTES = 38022783, KEY = `oqi_ovoz_${SURAH}`, FITK = "oqi_ovoz_moslash";
+  const BASE = "ovoz/", CACHE = "oqi-ovoz-v1", BYTES = 38022783, KEY = `oqi_ovoz_${SURAH}`, FITK = "oqi_ovoz_moslash", BYK = "oqi_ovoz_oraliq";
   const $ = (id) => document.getElementById(id), D = document, B = D.body;
   const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
   const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -20,10 +20,11 @@
   .verse-card.ov-now{border-color:var(--ov-g)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--ov-g) 17%,transparent)!important}
   .verse-card.ov-bad{border-color:var(--ov-r)!important;background:color-mix(in srgb,var(--ov-r) 9%,var(--card))!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--ov-r) 14%,transparent)!important}
   .verse-card.ov-doubt{border-color:var(--ov-y)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--ov-y) 16%,transparent)!important}
-  .arabic-word.ov-w1::after,.arabic-word.ov-w2::after,.arabic-word.ov-w3::after{opacity:1;background:var(--ov-g)}
+  .arabic-word.ov-l1::after,.arabic-word.ov-w1::after,.arabic-word.ov-w2::after,.arabic-word.ov-w3::after{opacity:1;background:var(--ov-g)}
+  .arabic-word.ov-live::after{opacity:1;background:linear-gradient(to left,var(--ov-g) var(--ovp,0%),color-mix(in srgb,var(--ov-g) 24%,transparent) var(--ovp,0%))}
   .arabic-word.ov-w2::after{background:var(--ov-r)}.arabic-word.ov-w3::after{background:var(--ov-y)}
   .arabic-word.ov-w2,.arabic-word.ov-w2 *{color:var(--ov-r)!important}
-  body.ov-mem .verse-card.ov-in .arabic-word:not(.ov-w1):not(.ov-w2):not(.ov-w3){filter:blur(10px);opacity:.55}
+  body.ov-mem .verse-card.ov-in .arabic-word:not(.ov-w1):not(.ov-w2):not(.ov-w3):not(.ov-l1){filter:blur(10px);opacity:.55}
   body.ov-mem .verse-card.ov-in:not(.ov-ok) .translit{filter:blur(8px)}
   body.ov-run .sticky-player,body.ov-run .dock-pl,body.ov-run #topFab{visibility:hidden}
   body.ov-run .container{padding-bottom:460px}
@@ -56,6 +57,8 @@
   .ov-sg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:5px;border-radius:17px;background:color-mix(in srgb,var(--text) 6%,transparent)}.ov-sg button{height:44px;border:0;border-radius:13px;background:none;font:inherit;font-weight:750;font-size:14px;color:var(--muted);cursor:pointer}.ov-sg .on{background:var(--ov-g);color:#fff}[data-theme="dark"] .ov-sg .on{color:#06251b}
   .ov-rg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.ov-rg>div{border-radius:18px;background:color-mix(in srgb,var(--text) 5%,transparent);border:1px solid var(--border);padding:11px 10px;text-align:center}.ov-rg small{font-size:12.5px;color:var(--muted);font-weight:650}.ov-rg p{display:flex;align-items:center;justify-content:space-between;margin:6px 0 0}.ov-rg p button{width:42px;height:42px;padding:0;border:0;border-radius:50%;background:color-mix(in srgb,var(--text) 9%,transparent);color:var(--accent);font:600 23px/1 inherit;font-size:23px;cursor:pointer;flex:0 0 auto}
   .ov-rg select{appearance:none;-webkit-appearance:none;border:0;background:none;color:var(--text);font:inherit;font-size:26px;font-weight:800;text-align:center;text-align-last:center;width:70px;padding:0}
+  .ov-by{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:12px;padding:4px;border-radius:14px;border:1px solid var(--border)}.ov-by button{height:36px;border:0;border-radius:10px;background:none;font:inherit;font-weight:700;font-size:13.5px;color:var(--muted);cursor:pointer}.ov-by .on{background:color-mix(in srgb,var(--ov-g) 20%,transparent);color:var(--ov-g)}
+  .ov-pt label{position:relative;display:block;border-radius:18px;background:color-mix(in srgb,var(--text) 5%,transparent);border:1px solid var(--border);padding:11px 10px 12px;text-align:center;cursor:pointer}.ov-pt span{display:block;margin-top:6px;min-height:42px}.ov-pt b{display:block;font-size:21px;font-weight:800;line-height:1.2}.ov-pt em{display:block;font-style:normal;font-size:12.5px;color:var(--accent);font-weight:650;margin-top:3px}.ov-pt b::after{content:"";display:inline-block;width:7px;height:7px;margin:0 0 4px 8px;border:solid var(--accent);border-width:0 2px 2px 0;transform:rotate(45deg)}.ov-rg.ov-pt select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
   .ov-op{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 2px;border-bottom:1px solid var(--border);font-weight:700;font-size:15px;cursor:pointer}.ov-op small{display:block;color:var(--muted);font-weight:600;font-size:12.5px;margin-top:2px}.ov-op+.ov-op{border:0}
   .ov-ai{margin-top:11px;font-size:12px;line-height:1.45;color:var(--muted);text-align:center}
   .ov-pc{width:104px;height:104px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;background:radial-gradient(var(--ov-bg) 62%,transparent 63%),conic-gradient(var(--ov-g) var(--p),color-mix(in srgb,var(--text) 11%,transparent) 0);font-size:25px;font-weight:800}
@@ -97,22 +100,26 @@
   let ch = null;
   function choose(n) {
     const [rs, re] = [parseInt($("startVerse").value, 10), parseInt($("endVerse").value, 10)], in_ = n >= rs && n <= re;
-    ch = { mode: "oyat", n, from: in_ ? rs : n, to: in_ ? re : Math.min(TOTAL_VERSES, n + 9), mem: !!store.mem, strict: store.strict !== false }; drawSheet(); B.classList.add("ov-open");
+    ch = { mode: "oyat", n, from: in_ ? rs : n, to: in_ ? re : Math.min(TOTAL_VERSES, n + 9), mem: !!store.mem, strict: store.strict !== false, by: get(BYK, "oyat") }; if (PARTS) { ch.pf = partAt(ch.from); ch.pt = in_ ? Math.max(ch.pf, partAt(ch.to)) : ch.pf; } drawSheet(); B.classList.add("ov-open");
     if (self.caches) caches.open(CACHE).then((c) => c.match(new URL(BASE + "model.onnx", location.href).href)).then((r) => { const e = sheet.querySelector(".ov-dl"); if (e) e.hidden = !!r; }).catch(() => {});
   }
-  const rng = () => ch.mode === "oyat" ? [ch.n, ch.n] : ch.mode === "sura" ? [1, TOTAL_VERSES] : [ch.from, ch.to];
+  const PARTS = typeof PART_RANGES !== "undefined" && PART_RANGES.length > 1 ? PART_RANGES : null, partAt = (n) => Math.max(0, PARTS.findIndex(([a, b]) => n >= a && n <= b));
+  const rng = () => ch.mode === "oraliq" && PARTS && ch.by === "qism" ? [PARTS[ch.pf][0], PARTS[ch.pt][1]] : ch.mode === "oyat" ? [ch.n, ch.n] : ch.mode === "sura" ? [1, TOTAL_VERSES] : [ch.from, ch.to];
   function drawSheet() {
-    const [a, b] = rng(), L = store.last, sel = (v) => Array.from({ length: TOTAL_VERSES }, (_, i) => `<option${i + 1 === v ? " selected" : ""}>${i + 1}</option>`).join("");
+    const [a, b] = rng(), L = store.last, sel = (v) => Array.from({ length: TOTAL_VERSES }, (_, i) => `<option${i + 1 === v ? " selected" : ""}>${i + 1}</option>`).join(""), byP = PARTS && ch.by === "qism";
+    const pick = (id, t, v) => `<label><small>${t}</small><span><b>${v + 1}-qism</b><em>${PARTS[v][0]}–${PARTS[v][1]}-oyatlar</em></span><select data-p="${id}" aria-label="${t}">${PARTS.map(([x, y], i) => `<option value="${i}"${i === v ? " selected" : ""}>${i + 1}-qism (${x}–${y})</option>`).join("")}</select></label>`;
     const step = (id, t, v) => `<div><small>${t}</small><p><button type="button" data-s="${id}-" aria-label="Kamaytirish">−</button><select data-s="${id}" aria-label="${t}">${sel(v)}</select><button type="button" data-s="${id}+" aria-label="Ko‘paytirish">+</button></p></div>`;
     sheet.innerHTML = `<div class="ov-tt">Ovozli tekshirish<button class="ov-x" data-c="x" type="button" aria-label="Yopish">${X}</button></div>` +
       (L ? `<div class="ov-res"><div class="ov-gr"><div class="ov-t" style="font-size:15px">${L.at}-oyatda to‘xtagansiz</div><div class="ov-s">${L.from === L.to ? L.from + "-oyat" : `${L.from}–${L.to}-oyatlar · ${L.done} / ${L.to - L.from + 1} o‘qildi`}</div><div class="ov-bar" style="margin-top:8px"><i style="width:${L.done / (L.to - L.from + 1) * 100}%"></i></div></div><button class="ov-b" data-c="go" type="button">Davom</button></div>` : "") +
       `<div class="ov-sg">${[["oyat", "Shu oyat"], ["oraliq", "Oraliq"], ["sura", "Butun sura"]].map(([k, t]) => `<button type="button" data-m="${k}" class="${ch.mode === k ? "on" : ""}">${t}</button>`).join("")}</div>` +
-      (ch.mode === "oraliq" ? `<div class="ov-rg">${step("from", "Qaysi oyatdan", ch.from)}${step("to", "Qaysi oyatgacha", ch.to)}</div>` : "") +
+      (ch.mode === "oraliq" ? (PARTS ? `<div class="ov-by"><button type="button" data-b="oyat" class="${byP ? "" : "on"}">Oyatlar</button><button type="button" data-b="qism" class="${byP ? "on" : ""}">Qismlar</button></div>` : "") + (byP ? `<div class="ov-rg ov-pt">${pick("pf", "Qaysi qismdan", ch.pf)}${pick("pt", "Qaysi qismgacha", ch.pt)}</div>` : `<div class="ov-rg">${step("from", "Qaysi oyatdan", ch.from)}${step("to", "Qaysi oyatgacha", ch.to)}</div>`) : "") +
       `<label class="ov-op"><span>Yoddan o‘qish<small>Matn yashirin, o‘qiganingizcha ochiladi</small></span><input type="checkbox" class="switch" data-o="mem"${ch.mem ? " checked" : ""}></label>` +
       `<label class="ov-op"><span>Har qanday xatoda to‘xtash<small>Harf, harakat, tajvid, tushgan so‘z</small></span><input type="checkbox" class="switch" data-o="strict"${ch.strict ? " checked" : ""}></label>` +
       `<div class="ov-bt" style="margin-top:8px"><button class="ov-b p" data-c="start" type="button">${MIC}Boshlash · ${a === b ? a + "-oyat" : b - a + 1 + " oyat"}</button></div>` +
       `<div class="ov-ai"><span class="ov-dl" hidden>Birinchi marta ${Math.round(BYTES / 1e6)} MB yuklanadi. </span>Ovozingiz telefondan chiqmaydi. Bu sun’iy intellekt yordamchisi: u ham yanglishishi mumkin va ustoz o‘rnini bosmaydi.</div>`;
     sheet.querySelectorAll("[data-m]").forEach((e) => { e.onclick = () => { ch.mode = e.dataset.m; keepDl(drawSheet); }; });
+    sheet.querySelectorAll("[data-b]").forEach((e) => { e.onclick = () => { ch.by = e.dataset.b; put(BYK, ch.by); if (ch.by === "qism") { ch.pf = partAt(ch.from); ch.pt = Math.max(ch.pf, partAt(ch.to)); } else [ch.from, ch.to] = [PARTS[ch.pf][0], PARTS[ch.pt][1]]; keepDl(drawSheet); }; });
+    sheet.querySelectorAll("[data-p]").forEach((e) => { e.onchange = () => { const k = e.dataset.p; ch[k] = +e.value; if (ch.pf > ch.pt) ch[k === "pf" ? "pt" : "pf"] = ch[k]; keepDl(drawSheet); }; });
     sheet.querySelectorAll("[data-o]").forEach((e) => { e.onchange = () => { ch[e.dataset.o] = store[e.dataset.o] = e.checked; save(); }; });
     sheet.querySelectorAll("[data-s]").forEach((e) => {
       const [, k, d] = e.dataset.s.match(/^(from|to)(.?)$/), set = (v) => { ch[k] = Math.max(1, Math.min(TOTAL_VERSES, v)); if (ch.from > ch.to) ch[k === "from" ? "to" : "from"] = ch[k]; keepDl(drawSheet); };
@@ -125,15 +132,25 @@
   const keepDl = (f) => { const h = sheet.querySelector(".ov-dl").hidden; f(); sheet.querySelector(".ov-dl").hidden = h; };
 
   // ---------- Fon jarayoni va mikrofon ----------
-  let wk = null, ready = null, REF = null, OFF = [], ses = null, mic = null, lock = null, onMsg = () => {};
+  let wk = null, ears = [], ready = null, REF = null, OFF = [], ses = null, mic = null, lock = null, onMsg = () => {};
   function engine_() {
     if (ready) return ready;
-    wk = new Worker(BASE + "worker.js", { type: "module" });
-    ready = new Promise((ok, no) => {
-      wk.onmessage = ({ data: m }) => { if (m.t === "ready") ok(); else if (m.t === "error" && !REF) no(new Error(m.m)); else onMsg(m); };
-      wk.onerror = (e) => no(new Error(e.message || "worker")); wk.postMessage({ t: "load", cache: CACHE, bytes: BYTES });
-    });
-    ready.catch(() => { if (wk) wk.terminate(); wk = null; ready = null; }); return ready;
+    // Safari fon jarayoni ichidagi «import»larni ilova keshidan (sw.js) emas, internetdan so‘raydi — internetsiz ochilmay qolardi.
+    // Shuning uchun fayllarni sahifaning o‘zi oladi (keshdan) va fon jarayoniga tayyor holda beradi.
+    const code = async (f, map = {}) => {
+      const u = new URL(BASE + f, location.href).href, r = await fetch(u); if (!r.ok) throw new Error("HTTP " + r.status);
+      let t = (await r.text()).split("import.meta.url").join(JSON.stringify(u)); for (const k in map) t = t.split(`"./${k}"`).join(JSON.stringify(map[k]));
+      return URL.createObjectURL(new Blob([t], { type: "text/javascript" }));
+    };
+    ready = (async () => {
+      const [eng, ort, mjs] = await Promise.all(["engine.js", "ort.wasm.min.mjs", "ort-wasm-simd-threaded.mjs"].map((f) => code(f))), [w, q] = await Promise.all([code("worker.js", { "engine.js": eng }), code("ear.js", { "engine.js": eng, "ort.wasm.min.mjs": ort })]);
+      await new Promise((ok, no) => {
+        wk = new Worker(w, { type: "module" }); wk.onmessage = ({ data: m }) => { if (m.t === "ready") ok(); else if (m.t === "error" && !REF) no(new Error(m.m)); else onMsg(m); };
+        wk.onerror = (e) => no(new Error(e.message || "worker")); ears = [0, 1].map(() => { const e = new Worker(q, { type: "module" }); e.onerror = (x) => no(new Error(x.message || "ear")); return e; });
+        const ports = ears.map((e) => { const c = new MessageChannel(); e.postMessage({ port: c.port1, mjs }, [c.port1]); return c.port2; }); wk.postMessage({ t: "load", cache: CACHE, bytes: BYTES, ports }, ports);
+      });
+    })();
+    ready.catch(() => { if (wk) wk.terminate(); ears.forEach((e) => e.terminate()); ears = []; wk = null; ready = null; }); return ready;
   }
   async function refs() {
     if (REF) return; const r = await fetch(`${BASE}ref/s${String(SURAH).padStart(3, "0")}.json`); if (!r.ok) throw new Error("HTTP " + r.status);
@@ -153,7 +170,7 @@
     nd.port.onmessage = ({ data }) => { if (mic && mic.nd === nd && wk) wk.postMessage({ t: "pcm", x: data }, [data.buffer]); };
     mic = { st, ctx, nd }; try { lock = await navigator.wakeLock.request("screen"); } catch (e) {} return ctx.sampleRate;
   }
-  function micOff() { if (mic) { mic.nd.port.onmessage = null; mic.st.getTracks().forEach((t) => t.stop()); mic.ctx.close().catch(() => {}); mic = null; } if (lock) { lock.release().catch(() => {}); lock = null; } if (wk) wk.postMessage({ t: "stop" }); }
+  function micOff() { unlead(); if (mic) { mic.nd.port.onmessage = null; mic.st.getTracks().forEach((t) => t.stop()); mic.ctx.close().catch(() => {}); mic = null; } if (lock) { lock.release().catch(() => {}); lock = null; } if (wk) wk.postMessage({ t: "stop" }); }
 
   // ---------- Tekshiruv ----------
   async function begin(o) {
@@ -168,7 +185,7 @@
     clear(); B.classList.toggle("ov-mem", s.mem); for (let n = s.from; n <= s.to; n++) { card(n).classList.add("ov-in"); if (s.ok.has(n)) { paint(OFF[n - 1], OFF[n], 1); okTag(n); } else { tag(n, ""); card(n).classList.remove("ov-ok"); } }
     listen();
   }
-  function clear() { D.querySelectorAll(".verse-card").forEach((c) => c.classList.remove("ov-now", "ov-bad", "ov-doubt", "ov-in")); D.querySelectorAll(".ov-w1,.ov-w2,.ov-w3").forEach((w) => w.classList.remove("ov-w1", "ov-w2", "ov-w3")); }
+  function clear() { D.querySelectorAll(".verse-card").forEach((c) => c.classList.remove("ov-now", "ov-bad", "ov-doubt", "ov-in")); D.querySelectorAll(".ov-w1,.ov-w2,.ov-w3").forEach((w) => w.classList.remove("ov-w1", "ov-w2", "ov-w3")); unlead(); }
   const paint = (a, b, k) => { for (let i = a; i < b; i++) { const w = el(i); if (w) { w.classList.remove("ov-w1", "ov-w2", "ov-w3"); if (k) w.classList.add("ov-w" + k); } } };
   function now(n, cls = "ov-now", scroll = true) {
     D.querySelectorAll(".ov-now,.ov-bad,.ov-doubt").forEach((c) => c.classList.remove("ov-now", "ov-bad", "ov-doubt")); const c = card(n); c.classList.add(cls); if (!scroll) return;
@@ -186,15 +203,30 @@
       return fail(no ? "Mikrofonga ruxsat berilmadi" : "Mikrofon topilmadi", no ? "Telefon sozlamalarida shu sayt uchun mikrofonga ruxsat bering, so‘ng qayta urinib ko‘ring." : "Bu qurilma yoki brauzer mikrofonni ochib bera olmadi.", listen);
     }
     if (ses !== s || s.state !== "listen") return micOff();
-    const k = get(FITK, 1); wk.postMessage({ t: "start", F: REF.w, lo: s.lo, hi: s.hi, p: s.p, fs, strict: s.strict, basm: SURAH === 1, last: OFF.slice(1).map((x) => x - 1), fit: s.fit, nat: s.nat, k: typeof k === "number" ? k : 1 }); onMsg = heard; status();
+    const o = get(FITK, null); lead = null; wk.postMessage({ t: "start", F: REF.w, lo: s.lo, hi: s.hi, p: s.p, fs, strict: s.strict, basm: SURAH === 1, last: OFF.slice(1).map((x) => x - 1), fit: s.fit, nat: s.nat, hz: s.hz, skip: [...s.skip], old: o && o.hz && o.sum ? o : null }); onMsg = heard; status();
   }
   function status(t) {
     const s = ses, e = panel.querySelector(".ov-t"); if (!s || !e) return; const n = ayahOf(Math.min(s.p, s.hi - 1)), mid = s.p > OFF[n - 1] && el(s.p);
     e.textContent = t || (mid ? `${n}-oyat, davom eting` : `${n}-oyatni o‘qing`); panel.querySelector(".ov-s").textContent = s.msg || count(); panel.querySelector(".ov-bar i").style.width = (s.p - s.lo) / (s.hi - s.lo) * 100 + "%";
   }
+  // Yashil chiziq o‘qilayotgan so‘z ostidan ovoz bilan birga yuradi: yangi xabar kelguncha oxirgi tezlikda bir tekis siljiydi
+  let lead = null;
+  const unlead = () => { lead = null; D.querySelectorAll(".ov-live,.ov-l1").forEach((w) => { w.classList.remove("ov-live", "ov-l1"); w.style.removeProperty("--ovp"); }); };
+  function follow(m) {
+    const s = ses, x = Math.min(m.w + m.f, s.hi - 0.001); if (!lead) { lead = { a: m.a, x: Math.min(x, Math.max(m.a, x - 0.6)), to: x, v: 1, t: performance.now(), raf: 0 }; requestAnimationFrame(glide); }
+    const back = x < lead.x - 1.2; if (back) lead.back = (lead.back || 0) + 1; else lead.back = 0; if (back && lead.back < 2) return; // bir marta orqaga sakrash — xato eshitish; ikki marta — so‘z qaytarilyapti
+    if (back) { lead.x = x; lead.a = Math.min(lead.a, m.w); D.querySelectorAll(".ov-l1").forEach((w) => w.classList.remove("ov-l1")); } lead.a = Math.min(lead.a, m.a); lead.to = Math.max(x, lead.x); lead.v = Math.max(0.25, (lead.to - lead.x) / 0.38);
+    const n = ayahOf(Math.floor(lead.to)); if (n >= s.from && n <= s.to && lead.to - OFF[n - 1] > 0.6 && !card(n).classList.contains("ov-now")) { now(n); if (!s.ok.has(n)) tag(n, "Tinglayapman"); }
+    if (!s.msg || s.msg.startsWith("Eshitil") || s.msg.startsWith("Aniq") || s.msg.startsWith("Endi")) { s.msg = ""; status(); }
+  }
+  function glide(t) {
+    const L = lead, s = ses; if (!L || !s || s.state !== "listen") return; const dt = Math.min(0.1, Math.max(0, (t - L.t) / 1000)); L.t = t; L.x = Math.min(L.to, L.x + L.v * dt);
+    const w = Math.floor(L.x), f = L.x - w; if (w !== L.w) { D.querySelectorAll(".ov-live").forEach((e) => { e.classList.remove("ov-live"); e.style.removeProperty("--ovp"); }); for (let k = L.a; k < w; k++) { const e = el(k); if (e) e.classList.add("ov-l1"); } const e = el(w); if (e) { e.classList.remove("ov-l1"); e.classList.add("ov-live"); } L.w = w; }
+    const e = el(w); if (e) e.style.setProperty("--ovp", (f * 100).toFixed(1) + "%"); requestAnimationFrame(glide);
+  }
   const lv = [];
   function heard(m) {
-    const s = ses; if (m.fit && m.fit.n) { put(FITK, m.fit.k); if (s) { s.fit = m.fit; s.nat = m.nat; } } // keyingi safar shu balandlikdan boshlanadi, lekin har safar qayta tekshiriladi
+    const s = ses; if (m.fit && m.fit.n) { const sum = {}; for (const k in m.fit.sum) sum[k] = m.fit.sum[k] / m.fit.n; if (m.hz) put(FITK, { k: m.fit.k, hz: m.hz, sum }); if (s) { s.fit = m.fit; s.nat = m.nat; s.hz = m.hz; } } // keyingi safar shu odam o‘qisa (ovoz balandligi bir xil), qayta moslash kutilmaydi
     if (!s || m.t === "fit") return;
     if (m.t === "error") { micOff(); return fail("Tekshirib bo‘lmadi", "Qayta urinib ko‘ring.", listen); }
     if (s.state !== "listen") return;
@@ -202,8 +234,11 @@
       const v = Math.max(0, Math.min(1, (m.db + 58) / 40)); lv.push(v); if (lv.length > 9) lv.shift(); const b = panel.querySelector(".ov-big"); if (b) b.style.setProperty("--lv", v.toFixed(2)); panel.querySelectorAll(".ov-wv i").forEach((e, i) => { e.style.height = 5 + (lv[i] || 0) * 28 + "px"; });
       if (m.on) s.quiet = Date.now(); else if (Date.now() - s.quiet > 9000 && !s.msg) { s.msg = "Eshitilmayapti — mikrofonga yaqinroq o‘qing"; status(); } return;
     }
+    if (m.t === "word") return follow(m);
+    if (m.t === "maybe") { if (!m.words.length) return; unlead(); const k = m.words[0]; paint(OFF[ayahOf(k) - 1], k, 1); m.words.forEach((w) => paint(w, w + 1, 3)); s.msg = `«${el(k).textContent.trim()}» — qayta tinglayapman…`; return status(); }
+    if (m.t === "wrong") { m.errors.forEach((x) => { if (!s.skip.has(x.type + x.word)) paint(x.word, x.word + 1, 2); }); return; }
     if (m.t === "busy") { s.msg = "Tekshirilmoqda…"; return status(); }
-    if (m.t !== "result") return; s.msg = m.waiting ? "Tekshirilmoqda…" : "";
+    if (m.t !== "result") return; unlead(); s.msg = m.waiting ? "Tekshirilmoqda…" : "";
     if (m.none) return status(); if (m.intro) { s.msg = "Endi oyatni o‘qing"; return status(); }
     if (m.unclear) { s.vague = true; s.msg = "Aniq eshitilmadi — shu joydan yana o‘qing"; return status(); }
     s.pcm = m.pcm; s.res = m;
@@ -264,7 +299,9 @@
   // ---------- Tinglab ko‘rish ----------
   let au = null, auU = null;
   function hush() { if (au) { au.pause(); au = null; } if (auU) { URL.revokeObjectURL(auU); auU = null; } }
-  function play(u) { hush(); if (u.startsWith("blob:")) auU = u; au = new Audio(u); au.play().catch(() => {}); }
+  // Bir vaqtda bitta ovoz: oxirgi bosilgani eshitiladi, oldingisi to‘xtaydi
+  function play(u) { if (typeof currentVerse !== "undefined" && currentVerse !== null) stopAudio(); hush(); if (u.startsWith("blob:")) auU = u; au = new Audio(u); au.play().catch(() => {}); }
+  if (typeof audio !== "undefined") audio.addEventListener("play", () => { hush(); if (ses && ses.state === "listen") pause(); }); // tinglash paytida qori ovozi yoqilsa, tekshiruv kutib turadi
   function wav(p) { const b = new ArrayBuffer(44 + p.length * 2), v = new DataView(b), s = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0))); s(0, "RIFF"); v.setUint32(4, 36 + p.length * 2, true); s(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 16000, true); v.setUint32(28, 32000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); s(36, "data"); v.setUint32(40, p.length * 2, true); let m = 0.05; for (const x of p) m = Math.max(m, Math.abs(x)); const g = Math.min(6, 0.9 / m); p.forEach((x, i) => v.setInt16(44 + 2 * i, Math.max(-1, Math.min(1, x * g)) * 32767, true)); return new Blob([b], { type: "audio/wav" }); }
 
   // ---------- Xatoni o‘zbekcha tushuntirish ----------

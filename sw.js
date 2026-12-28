@@ -1,4 +1,4 @@
-const STATIC_CACHE = "voqea-pwa-static-v102";
+const STATIC_CACHE = "voqea-pwa-static-v103";
 const DATA_CACHE = "oqi-sura-data-v1"; // ochilgan suralar matni: versiya yangilansa ham saqlanib qoladi
 const AUDIO_CACHE = "voqea-pwa-audio-v5"; // nomi o'zgarmasin: yuklangan audiolar saqlanib qoladi
 const OVOZ_CACHE = "oqi-ovoz-v1"; // ovozli tekshirish modeli (38 MB): model almashsagina yangilanadi (ovoz/ui.js bilan birga)
@@ -17,6 +17,7 @@ const CORE_ASSETS = [
   "./ovoz/ui.js",
   "./ovoz/worker.js",
   "./ovoz/engine.js",
+  "./ovoz/ear.js",
   "./ovoz/ort.wasm.min.mjs",
   "./ovoz/ort-wasm-simd-threaded.mjs"
 ];

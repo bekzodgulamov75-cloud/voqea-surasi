@@ -184,6 +184,26 @@ function split(F, h, p, c, far) {
   best.a = best.parts[0][0]; best.b = best.parts[best.parts.length - 1][1]; best.bad = best.d / Math.max(core(best.r.ph).length, 1);
   return best;
 }
+// Jonli chiziq: eshitilgan tovushlar matnning qaysi so‘zigacha va shu so‘zning qancha qismigacha yetdi
+export function cursor(F, L, h, hi) {
+  const q = L.parts.map((x) => [...x]), z = q[q.length - 1]; z[1] = Math.min(hi, z[1] + 2);
+  const r = build(F, q), R = r.ph; let p = Array.from({ length: h.length + 1 }, (_, i) => i), best = p[h.length], pos = 0;
+  for (let i = 1; i <= R.length; i++) { let d = p[0]; p[0] = i; for (let j = 1; j <= h.length; j++) { const u = p[j]; p[j] = Math.min(u + 1, p[j - 1] + 1, d + (R[i - 1] !== h[j - 1])); d = u; } if (p[h.length] < best) { best = p[h.length]; pos = i; } }
+  return { at: r.at, word: r.word, n: R.length, pos };
+}
+export const where = (c, pos) => { let i = 0; while (i + 1 < c.at.length && c.at[i + 1] <= pos) i++; const e = i + 1 < c.at.length ? c.at[i + 1] : c.n; return { w: c.word[i], f: Math.min(1, (pos - c.at[i]) / Math.max(1, e - c.at[i])) }; };
+// Ovoz balandligi (Hz, o‘rtacha): keyingi safar shu odam o‘qiyaptimi yoki boshqami — shundan bilinadi
+export function pitch(x) {
+  const out = [], N0 = 1024;
+  for (let o = 0; o + N0 + 280 < x.length; o += 1600) {
+    let e = 0; for (let i = 0; i < N0; i += 2) e += x[o + i] * x[o + i]; if (e / N0 < 2e-6) continue;
+    let b = 0, at = 0; const c = new Float32Array(281);
+    for (let l = 36; l <= 280; l++) { let s = 0, g = 0; for (let i = 0; i < N0; i += 2) { const v = x[o + i + l]; s += x[o + i] * v; g += v * v; } c[l] = s / Math.sqrt(e * g + 1e-12); if (c[l] > b) { b = c[l]; at = l; } }
+    if (b < 0.6) continue; for (let l = 37; l < at; l++) if (c[l] > b * 0.9 && c[l] >= c[l - 1] && c[l] >= c[l + 1]) { at = l; break; }
+    out.push(SR / at);
+  }
+  return out.length < 5 ? 0 : out.sort((a, b) => a - b)[out.length >> 1];
+}
 const bounds = (ref, h) => { const b = new Array(ref.length + 1).fill(0); for (const [, i1, i2, j1, j2] of opcodes(ref, h)) for (let k = i1; k <= i2; k++) b[k] = j1 + (i2 > i1 ? Math.round((k - i1) * (j2 - j1) / (i2 - i1)) : 0); b[ref.length] = h.length; return b; };
 function run(h, a, b, c) { let k = -1; for (let x = a; x < b; x++) if (h[x] === c) { k = x; break; } if (k < 0) return [0, a, a]; let s = k, e = k; while (s > 0 && h[s - 1] === c) s--; while (e < h.length && h[e] === c) e++; return [e - s, s, e]; }
 function repeated(ref, g) { if (g.length < 3) return false; const r = ref + ref; let m = 1e9; for (let a = 0; a + g.length <= r.length; a++) m = Math.min(m, dist(g, r.slice(a, a + g.length))); return m <= g.length * 0.4; }
@@ -250,11 +270,11 @@ export function judge(M, L, F, p, w0 = 0) { // w0: birinchi tinglashda chegarala
   for (const u of M.units) {
     const o = { score: u.v, rel: u.rel, i1: u.s, i2: u.e, char: u.char, rule: u.rule }, w = u.word;
     if (u.kind === "madd") { const n = NEED[u.rule]; if (n && !u.end && u.rel !== null && u.rel < n[0] && u.v > 8) add("mad", w, u.rel < n[0] * 0.85, { ...o, need: n[1] }); }
-    else if (u.kind === "qalqalah") { if (u.v > -3 - w0 && !out.some((x) => x.type === "qalqala" && x.word === w)) add("qalqala", w, u.v > 0, o); }
+    else if (u.kind === "qalqalah") { if (u.v > -3 - w0 && !out.some((x) => x.type === "qalqala" && x.word === w)) add("qalqala", w, u.v > 2, o); }
     else if (has(w)) continue;
     else if (u.kind === "ikhfa") { if (u.v > -20 - w0 || (u.sec > 0 && u.sec < 0.5 && u.rel !== null && u.rel < 2.5)) add("ixfo", w, u.v > -10, o); }
     else if (u.kind === "iqlab") { if (u.v > -14) add("iqlob", w, u.v > -4, o); }
-    else if (u.kind === "ghunnah") { if (u.v > -10 - w0 || (u.sec > 0 && u.sec < 0.5 && u.rel !== null && u.rel < 2.2)) add("gunna", w, u.v > -2 || (u.rel !== null && u.rel < 1.4), o); }
+    else if (u.kind === "ghunnah") { if ((u.v > -10 - w0 && !(u.rel >= 3 && u.v < -5)) || (u.sec > 0 && u.sec < 0.5 && u.rel !== null && u.rel < 2.2)) add("gunna", w, u.v > -2 || (u.rel !== null && u.rel < 1.4), o); }
     else if (u.kind === "idgham_ghunnah") { if (u.v > 2 || (u.rel !== null && u.rel < 1.5 && u.v > -6)) add("idgom", w, u.v > 6, o); }
     else if (u.kind === "idgham") { if (u.v > -8) add("idgom", w, u.v > -3, o); }
     else if (u.kind === "shadda") { if (u.v > 3) add("tashdid", w, u.v > 7, o); }
