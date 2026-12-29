@@ -447,7 +447,8 @@
       padding: 14px 16px 14px;
       margin-bottom: 12px;
       box-shadow: var(--shadow-sm);
-      transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+      /* transition yo'q: oyat almashganda soya/fon animatsiyasi surilish bilan bir vaqtda qayta chizilib, ekranni qotirardi */
+      contain: layout style; /* har karta alohida hisoblanadi — uzun suralarda (Baqara) ham surilish silliq */
       scroll-margin: 90px;
     }
 
@@ -526,8 +527,7 @@
       height: max(3px, 0.11em);
       border-radius: 99px;
       background: linear-gradient(to left, var(--accent) var(--wp, 0%), var(--wtrack) var(--wp, 0%));
-      opacity: 0;
-      transition: opacity 0.2s ease;
+      opacity: 0; /* transition yo'q — surilish o'rtasida qotirardi */
       pointer-events: none;
     }
 
@@ -3054,6 +3054,40 @@
       wordHighlightTimer = setInterval(updateActiveWord, 45);
     }
 
+    // Oyatdan oyatga silliq surilish. Brauzerniki 0,3 s da tugab, kadrlar tashlab ketadi;
+    // bu esa avval yangi oyat chizilishini kutadi, keyin 0,5–0,7 s da tekis suradi.
+    let glideRaf = 0;
+    function stopGlide() { cancelAnimationFrame(glideRaf); glideRaf = 0; }
+    ["touchstart", "wheel", "keydown"].forEach(t => addEventListener(t, stopGlide, { passive: true })); // foydalanuvchi o'zi sursa — xalaqit bermaydi
+    function glideToCard(card) {
+      stopGlide();
+      const tall = card.offsetHeight > innerHeight * 0.8; // uzun oyat: boshi ko'rinsin
+      const r0 = card.getBoundingClientRect();
+      const far = Math.abs(r0.top) > innerHeight * 2;
+      const calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (document.hidden || far || calm) {
+        card.scrollIntoView({ behavior: document.hidden || calm ? "auto" : "smooth", block: tall ? "start" : "center" });
+        return;
+      }
+      let wait = 2, t0 = 0, y0 = 0, d = 0, ms = 0;
+      const step = (t) => {
+        if (wait-- > 0) { glideRaf = requestAnimationFrame(step); return; }
+        if (!t0) {
+          const r = card.getBoundingClientRect();
+          const max = document.documentElement.scrollHeight - innerHeight;
+          t0 = t;
+          y0 = scrollY;
+          d = Math.max(0, Math.min(max, y0 + r.top - (tall ? 12 : (innerHeight - r.height) / 2))) - y0;
+          if (Math.abs(d) < 1) { glideRaf = 0; return; }
+          ms = Math.min(700, 450 + Math.abs(d) * 0.4);
+        }
+        const p = Math.min(1, (t - t0) / ms);
+        scrollTo(0, y0 + d * (1 - Math.cos(Math.PI * p)) / 2);
+        glideRaf = p < 1 ? requestAnimationFrame(step) : 0;
+      };
+      glideRaf = requestAnimationFrame(step);
+    }
+
     function highlightVerse(verseNum) {
       clearWordHighlights();
       document.querySelectorAll(".verse-card").forEach(el => el.classList.remove("playing"));
@@ -3061,7 +3095,7 @@
       const card = document.getElementById(`verse-${verseNum}`);
       if (card) {
         card.classList.add("playing");
-        card.scrollIntoView({ behavior: "smooth", block: "center" });
+        glideToCard(card);
         startWordProgression(verseNum);
       }
     }
