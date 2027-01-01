@@ -148,6 +148,7 @@
 .vd svg{display:block;width:100%}
 .vd>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .vd small{color:var(--muted);font-size:12.5px;font-weight:600;margin-bottom:3px}
+.vd>div>small{text-align:center}
 .vd strong{font-size:23px;font-weight:800;line-height:1.15;color:var(--text)}
 .vi{flex:none;width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:var(--c);color:#fff}
 .vi svg{width:19px;height:19px}
@@ -189,6 +190,14 @@
 .vw>.rw{flex:1 0 auto}
 .vw>.rw>div:last-child{display:flex;flex-direction:column}
 .vw>.rw .pn{flex:1 0 auto}
+.vw>.rg{flex:1 0 auto;display:flex;align-items:center;justify-content:center;margin:0 0 14px}
+.vw>.em{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center}
+.vw>.ht.c small{min-height:37px;line-height:18.5px}
+.vw>.pad{flex:none}
+.vw>.mx{flex:1 0 auto;display:flex;flex-direction:column}
+.vw>.mx>.mr{flex:0 0 auto}
+.vw>.mx>.mr:not(.mh):not(.mf){flex:1 0 auto;max-height:74px}
+.vw>.mx+.pad{margin-top:12px}
 .vw>.vh{margin:0}
 .vw>.vb{margin-bottom:0}
 .vw>.vb:last-child{margin-bottom:8px}
@@ -294,8 +303,12 @@
 .fl:first-child{margin-top:0}
 .fk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .fk button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px 4px;border-radius:14px;background:var(--card-2);border:1.5px solid var(--border);font:inherit;font-size:13px;font-weight:700;color:var(--text);cursor:pointer}
-.fk button.on{border-color:var(--accent);background:var(--accent-soft)}
+.fk button.on{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 1.5px var(--accent)}
 .fk .vi{width:32px;height:32px}
+.fk button{position:relative}
+.fc{position:absolute;top:6px;right:6px;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--accent);color:var(--on-accent)}
+.fc svg{width:12px;height:12px}
+.fl small{margin-left:4px;font-size:12px;font-weight:600;opacity:.85}
 .fr{display:flex;align-items:center;justify-content:space-between;gap:10px;height:48px;padding:0 14px;border-radius:14px;background:var(--card-2);border:1px solid var(--border);font-size:15px;font-weight:700;color:var(--text)}
 .fr+.fr{margin-top:8px}
 .fr>span{flex:none;color:var(--muted);font-weight:600;font-size:14px}
@@ -312,6 +325,7 @@
 .fn{padding:13px 14px;border-radius:14px;background:var(--card-2);border:1px solid var(--border);font-size:13.5px;line-height:1.45;color:var(--text-2);font-weight:600}
 .fb{display:flex;flex-direction:column;min-height:160px}
 .fb>.fn{display:flex;align-items:center;flex:1 0 auto}
+.fb>.fn.c{justify-content:center;text-align:center}
 .fb>.fi{flex:none}
 .fb>.fi+.fn{margin-top:8px}
 .fz{display:flex;align-items:center;justify-content:center;flex:1 0 auto;min-height:42px;margin-top:8px;text-align:center;font-size:13px;line-height:1.35;font-weight:600;color:var(--muted)}
@@ -324,6 +338,8 @@
 .fw .fl:first-child{margin-top:14px}
 .fg .fw .fl:first-child{margin-top:0}
 .sm{padding:12px 14px;border-radius:14px;background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent)}
+.fe .sm{display:flex;flex-direction:column;justify-content:center;min-height:104px;box-sizing:border-box}
+.sm.m b{font-size:14px;line-height:1.25}
 .sm b{display:block;margin:2px 0;font-size:15px;color:var(--text)}
 .sm small{font-size:12.5px;color:var(--muted);font-weight:600}
 .fg{gap:20px 24px}
@@ -331,12 +347,18 @@
 .fe{align-self:end}`.replace(/([^{}]+)\{/g, (m, s) => s.split(",").map((x) => "#vqSheet " + x.trim()).join(",") + "{") +
     `#vqSheet{--c0:#12876a;--c1:#b9831c;--c2:#3f78cf;--c3:#cf4f6c;--c4:#7b8a84}:root[data-theme="dark"] #vqSheet{--c0:#2f9f7c;--c1:#c98f2e;--c2:#5b8fe0;--c3:#d9657f}html.glass #vqSheet{background:#fbf9f4;-webkit-backdrop-filter:none;backdrop-filter:none}html.glass[data-theme="dark"] #vqSheet{background:#121b18}
 @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-html.glass #vqSheet.shf{--muted:#3b4944;--text:#101a17;--border:rgba(20,40,34,.16);background:linear-gradient(180deg,rgba(255,255,255,.54),rgba(251,249,244,.46));-webkit-backdrop-filter:blur(32px) saturate(1.6);backdrop-filter:blur(32px) saturate(1.6);border-top:1px solid rgba(255,255,255,.8);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 -12px 40px rgba(0,0,0,.18)}
-html.glass[data-theme="dark"] #vqSheet.shf{--muted:#c6d2cd;--text:#f4f8f6;--border:rgba(255,255,255,.16);background:linear-gradient(180deg,rgba(30,50,44,.47),rgba(10,20,17,.42));border-top-color:rgba(255,255,255,.24);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 -12px 40px rgba(0,0,0,.4)}
+html.glass #vqSheet.shf{--rk:rgba(255,255,255,.55);--muted:#3b4944;--text:#101a17;--border:rgba(20,40,34,.16);background:linear-gradient(180deg,rgba(255,255,255,.54),rgba(251,249,244,.46));-webkit-backdrop-filter:blur(32px) saturate(1.6);backdrop-filter:blur(32px) saturate(1.6);border-top:1px solid rgba(255,255,255,.8);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 -12px 40px rgba(0,0,0,.18)}
+html.glass[data-theme="dark"] #vqSheet.shf{--rk:rgba(255,255,255,.13);--muted:#c6d2cd;--text:#f4f8f6;--border:rgba(255,255,255,.16);background:linear-gradient(180deg,rgba(30,50,44,.47),rgba(10,20,17,.42));border-top-color:rgba(255,255,255,.24);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 -12px 40px rgba(0,0,0,.4)}
 html.glass #vqSheet.shf .vseg,html.glass #vqSheet.shf .pn,html.glass #vqSheet.shf .sub{background:rgba(255,255,255,.3);border-color:rgba(255,255,255,.45)}
 html.glass[data-theme="dark"] #vqSheet.shf .vseg,html.glass[data-theme="dark"] #vqSheet.shf .pn,html.glass[data-theme="dark"] #vqSheet.shf .sub{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14)}
-html.glass #vqSheet.shf .fk button:not(.on),html.glass #vqSheet.shf .fr,html.glass #vqSheet.shf .fn,html.glass #vqSheet.shf .fi,html.glass #vqSheet.shf .fd button:not(.on){background:rgba(255,255,255,.3);border-color:rgba(255,255,255,.45)}
-html.glass[data-theme="dark"] #vqSheet.shf .fk button:not(.on),html.glass[data-theme="dark"] #vqSheet.shf .fr,html.glass[data-theme="dark"] #vqSheet.shf .fn,html.glass[data-theme="dark"] #vqSheet.shf .fi,html.glass[data-theme="dark"] #vqSheet.shf .fd button:not(.on){background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14)}
+html.glass #vqSheet.shf .qc>div,html.glass #vqSheet.shf .fk button:not(.on),html.glass #vqSheet.shf .fr,html.glass #vqSheet.shf .fn,html.glass #vqSheet.shf .fi,html.glass #vqSheet.shf .fd button:not(.on){background:rgba(255,255,255,.3);border-color:rgba(255,255,255,.45)}
+html.glass[data-theme="dark"] #vqSheet.shf .qc>div,html.glass[data-theme="dark"] #vqSheet.shf .fk button:not(.on),html.glass[data-theme="dark"] #vqSheet.shf .fr,html.glass[data-theme="dark"] #vqSheet.shf .fn,html.glass[data-theme="dark"] #vqSheet.shf .fi,html.glass[data-theme="dark"] #vqSheet.shf .fd button:not(.on){background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14)}
+html.glass #vqSheet.shf .mr>button[data-tg]:not(.y){background:rgba(255,255,255,.28);border-color:rgba(20,40,34,.2)}
+html.glass[data-theme="dark"] #vqSheet.shf .mr>button[data-tg]:not(.y){background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.2)}
+html.glass #vqSheet.shf .qc p{background:rgba(255,255,255,.5)}
+html.glass[data-theme="dark"] #vqSheet.shf .qc p{background:rgba(0,0,0,.25)}
+html.glass #vqSheet.shf:not(.ed) #vqEdit{background:rgba(255,255,255,.4)}
+html.glass[data-theme="dark"] #vqSheet.shf:not(.ed) #vqEdit{background:rgba(255,255,255,.1)}
 html.glass #vqSheet.shf .fi:focus{border-color:var(--accent)}
 html.glass #vqSheet.shf .fi::placeholder{color:var(--muted);opacity:.85}
 html.glass body.vq-shf .sheet-backdrop{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(0,0,0,.22)}}
@@ -346,7 +368,7 @@ body.vq-open #vqSheet{visibility:visible;transition-delay:0s;transform:translate
 @media(max-width:380px){#vqSheet .mr{grid-template-columns:minmax(0,1fr) repeat(7,24px);gap:3px}#vqSheet .mr>button{height:32px}#vqSheet .mr>span{gap:6px}#vqSheet .mr em{font-size:12.5px}}
 #vqEdit{margin-left:auto;margin-right:10px;height:34px;padding:0 14px;border:0;border-radius:17px;background:var(--card-2);color:var(--accent);font:inherit;font-size:14px;font-weight:750;cursor:pointer}#vqEdit[hidden]{display:none}#vqSheet.ed #vqEdit{background:var(--accent);color:var(--on-accent)}
 #vqSheet .mn{position:relative;display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:#d9503f;color:#fff;cursor:pointer}#vqSheet .mn::after{content:"";position:absolute;inset:-9px}#vqSheet .mn svg{width:15px;height:15px}#vqSheet .mn:active{transform:scale(.92)}
-#vqSheet .qc .mn{position:absolute;top:-8px;right:-6px;box-shadow:0 0 0 3px #fbf9f4}:root[data-theme="dark"] #vqSheet .qc .mn{box-shadow:0 0 0 3px #121b18}#vqSheet.ed .qc>div{position:relative}#vqSheet.ed .qc u>:last-child{visibility:hidden}#vqSheet.ed .tp .qc{padding-top:10px}
+#vqSheet .qc .mn{position:absolute;top:-8px;right:-6px;box-shadow:0 0 0 3px #fbf9f4}:root[data-theme="dark"] #vqSheet .qc .mn{box-shadow:0 0 0 3px #121b18}#vqSheet.ed .qc>div{position:relative}#vqSheet.ed .qc u>:last-child{visibility:hidden}#vqSheet .tp .qc{padding-top:10px}
 #vqSheet.ed .mr:not(.mh):not(.mf){grid-template-columns:24px minmax(0,1fr) repeat(7,24px);gap:3px}#vqSheet.ed .mr.mh,#vqSheet.ed .mr.mf{grid-template-columns:minmax(0,1fr) repeat(7,24px);gap:3px}#vqSheet.ed .mr>.mn{width:24px;height:24px;border:0;border-radius:50%;background:#d9503f}#vqSheet.ed .mr>.mn::after{inset:-14px -5px}#vqSheet.ed .mr>span{padding-left:3px}#vqSheet.ed .mr.mh>span,#vqSheet.ed .mr.mf>span{padding-left:0}
 #vqSheet.ed .wide .mr:not(.mh):not(.mf){grid-template-columns:28px minmax(0,1fr) repeat(7,58px);gap:6px}#vqSheet.ed .wide .mr.mh,#vqSheet.ed .wide .mr.mf{grid-template-columns:minmax(0,1fr) repeat(7,58px);gap:6px}#vqSheet.ed .sd .mr:not(.mh):not(.mf){grid-template-columns:24px minmax(0,1fr) repeat(7,34px);gap:4px}#vqSheet.ed .sd .mr.mh,#vqSheet.ed .sd .mr.mf{grid-template-columns:minmax(0,1fr) repeat(7,34px);gap:4px}
 @media(max-width:380px){#vqSheet.ed .mr .vi{display:none}}
@@ -364,7 +386,7 @@ body.vq-open #vqSheet{visibility:visible;transition-delay:0s;transform:translate
   const big = () => innerWidth >= 700, side = () => innerWidth >= 960;
   function show(m) {
     flush(); if (B.classList.contains("sheet-open") && typeof closeSheet === "function") closeSheet(); back = B.classList.contains("vq-open") ? back : D.activeElement;
-    open = m; const shf = (m === "vaqt" || m === "takror" || m === "forma") && !matchMedia("(prefers-reduced-transparency: reduce)").matches; el.classList.toggle("shf", shf); B.classList.toggle("vq-shf", shf); el.style.transform = ""; el.classList.toggle("reja", m === "reja" || m === "forma"); render(); B.classList.add("vq-open"); body.scrollTop = 0;
+    open = m; const shf = !matchMedia("(prefers-reduced-transparency: reduce)").matches; el.classList.toggle("shf", shf); B.classList.toggle("vq-shf", shf); el.style.transform = ""; el.classList.toggle("reja", m === "reja" || m === "forma"); render(); B.classList.add("vq-open"); body.scrollTop = 0;
   }
   function hide() { if (!open) return; open = null; F = null; ed = false; el.style.transform = ""; B.classList.remove("vq-open"); setTimeout(() => { if (!open) B.classList.remove("vq-shf"); }, 300); if (D.activeElement && el.contains(D.activeElement)) D.activeElement.blur(); if (back && back.focus && back !== B) back.focus({ preventScroll: true }); back = null; }
   const leave = () => { if (open === "forma" && plan().t.length) show("reja"); else hide(); };
@@ -378,7 +400,14 @@ body.vq-open #vqSheet{visibility:visible;transition-delay:0s;transform:translate
     const w = body.firstElementChild, c = getComputedStyle(body), x = h - hs[t0];
     if (x > 0) { w.style.setProperty("--x", x + "px"); w.style.minHeight = h - parseFloat(c.paddingTop) - parseFloat(c.paddingBottom) + "px"; }
   }
-  function render() { const y = body.scrollTop; $("vqTitle").textContent = { vaqt: "Mashg‘ulot vaqti", takror: "Takrorlash", reja: "Kunlik reja", forma: F && F.id ? "Vazifani o‘zgartirish" : "Yangi vazifa" }[open]; if (open === "vaqt" || open === "takror") same(); else body.innerHTML = { reja: vReja, forma: vForma }[open]();
+  // «Kunlik reja»: Bugun va Hafta rejasi, oddiy va «Tahrirlash» holatida — bitta balandlik
+  function sameReja() {
+    const t0 = rt, e0 = ed, one = big() || !plan().t.length, put = (t, e) => { rt = t; ed = e; el.classList.toggle("ed", e); body.innerHTML = `<div class="vw">${vReja()}</div>`; return body.getBoundingClientRect().height; };
+    const hs = []; for (const t of one ? [t0] : [0, 1]) for (const e of [false, true]) hs.push(put(t, e));
+    const h = Math.max(...hs), x = h - put(t0, e0), c = getComputedStyle(body);
+    if (x > 0) body.firstElementChild.style.minHeight = h - parseFloat(c.paddingTop) - parseFloat(c.paddingBottom) + "px";
+  }
+  function render() { const y = body.scrollTop; $("vqTitle").textContent = { vaqt: "Mashg‘ulot vaqti", takror: "Takrorlash", reja: "Kunlik reja", forma: F && F.id ? "Vazifani o‘zgartirish" : "Yangi vazifa" }[open]; if (open === "vaqt" || open === "takror") same(); else if (open === "reja") sameReja(); else body.innerHTML = vForma();
     const eb = $("vqEdit"); if (!plan().t.length) ed = false; el.classList.toggle("ed", ed && open === "reja"); eb.hidden = open !== "reja" || !body.querySelector("[data-go],[data-ed]"); eb.textContent = ed ? "Tayyor" : "Tahrirlash"; eb.setAttribute("aria-pressed", ed); body.scrollTop = y; }
   function live() { const a = D.activeElement; if (a && el.contains(a) && a.matches("input,select")) return; flush(); render(); }
 
@@ -426,7 +455,7 @@ body.vq-open #vqSheet{visibility:visible;transition-delay:0s;transform:translate
   }
 
   // ---------- Kunlik reja ----------
-  const ring2 = (z, d, n) => `<div class="vd" style="width:${z}px;margin:0 auto"><svg viewBox="0 0 180 180" aria-hidden="true"><circle cx="90" cy="90" r="74" fill="none" stroke="var(--card-2)" stroke-width="17"/>${d ? `<circle cx="90" cy="90" r="74" fill="none" stroke="var(--accent)" stroke-width="17" stroke-linecap="round" stroke-dasharray="${d / n * 464.96} 999" transform="rotate(-90 90 90)"/>` : ""}</svg><div><strong style="font-size:${z / 5}px">${d} / ${n}</strong><small>${d === n ? "hammasi bajarildi" : `${n - d} tasi qoldi`}</small></div></div>`;
+  const ring2 = (z, d, n) => `<div class="vd" style="width:${z}px;margin:0 auto"><svg viewBox="0 0 180 180" aria-hidden="true"><circle cx="90" cy="90" r="74" fill="none" stroke="var(--rk,var(--card-2))" stroke-width="17"/>${d ? `<circle cx="90" cy="90" r="74" fill="none" stroke="var(--accent)" stroke-width="17" stroke-linecap="round" stroke-dasharray="${d / n * 464.96} 999" transform="rotate(-90 90 90)"/>` : ""}</svg><div><strong style="font-size:${z / 5}px">${d} / ${n}</strong><small>${d === n ? z < 180 ? "hammasi<br>bajarildi" : "hammasi bajarildi" : `${n - d} tasi qoldi`}</small></div></div>`;
   const rm = (t) => ed ? `<button class="mn" type="button" data-rm="${t.id}" aria-label="${esc(title(t))} — o‘chirish">${sv('<path d="M5 12h14"/>', 3.4)}</button>` : "";
   const cards = (L, c) => `<div class="qc" style="grid-template-columns:repeat(${c},minmax(0,1fr))">${L.map(([t, p]) => `<div role="button" tabindex="0" data-${ed ? "ed" : "go"}="${t.id}">${rm(t)}<u>${tic(t.k)}${p.d ? ok : `<small>${p.x}</small>`}</u><b>${esc(title(t))}</b><small>${t.k === "r" ? (p.d && p.x === "0/0" ? "bugun yo‘q" : p.x.split("/")[1] + " ta oyat") : KN[t.k]}</small><p><em style="width:${p.p * 100}%;background:var(--c${CI[t.k]})"></em></p></div>`).join("")}</div>`;
   function table() {
@@ -440,33 +469,45 @@ body.vq-open #vqSheet{visibility:visible;transition-delay:0s;transform:translate
     if (!any) return none + addB("");
     if (side()) return `<div class="rw sd"><div>${L.length ? ring2(L.length > 6 ? 150 : L.length > 4 ? 220 : 240, d, L.length) + cards(L, 2) : none}</div><div class="pn">${ht}${table()}${addB()}</div></div>`;
     if (big()) return (L.length ? `<div class="tp">${ring2(200, d, L.length)}${cards(L, L.length < 3 ? 2 : 3)}</div>` : none) + `<div class="pn wide">${ht}${table()}${addB()}</div>`;
-    return seg(["Bugun", "Hafta rejasi"], rt, "rt") + (rt ? ht + table() + addB() : L.length ? `<div style="margin:0 0 14px">${ring2(150, d, L.length)}</div>${cards(L, 2)}${tip}` : none + addB());
+    return seg(["Bugun", "Hafta rejasi"], rt, "rt") + (rt ? ht + table() + addB() : L.length ? `<div class="rg">${ring2(150, d, L.length)}</div>${cards(L, 2)}${tip}` : none + addB());
   }
 
   // ---------- Vazifa qo‘shish / o‘zgartirish ----------
   const KS = [["t", "Tinglash"], ["y", "Yodlash"], ["o", "Ovozli o‘qish"], ["z", "Zikr"], ["r", "Takrorlash"], ["x", "O‘zim yozaman"]], N0 = { t: 3, y: 2, o: 1, z: 33, r: 1, x: 1 }, ZS = [1, 3, 7, 10, 11, 33, 50, 66, 99, 100, 200, 300, 500, 1000];
   function form(t) { // t — o‘zgartirilayotgan vazifa
-    let a = 1, b = Math.min(10, TOTAL_VERSES); F = t ? { a: 1, b: 1, su: SURAH, z: "b0", x: "", ...t, n: t.n || N0[t.k], when: t.o ? 2 : t.w.length === 7 ? 0 : 1, w: t.w ? t.w.slice() : [], o1: t.o && t.o[t.o.length - 1] >= dk(0) ? t.o[t.o.length - 1] : dk(0) } : { k: "t", su: SURAH, a, b, n: 3, z: "b0", x: "", when: 0, w: [wdi(new Date())], o1: dk(0) };
+    let a = 1, b = Math.min(10, TOTAL_VERSES); F = t ? { a: 1, b: 1, su: SURAH, z: "b0", x: "", ...t, n: t.n || N0[t.k], when: t.o ? 2 : t.w.length === 7 ? 0 : 1, w: t.w ? t.w.slice() : [], o1: t.o && t.o[t.o.length - 1] >= dk(0) ? t.o[t.o.length - 1] : dk(0) } : { k: "", su: SURAH, a, b, n: 1, z: "b0", x: "", when: 0, w: [wdi(new Date())], o1: dk(0) };
+    F.ks = t ? [t.k] : []; F.dr = {};
     unOff(); show("forma");
   }
-  const whenTx = () => F.when === 0 ? "har kuni" : F.when === 1 ? F.w.slice().sort().map((i) => WL[i]).join(", ") || "kun tanlanmagan" : `${fmtD(parse(F.o1))}, ${WL[wdi(parse(F.o1))]}`;
-  const say = (F) => F.k === "t" ? `${place(F)} tinglash, ${F.n} marta` : F.k === "o" ? `${place(F)} ovozli o‘qish, ${F.n} marta` : F.k === "y" ? `${SN(F.su)} surasidan yangi ${F.n} ta oyat yodlash` : F.k === "z" ? `${zName(F.z)}, ${F.n} marta` : F.k === "r" ? "Bugungi takrorlash" : (F.x || "").trim() || "Vazifa nomi yozilmagan", sayTx = () => say(F);
-  const good = () => (F.k !== "x" || F.x.trim()) && (F.when !== 1 || F.w.length);
+  // Yangi vazifada bir nechta tur birga tanlanadi: F.ks — tanlanganlari, F.k — sozlamasi ko'rinib turgani, F.dr — qolganlarining sozlamasi
+  const DF = ["su", "a", "b", "n", "z", "x", "when", "w", "o1"], keep = () => { if (F.k) F.dr[F.k] = Object.fromEntries(DF.map((i) => [i, F[i]])); };
+  const pick = (k) => { keep(); F.k = k; if (k) Object.assign(F, F.dr[k] || { n: k === "y" ? Math.min(N0.y, SL(F.su)) : N0[k] }); };
+  const part = (k) => k === F.k ? F : { ...F, ...F.dr[k], k }, bad = (k) => { const f = part(k); return k === "x" && !f.x.trim() || f.when === 1 && !f.w.length; }; // nomi yozilmagan yoki kuni tanlanmagan
+  function flip(k) { if (F.id) { if (k !== F.k) { F.ks = [k]; pick(k); } return; } if (k === F.k) { F.ks = F.ks.filter((x) => x !== k); pick(F.ks[F.ks.length - 1] || ""); } else { if (!F.ks.includes(k)) F.ks.push(k); pick(k); } } // yangi katak — qo'shiladi va sozlamasi ochiladi; belgilangani — sozlamasi qayta ochiladi; ochiq turgani — olinadi
+  const whenTx = () => new Set(F.ks.map((k) => { const f = part(k); return f.when + "/" + (f.when === 1 ? f.w.slice().sort() : f.when ? f.o1 : ""); })).size > 1 ? "har biri o‘z kunida" : F.when === 0 ? "har kuni" : F.when === 1 ? F.w.slice().sort().map((i) => WL[i]).join(", ") || "kun tanlanmagan" : `${fmtD(parse(F.o1))}, ${WL[wdi(parse(F.o1))]}`;
+  const say = (F) => F.k === "t" ? `${place(F)} tinglash, ${F.n} marta` : F.k === "o" ? `${place(F)} ovozli o‘qish, ${F.n} marta` : F.k === "y" ? `${SN(F.su)} surasidan yangi ${F.n} ta oyat yodlash` : F.k === "z" ? `${zName(F.z)}, ${F.n} marta` : F.k === "r" ? "Bugungi takrorlash" : (F.x || "").trim() || "Vazifa nomi yozilmagan", sayTx = () => F.ks.length > 1 ? KS.filter(([k]) => F.ks.includes(k)).map(([, n], i) => i ? n.toLowerCase() : n).join(", ") : F.k ? say(F) : "Vazifa tanlanmagan";
+  const good = () => F.ks.length && !bad(F.k);
   function vForma() {
     const cvr = sv('<path d="M9 6l6 6-6 6"/>', 2.4), step = (t) => `<div class="fr"><span>${t}</span><div class="stp"><button type="button" data-n="-" aria-label="Kamaytirish">−</button><button class="nm" type="button" data-n="=" aria-label="Sonini yozish">${F.n}</button><button type="button" data-n="+" aria-label="Ko‘paytirish">+</button></div></div>`, num = (k, v, lo) => `<select class="sh" data-s="${k}" aria-label="${k === "a" ? "Qaysi oyatdan" : "Qaysi oyatgacha"}">${Array.from({ length: SL(F.su) - lo + 1 }, (_, i) => `<option${i + lo === v ? " selected" : ""}>${i + lo}</option>`).join("")}</select>`;
     const sura = `<div class="fr"><span>Sura</span><p><select data-s="su" aria-label="Sura">${SURAHS.map((s, i) => `<option value="${i + 1}"${i + 1 === F.su ? " selected" : ""}>${i + 1}. ${s[0]}</option>`).join("")}</select>${cvr}</p></div>`;
-    const kind = `<div class="fl">Nima qilasiz?</div><div class="fk">${KS.map(([k, n]) => `<button type="button" class="${k === F.k ? "on" : ""}" aria-pressed="${k === F.k}" data-k="${k}">${tic(k)}${n}</button>`).join("")}</div>`;
-    const what = F.k === "t" || F.k === "o" ? `<div class="fl">Qaysi joyini?</div><div class="fb">${sura}<div class="fr"><span>Oyatlar</span><p>${num("a", F.a, 1)}–${num("b", F.b, F.a)}</p></div>${step("Necha marta")}</div>` : F.k === "y" ? `<div class="fl">Qaysi suradan?</div><div class="fb">${sura}${step("Nechta yangi oyat")}<div class="fz">Birinchi yodlanmagan oyatdan boshlanadi</div></div>` :
-      F.k === "z" ? `<div class="fl">Qaysi zikr?</div><div class="fb"><div class="fr"><span>Zikr</span><p><select data-s="z" aria-label="Zikr">${zikrs().map(([k, n]) => `<option value="${esc(k)}"${k === F.z ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>${cvr}</p></div>${step("Necha marta")}<div class="fz">Tasbehda sanaganingiz o‘zi hisoblanadi</div></div>` : F.k === "r" ? `<div class="fl">Nimani?</div><div class="fb"><div class="fn">Shu kuni eslab ko‘rish vaqti kelgan barcha oyatlar. Ilova ularni «Yodladim» deb belgilangan oyatlardan o‘zi tanlaydi.</div></div>` : `<div class="fl">Nima ish?</div><div class="fb"><input class="fi" data-x="1" maxlength="60" placeholder="Masalan: Kahf surasini o‘qish" aria-label="Vazifa nomi" autocomplete="off" value="${esc(F.x)}"><div class="fn">Bajarganingizda o‘zingiz belgilaysiz.</div></div>`;
-    const ds = Array.from({ length: 7 }, (_, i) => day(i)), when = `<div class="fw"><div class="fl">Qachon?</div>${seg(["Har kuni", "Hafta kunlari", "Bir kun"], F.when, "wh")}${F.when === 1 ? `<div class="fd">${WD.map((d, i) => `<button type="button" class="${F.w.includes(i) ? "on" : ""}" aria-pressed="${F.w.includes(i)}" data-w="${i}" aria-label="${WL[i]}">${d}</button>`).join("")}</div>` : F.when === 2 ? `<div class="fd">${ds.map((d) => `<button type="button" class="${key(d) === F.o1 ? "on" : ""}" data-o="${key(d)}" aria-label="${fmtD(d)}, ${WL[wdi(d)]}">${WD[wdi(d)]}<small>${d.getDate()}</small></button>`).join("")}</div>` : `<div class="fz d">Vazifa har kuni rejada turadi</div>`}</div>`;
-    const save = `<button class="pad" type="button" data-save="1"${good() ? "" : " disabled"}>Saqlash</button>${F.id ? `<button class="pad x" type="button" data-del="1" style="margin-top:4px">Vazifani o‘chirish</button>` : ""}`;
+    const many = F.ks.length > 1, lab = (t) => `<div class="fl">${many ? `${KS.find(([k]) => k === F.k)[1]}: ${t.toLowerCase()}` : t}</div>`, kind = `<div class="fl">Nima qilasiz?${F.id ? "" : " <small>bir nechtasini tanlash mumkin</small>"}</div><div class="fk">${KS.map(([k, n]) => `<button type="button" class="${k === F.k ? "on" : ""}" aria-pressed="${F.ks.includes(k)}"${k === F.k ? ' aria-current="true"' : ""} data-k="${k}">${!F.id && F.ks.includes(k) ? `<i class="fc">${sv('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 3.4)}</i>` : ""}${tic(k)}${n}</button>`).join("")}</div>`;
+    
+    const what = !F.k ? `${lab("Sozlamasi")}<div class="fb"><div class="fn c">Yuqoridan bitta yoki bir nechta vazifani tanlang</div></div>` : F.k === "t" || F.k === "o" ? `${lab("Qaysi joyini?")}<div class="fb">${sura}<div class="fr"><span>Oyatlar</span><p>${num("a", F.a, 1)}–${num("b", F.b, F.a)}</p></div>${step("Necha marta")}</div>` : F.k === "y" ? `${lab("Qaysi suradan?")}<div class="fb">${sura}${step("Nechta yangi oyat")}<div class="fz">Birinchi yodlanmagan oyatdan boshlanadi</div></div>` :
+      F.k === "z" ? `${lab("Qaysi zikr?")}<div class="fb"><div class="fr"><span>Zikr</span><p><select data-s="z" aria-label="Zikr">${zikrs().map(([k, n]) => `<option value="${esc(k)}"${k === F.z ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>${cvr}</p></div>${step("Necha marta")}<div class="fz">Tasbehda sanaganingiz o‘zi hisoblanadi</div></div>` : F.k === "r" ? `${lab("Nimani?")}<div class="fb"><div class="fn">Shu kuni eslab ko‘rish vaqti kelgan barcha oyatlar. Ilova ularni «Yodladim» deb belgilangan oyatlardan o‘zi tanlaydi.</div></div>` : `${lab("Nima ish?")}<div class="fb"><input class="fi" data-x="1" maxlength="60" placeholder="Masalan: Kahf surasini o‘qish" aria-label="Vazifa nomi" autocomplete="off" value="${esc(F.x)}"><div class="fn">Bajarganingizda o‘zingiz belgilaysiz.</div></div>`;
+    const ds = Array.from({ length: 7 }, (_, i) => day(i)), when = `<div class="fw">${lab("Qachon?")}${seg(["Har kuni", "Hafta kunlari", "Bir kun"], F.when, "wh")}${F.when === 1 ? `<div class="fd">${WD.map((d, i) => `<button type="button" class="${F.w.includes(i) ? "on" : ""}" aria-pressed="${F.w.includes(i)}" data-w="${i}" aria-label="${WL[i]}">${d}</button>`).join("")}</div>` : F.when === 2 ? `<div class="fd">${ds.map((d) => `<button type="button" class="${key(d) === F.o1 ? "on" : ""}" data-o="${key(d)}" aria-label="${fmtD(d)}, ${WL[wdi(d)]}">${WD[wdi(d)]}<small>${d.getDate()}</small></button>`).join("")}</div>` : `<div class="fz d">Vazifa har kuni rejada turadi</div>`}</div>`;
+    const save = `<button class="pad" type="button" data-save="1"${good() ? "" : " disabled"}>${many ? F.ks.length + " ta vazifani saqlash" : "Saqlash"}</button>${F.id ? `<button class="pad x" type="button" data-del="1" style="margin-top:4px">Vazifani o‘chirish</button>` : ""}`;
     if (!big()) return kind + what + when + save;
-    return `<div class="rw fg"><div>${kind}</div><div>${what}</div><div>${when}</div><div class="fe"><div class="sm"><small>Shunday qo‘shiladi</small><b>${esc(sayTx())}</b><small>${whenTx()}</small></div>${save}</div></div>`;
+    return `<div class="rw fg"><div>${kind}</div><div>${what}</div><div>${when}</div><div class="fe"><div class="sm${many ? " m" : ""}"><small>Shunday qo‘shiladi</small><b>${esc(sayTx())}</b><small>${whenTx()}</small></div>${save}</div></div>`;
   }
   function saveForm() {
-    if (!good()) return; const r = plan(), t = { id: F.id || Date.now().toString(36), k: F.k }; if ("toy".includes(F.k)) t.su = F.su; if ("to".includes(F.k)) { t.a = F.a; t.b = F.b; } if ("toyz".includes(F.k)) t.n = F.n; if (F.k === "z") t.z = F.z; if (F.k === "x") t.x = F.x.trim();
-    if (F.when === 2) t.o = [F.o1]; else t.w = F.when ? F.w.slice().sort() : [0, 1, 2, 3, 4, 5, 6];
-    const i = r.t.findIndex((x) => x.id === t.id); if (i < 0) r.t.push(t); else r.t[i] = t; savePlan(r); rt = on(t, new Date()) ? 0 : 1; show("reja");
+    if (!good()) return; const no = KS.map(([k]) => k).find((k) => F.ks.includes(k) && bad(k)); if (no) { pick(no); render(); const i = F.x.trim() ? null : body.querySelector(".fi"); if (i) i.focus(); toast(i ? "O‘zingiz yozadigan vazifaning nomini kiriting" : "Qaysi kunlarga — tanlang"); return; }
+    const r = plan(), id0 = Date.now().toString(36); let now = false;
+    KS.filter(([k]) => F.ks.includes(k)).forEach(([k], j) => {
+      const f = part(k), t = { id: F.id || id0 + (j ? "-" + j : ""), k }; if ("toy".includes(k)) t.su = f.su; if ("to".includes(k)) { t.a = f.a; t.b = f.b; } if ("toyz".includes(k)) t.n = f.n; if (k === "z") t.z = f.z; if (k === "x") t.x = f.x.trim();
+      if (f.when === 2) t.o = [f.o1]; else t.w = f.when ? f.w.slice().sort() : [0, 1, 2, 3, 4, 5, 6];
+      now = now || on(t, new Date()); const i = r.t.findIndex((x) => x.id === t.id); if (i < 0) r.t.push(t); else r.t[i] = t;
+    });
+    savePlan(r); rt = now ? 0 : 1; show("reja");
   }
 
   // ---------- O‘chirish: avval so‘raydi, keyin 6 soniya «Qaytarish» turadi ----------
@@ -514,7 +555,7 @@ body.vq-open #vqSheet{visibility:visible;transition-delay:0s;transform:translate
     else if (d.ed) { const t = find(d.ed); if (t) form(t); return; } else if (d.add) return form(); else if (d.save) return saveForm();
     else if (d.tg) { const r = plan(), t = r.t.find((x) => x.id === d.tg), i = +d.i; if (!t) return; if (t.o) { const k = dk(i - wdi(new Date())); t.o = t.o.includes(k) ? t.o.filter((x) => x !== k) : t.o.concat(k).sort(); } else t.w = t.w.includes(i) ? t.w.filter((x) => x !== i) : t.w.concat(i).sort(); savePlan(r); }
     else if (d.del) { if (await drop(F.id)) show("reja"); return; }
-    else if (d.k) { if (d.k !== F.k) { F.k = d.k; F.n = N0[d.k]; } } else if (d.wh !== undefined) F.when = +d.wh; else if (d.w !== undefined) { const i = +d.w; F.w = F.w.includes(i) ? F.w.filter((x) => x !== i) : F.w.concat(i); } else if (d.o) F.o1 = d.o;
+    else if (d.k) flip(d.k); else if (d.wh !== undefined) F.when = +d.wh; else if (d.w !== undefined) { const i = +d.w; F.w = F.w.includes(i) ? F.w.filter((x) => x !== i) : F.w.concat(i); } else if (d.o) F.o1 = d.o;
     else if (d.n) {
       const mx = F.k === "z" ? 10000 : F.k === "y" ? SL(F.su) : 100;
       if (d.n === "=") { const v = await uiPrompt({ title: F.k === "y" ? "Nechta yangi oyat?" : "Necha marta?", value: F.n, numeric: true, validate: (x) => /^\d+$/.test(x) && +x >= 1 && +x <= mx ? "" : `1 dan ${mx} gacha son yozing` }); if (!v || !F) return; F.n = +v; }
@@ -531,7 +572,7 @@ body.vq-open #vqSheet{visibility:visible;transition-delay:0s;transform:translate
   let y0 = null; head.addEventListener("touchstart", (e) => { y0 = e.touches[0].clientY; el.style.transition = "none"; }, { passive: true });
   head.addEventListener("touchmove", (e) => { if (y0 !== null) el.style.transform = `translateY(${Math.max(0, e.touches[0].clientY - y0)}px)`; }, { passive: true });
   head.addEventListener("touchend", (e) => { if (y0 === null) return; const dy = e.changedTouches[0].clientY - y0; y0 = null; el.style.transition = ""; if (dy > 70) hide(); else el.style.transform = ""; });
-  let lay = innerWidth; addEventListener("resize", () => { if (innerWidth === lay && open !== "vaqt" && open !== "takror") return; lay = innerWidth; if (open) render(); });
+  let lay = innerWidth; addEventListener("resize", () => { if (innerWidth === lay && open === "forma") return; lay = innerWidth; if (open) render(); });
 
   const tile = (e, label, fn) => { if (!e) return; e.classList.add("tapq"); e.setAttribute("role", "button"); e.tabIndex = 0; e.setAttribute("aria-label", label); if (e.matches(".stat")) e.insertAdjacentHTML("beforeend", `<i class="sgo" aria-hidden="true">${sv('<path d="M9 5.5l6.5 6.5L9 18.5"/>', 2.8)}</i>`); e.addEventListener("click", fn); e.addEventListener("keydown", (x) => { if (x.key === "Enter" || x.key === " ") { x.preventDefault(); fn(); } }); };
   const start = (m, t) => () => { tab = t; sel = null; su = null; full = false; show(m); };
