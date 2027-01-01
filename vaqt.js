@@ -127,7 +127,7 @@
   const today = (c) => plan().t.filter((t) => on(t, new Date())).map((t) => [t, prog(t, c)]);
 
   // Sarlavhadagi halqa
-  const svgRing = (z, w, p, t, fs, tr, cl) => `<svg viewBox="0 0 ${z} ${z}" aria-hidden="true"><circle cx="${z / 2}" cy="${z / 2}" r="${(z - w) / 2}" fill="none" stroke="${tr}" stroke-width="${w}"/>${p > 0 ? `<circle cx="${z / 2}" cy="${z / 2}" r="${(z - w) / 2}" fill="none" stroke="${cl}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${p * Math.PI * (z - w)} 999" transform="rotate(-90 ${z / 2} ${z / 2})"/>` : ""}${t ? `<text x="${z / 2}" y="${z / 2 + fs * 0.36}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="currentColor">${t}</text>` : ""}</svg>`;
+  const svgRing = (z, w, p, t, fs, tr, cl) => `<svg viewBox="0 0 ${z} ${z}" aria-hidden="true"><circle cx="${z / 2}" cy="${z / 2}" r="${(z - w) / 2}" fill="none" stroke="${tr}" stroke-width="${w}"/>${p > 0 ? `<circle cx="${z / 2}" cy="${z / 2}" r="${(z - w) / 2}" fill="none" stroke="${cl}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${p * Math.PI * (z - w)} 999" transform="rotate(-90 ${z / 2} ${z / 2})"/>` : ""}${t === "+" ? `<path d="M${z / 2} ${z / 2 - 5.5}v11M${z / 2 - 5.5} ${z / 2}h11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>` : t ? `<text x="${z / 2}" y="${z / 2 + fs * 0.35}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="currentColor">${t}</text>` : ""}</svg>`;
   let rs = "";
   function ring() {
     const b = $("rejaBtn"); if (!b) return; const any = plan().t.length, L = any ? today(ctx()) : [], d = L.filter((x) => x[1].d).length, t = any ? (L.length ? `${d}/${L.length}` : "0") : "+";
