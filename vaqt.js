@@ -168,7 +168,7 @@
 .vc>div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;height:150px;border-bottom:1px solid var(--border)}
 .vc em{display:block;width:min(24px,64%);border-radius:2px}
 .vc em:first-child{border-radius:5px 5px 2px 2px}
-.vc small{display:inline-block;margin-top:7px;font-size:12px;font-weight:700;color:var(--muted);padding:2px 7px;border-radius:8px;white-space:nowrap}
+.vc small{display:inline-block;line-height:15px;vertical-align:top;margin-top:7px;font-size:12px;font-weight:700;color:var(--muted);padding:2px 7px;border-radius:8px;white-space:nowrap}
 .vc.on small{background:var(--accent);color:var(--on-accent)}
 .vb.oy .vc small{padding:2px 0;font-size:10.5px;margin-left:-8px;margin-right:-8px}
 .vb.oy .vc.on small{padding:2px 5px}
@@ -375,8 +375,10 @@ body.vq-open #vqSheet{visibility:visible;transition-delay:0s;transform:translate
   }
   function vVaqt() {
     const o = get(VK), t = mins(secs(dk(0), o)), s = seg(["Kun", "Hafta", "Oy"], tab, "tab");
-    if (!tab && !big()) return s + donut(t) + rows(t, "cmp");
-    const n = tab === 2 ? 30 : 7, all = Array.from({ length: n }, (_, i) => mins(secs(dk(-i), o))), tot = sum(all.map(sum)), from = o.m && o.m > dk(1 - n) ? `<p class="nt">Yodlash, ovozli o‘qish va zikr vaqti ${fmtD(parse(o.m))}dan hisoblanadi. Undan oldingi kunlarda faqat tinglash bor.</p>` : "";
+    // izoh uchala oynada birga chiqadi va birga yo'qoladi (30 kundan keyin) — oynadan oynaga o'tganda qatorlar sakramasin
+    const from = o.m && o.m > dk(-29) ? `<p class="nt">Yodlash, ovozli o‘qish va zikr vaqti ${fmtD(parse(o.m))}dan hisoblanadi. Undan oldingi kunlarda faqat tinglash bor.</p>` : "";
+    if (!tab && !big()) return s + donut(t) + rows(t, "cmp") + from;
+    const n = tab === 2 ? 30 : 7, all = Array.from({ length: n }, (_, i) => mins(secs(dk(-i), o))), tot = sum(all.map(sum));
     if (!tab) return s + `<div class="vg"><div>${donut(t)}</div><div>${rows(t)}</div></div><div class="vsub"><span>Oxirgi 7 kun</span><strong>${f(tot)}</strong></div>` + bars(7, o) + from;
     const k = sel || dk(0), d = parse(k), m = mins(secs(k, o));
     return s + `<div class="vh"><strong>${f(tot)}</strong><small>oxirgi ${n} kunda · kuniga o‘rtacha ${f(Math.round(tot / n))}</small></div>` + bars(n, o) + `<div class="vsub"><span>${k === dk(0) ? "Bugun" : k === dk(-1) ? "Kecha" : `${fmtD(d)}, ${WL[wdi(d)]}`}</span><strong>${f(sum(m))}</strong></div>` + rows(m, big() ? "" : "cmp") + from;
