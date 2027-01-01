@@ -1,4 +1,4 @@
-/* O‘qi — «Vaqt hisobi», «Takrorlash» va «Kunlik reja» oynalari hamda ularning hisoblagichlari.
+/* O‘qi — «Mashg‘ulot vaqti», «Takrorlash» va «Kunlik reja» oynalari hamda ularning hisoblagichlari.
    Hammasi faqat shu telefonda saqlanadi:
      oqi_vaqt   = { m: boshlangan kun, d: { kun: [tinglash, yodlash, ovozli, zikr] } }  — soniyada (zikr vaqtini namoz.html yozadi)
      oqi_takror = { f: boshlangan kun, d: { kun: { sura: { oyat: [eshitildi, yoddan, ovozli] } } }, m: { kun: ["sura:oyat"] } }  — m: shu kuni «Yodladim» belgilanganlar
@@ -336,11 +336,11 @@ body.vq-open #vqSheet{visibility:visible;transition-delay:0s;transform:translate
   const leave = () => { if (open === "forma" && plan().t.length) show("reja"); else hide(); };
   const seg = (a, i, k) => `<div class="vseg" role="tablist">${a.map((x, j) => `<button type="button" role="tab" aria-selected="${j === i}" class="${j === i ? "on" : ""}" data-${k}="${j}">${x}</button>`).join("")}</div>`;
   const per = () => [1, 7, 30][tab];
-  function render() { const y = body.scrollTop; $("vqTitle").textContent = { vaqt: "Vaqt hisobi", takror: "Takrorlash", reja: "Kunlik reja", forma: F && F.id ? "Vazifani o‘zgartirish" : "Yangi vazifa" }[open]; body.innerHTML = { vaqt: vVaqt, takror: vTakror, reja: vReja, forma: vForma }[open]();
+  function render() { const y = body.scrollTop; $("vqTitle").textContent = { vaqt: "Mashg‘ulot vaqti", takror: "Takrorlash", reja: "Kunlik reja", forma: F && F.id ? "Vazifani o‘zgartirish" : "Yangi vazifa" }[open]; body.innerHTML = { vaqt: vVaqt, takror: vTakror, reja: vReja, forma: vForma }[open]();
     const eb = $("vqEdit"); if (!plan().t.length) ed = false; el.classList.toggle("ed", ed && open === "reja"); eb.hidden = open !== "reja" || !body.querySelector("[data-go],[data-ed]"); eb.textContent = ed ? "Tayyor" : "Tahrirlash"; eb.setAttribute("aria-pressed", ed); body.scrollTop = y; }
   function live() { const a = D.activeElement; if (a && el.contains(a) && a.matches("input,select")) return; flush(); render(); }
 
-  // ---------- Vaqt hisobi ----------
+  // ---------- Mashg‘ulot vaqti ----------
   const rows = (m, c) => `<div class="${c || ""}">${m.map((x, i) => `<div class="vr">${ic(i)}<span>${N[i]}<small>${NS[i]}</small></span><strong>${f(x)}</strong></div>`).join("")}</div>`;
   function donut(m) {
     const R = 70, L = 2 * Math.PI * R, t = sum(m), k = m.filter(Boolean).length, g = k > 1 ? 3 : 0; let a = 0;
@@ -491,7 +491,7 @@ body.vq-open #vqSheet{visibility:visible;transition-delay:0s;transform:translate
 
   const tile = (e, label, fn) => { if (!e) return; e.classList.add("tapq"); e.setAttribute("role", "button"); e.tabIndex = 0; e.setAttribute("aria-label", label); e.addEventListener("click", fn); e.addEventListener("keydown", (x) => { if (x.key === "Enter" || x.key === " ") { x.preventDefault(); fn(); } }); };
   const start = (m, t) => () => { tab = t; sel = null; su = null; full = false; show(m); };
-  tile($("goalRing").closest(".stat"), "Vaqt hisobi: bugungi vaqt", start("vaqt", 0)); tile($("weekChart"), "Vaqt hisobi: haftalik vaqt", start("vaqt", 1)); tile($("dueNum").closest(".stat"), "Takrorlash hisobi", start("takror", 0));
+  tile($("goalRing").closest(".stat"), "Mashg‘ulot vaqti: bugungi vaqt", start("vaqt", 0)); tile($("weekChart"), "Mashg‘ulot vaqti: haftalik vaqt", start("vaqt", 1)); tile($("dueNum").closest(".stat"), "Takrorlash hisobi", start("takror", 0));
   $("rejaBtn").addEventListener("click", () => { rt = 0; if (plan().t.length) show("reja"); else form(); });
   ring();
 })();

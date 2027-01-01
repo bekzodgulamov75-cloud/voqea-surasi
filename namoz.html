@@ -2059,7 +2059,7 @@
     // to'plamlarda to'xtagan joy: ts.prog = { setId: { step, count } } — chiqib qayta kirganda shu yerdan davom etadi
     if (!ts.prog || typeof ts.prog !== "object") ts.prog = {};
     const hKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    // Zikr vaqti («Vaqt hisobi» oynasi, vaqt.js): ikki bosish orasi 10 soniyagacha bo'lsa qo'shiladi; to'xtab qolinsa — qo'shilmaydi
+    // Zikr vaqti («Mashg‘ulot vaqti» oynasi, vaqt.js): ikki bosish orasi 10 soniyagacha bo'lsa qo'shiladi; to'xtab qolinsa — qo'shilmaydi
     let zPrev = 0, zSec = {}, zTimer = 0;
     function zikrTime() {
       const now = Date.now(), gap = (now - zPrev) / 1000, k = hKey();
