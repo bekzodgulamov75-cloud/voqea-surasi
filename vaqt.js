@@ -181,6 +181,17 @@
 .vsub strong{font-weight:800}
 .vg{display:grid;grid-template-columns:250px 1fr;gap:26px;align-items:center}
 .vg .vd{width:220px}
+.vw{--x:0px;display:flex;flex-direction:column}
+.vw .rs{flex:1 0 auto;display:flex;flex-direction:column}
+.vw .vr{flex:1 0 auto}
+.vw>.vh{margin:0}
+.vw>.vb{margin-bottom:0}
+.vw>.vb:last-child{margin-bottom:8px}
+.vw>.vd{margin:auto;width:calc(188px + min(var(--x)*.6,76px))}
+.vw>.vd+.rs{flex:none;margin-top:10px}
+.vw>.vg{flex:1 0 auto;grid-template-columns:270px 1fr;align-items:stretch}
+.vw>.vg>div{display:flex;flex-direction:column;justify-content:center}
+.vw>.vg .vd{width:calc(220px + min(var(--x),44px))}
 .nt{margin:10px 0 0;font-size:12.5px;line-height:1.45;color:var(--muted);font-weight:550}
 .vl{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 6px;font-size:13px;font-weight:600;color:var(--text-2)}
 .vl span{display:flex;align-items:center;gap:6px}
@@ -338,12 +349,19 @@ body.vq-open #vqSheet{visibility:visible;transition-delay:0s;transform:translate
   const leave = () => { if (open === "forma" && plan().t.length) show("reja"); else hide(); };
   const seg = (a, i, k) => `<div class="vseg" role="tablist">${a.map((x, j) => `<button type="button" role="tab" aria-selected="${j === i}" class="${j === i ? "on" : ""}" data-${k}="${j}">${x}</button>`).join("")}</div>`;
   const per = () => [1, 7, 30][tab];
-  function render() { const y = body.scrollTop; $("vqTitle").textContent = { vaqt: "Mashg‘ulot vaqti", takror: "Takrorlash", reja: "Kunlik reja", forma: F && F.id ? "Vazifani o‘zgartirish" : "Yangi vazifa" }[open]; body.innerHTML = { vaqt: vVaqt, takror: vTakror, reja: vReja, forma: vForma }[open]();
+  // «Kun», «Hafta», «Oy» bir xil balandlikda tursin: uchalasi o'lchanadi, eng balandi olinadi (ekranga sig'adigan chegarada); ortgan joyni halqa va qatorlar egallaydi
+  function same() {
+    const t0 = tab, put = (t) => { tab = t; body.innerHTML = `<div class="vw">${vVaqt()}</div>`; return body.getBoundingClientRect().height; };
+    const hs = [0, 1, 2].map(put), h = Math.max(...hs); put(t0);
+    const w = body.firstElementChild, c = getComputedStyle(body), x = h - hs[t0];
+    if (x > 0) { w.style.setProperty("--x", x + "px"); w.style.minHeight = h - parseFloat(c.paddingTop) - parseFloat(c.paddingBottom) + "px"; }
+  }
+  function render() { const y = body.scrollTop; $("vqTitle").textContent = { vaqt: "Mashg‘ulot vaqti", takror: "Takrorlash", reja: "Kunlik reja", forma: F && F.id ? "Vazifani o‘zgartirish" : "Yangi vazifa" }[open]; if (open === "vaqt") same(); else body.innerHTML = { takror: vTakror, reja: vReja, forma: vForma }[open]();
     const eb = $("vqEdit"); if (!plan().t.length) ed = false; el.classList.toggle("ed", ed && open === "reja"); eb.hidden = open !== "reja" || !body.querySelector("[data-go],[data-ed]"); eb.textContent = ed ? "Tayyor" : "Tahrirlash"; eb.setAttribute("aria-pressed", ed); body.scrollTop = y; }
   function live() { const a = D.activeElement; if (a && el.contains(a) && a.matches("input,select")) return; flush(); render(); }
 
   // ---------- Mashg‘ulot vaqti ----------
-  const rows = (m, c) => `<div class="${c || ""}">${m.map((x, i) => `<div class="vr">${ic(i)}<span>${N[i]}<small>${NS[i]}</small></span><strong>${f(x)}</strong></div>`).join("")}</div>`;
+  const rows = (m, c) => `<div class="rs ${c || ""}">${m.map((x, i) => `<div class="vr">${ic(i)}<span>${N[i]}<small>${NS[i]}</small></span><strong>${f(x)}</strong></div>`).join("")}</div>`;
   function donut(m) {
     const R = 70, L = 2 * Math.PI * R, t = sum(m), k = m.filter(Boolean).length, g = k > 1 ? 3 : 0; let a = 0;
     const s = t ? m.map((x, i) => { const l = x / t * L, r = x ? `<circle cx="90" cy="90" r="${R}" fill="none" stroke="var(--c${i})" stroke-width="20" stroke-dasharray="${Math.max(1.5, l - g)} ${L}" stroke-dashoffset="${-a}" transform="rotate(-90 90 90)"/>` : ""; a += l; return r; }).join("") : `<circle cx="90" cy="90" r="${R}" fill="none" stroke="var(--border)" stroke-width="20"/>`;
@@ -357,9 +375,9 @@ body.vq-open #vqSheet{visibility:visible;transition-delay:0s;transform:translate
   }
   function vVaqt() {
     const o = get(VK), t = mins(secs(dk(0), o)), s = seg(["Kun", "Hafta", "Oy"], tab, "tab");
-    if (!tab && !big()) return s + donut(t) + rows(t);
+    if (!tab && !big()) return s + donut(t) + rows(t, "cmp");
     const n = tab === 2 ? 30 : 7, all = Array.from({ length: n }, (_, i) => mins(secs(dk(-i), o))), tot = sum(all.map(sum)), from = o.m && o.m > dk(1 - n) ? `<p class="nt">Yodlash, ovozli o‘qish va zikr vaqti ${fmtD(parse(o.m))}dan hisoblanadi. Undan oldingi kunlarda faqat tinglash bor.</p>` : "";
-    if (!tab) return s + `<div class="vg"><div>${donut(t)}</div><div>${rows(t)}</div></div><div class="vsub" style="margin-bottom:4px"><span>Oxirgi 7 kun</span><strong>${f(tot)}</strong></div>` + bars(7, o) + from;
+    if (!tab) return s + `<div class="vg"><div>${donut(t)}</div><div>${rows(t)}</div></div><div class="vsub"><span>Oxirgi 7 kun</span><strong>${f(tot)}</strong></div>` + bars(7, o) + from;
     const k = sel || dk(0), d = parse(k), m = mins(secs(k, o));
     return s + `<div class="vh"><strong>${f(tot)}</strong><small>oxirgi ${n} kunda · kuniga o‘rtacha ${f(Math.round(tot / n))}</small></div>` + bars(n, o) + `<div class="vsub"><span>${k === dk(0) ? "Bugun" : k === dk(-1) ? "Kecha" : `${fmtD(d)}, ${WL[wdi(d)]}`}</span><strong>${f(sum(m))}</strong></div>` + rows(m, big() ? "" : "cmp") + from;
   }
@@ -489,7 +507,7 @@ body.vq-open #vqSheet{visibility:visible;transition-delay:0s;transform:translate
   let y0 = null; head.addEventListener("touchstart", (e) => { y0 = e.touches[0].clientY; el.style.transition = "none"; }, { passive: true });
   head.addEventListener("touchmove", (e) => { if (y0 !== null) el.style.transform = `translateY(${Math.max(0, e.touches[0].clientY - y0)}px)`; }, { passive: true });
   head.addEventListener("touchend", (e) => { if (y0 === null) return; const dy = e.changedTouches[0].clientY - y0; y0 = null; el.style.transition = ""; if (dy > 70) hide(); else el.style.transform = ""; });
-  let lay = innerWidth; addEventListener("resize", () => { if (innerWidth === lay) return; lay = innerWidth; if (open) render(); });
+  let lay = innerWidth; addEventListener("resize", () => { if (innerWidth === lay && open !== "vaqt") return; lay = innerWidth; if (open) render(); });
 
   const tile = (e, label, fn) => { if (!e) return; e.classList.add("tapq"); e.setAttribute("role", "button"); e.tabIndex = 0; e.setAttribute("aria-label", label); if (e.matches(".stat")) e.insertAdjacentHTML("beforeend", `<i class="sgo" aria-hidden="true">${sv('<path d="M9 5.5l6.5 6.5L9 18.5"/>', 2.8)}</i>`); e.addEventListener("click", fn); e.addEventListener("keydown", (x) => { if (x.key === "Enter" || x.key === " ") { x.preventDefault(); fn(); } }); };
   const start = (m, t) => () => { tab = t; sel = null; su = null; full = false; show(m); };
