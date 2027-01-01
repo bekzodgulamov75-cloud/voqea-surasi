@@ -259,7 +259,7 @@
     if (s.state !== "listen") return;
     if (m.t === "level") { lead.ev(m, performance.now() / 1000);
       const v = Math.max(0, Math.min(1, (m.db + 58) / 40)); lv.push(v); if (lv.length > 9) lv.shift(); const b = panel.querySelector(".ov-big"); if (b) b.style.setProperty("--lv", v.toFixed(2)); panel.querySelectorAll(".ov-wv i").forEach((e, i) => { e.style.height = 5 + (lv[i] || 0) * 28 + "px"; });
-      if (window.oqiV && (m.on || Date.now() - s.quiet < 8000)) oqiV.voice(); // «Vaqtim»: o‘qilayotgan vaqt (uzoq jimlik qo‘shilmaydi)
+      if (window.oqiV && (m.on || Date.now() - s.quiet < 8000)) oqiV.voice(); // «Vaqt hisobi»: o‘qilayotgan vaqt (uzoq jimlik qo‘shilmaydi)
       if (m.on) s.quiet = Date.now(); else if (Date.now() - s.quiet > 9000 && !s.msg) { s.msg = "Eshitilmayapti — mikrofonga yaqinroq o‘qing"; status(); } return;
     }
     if (m.t === "word") return follow(m);

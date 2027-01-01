@@ -1,4 +1,4 @@
-/* O‘qi — «Vaqtim», «Takrorlash» va «Kunlik reja» oynalari hamda ularning hisoblagichlari.
+/* O‘qi — «Vaqt hisobi», «Takrorlash» va «Kunlik reja» oynalari hamda ularning hisoblagichlari.
    Hammasi faqat shu telefonda saqlanadi:
      oqi_vaqt   = { m: boshlangan kun, d: { kun: [tinglash, yodlash, ovozli, zikr] } }  — soniyada (zikr vaqtini namoz.html yozadi)
      oqi_takror = { f: boshlangan kun, d: { kun: { sura: { oyat: [eshitildi, yoddan, ovozli] } } }, m: { kun: ["sura:oyat"] } }  — m: shu kuni «Yodladim» belgilanganlar
@@ -312,27 +312,35 @@
 body.vq-open #vqSheet{visibility:visible;transition-delay:0s;transform:translateY(0)}body.vq-open .sheet-backdrop{opacity:1;pointer-events:auto}body.vq-open{overflow:hidden}
 @media(min-width:960px){#vqSheet{max-width:860px}#vqSheet.reja{max-width:1040px}}
 @media(max-width:380px){#vqSheet .mr{grid-template-columns:minmax(0,1fr) repeat(7,24px);gap:3px}#vqSheet .mr>button{height:32px}#vqSheet .mr>span{gap:6px}#vqSheet .mr em{font-size:12.5px}}
+#vqEdit{margin-left:auto;margin-right:10px;height:34px;padding:0 14px;border:0;border-radius:17px;background:var(--card-2);color:var(--accent);font:inherit;font-size:14px;font-weight:750;cursor:pointer}#vqEdit[hidden]{display:none}#vqSheet.ed #vqEdit{background:var(--accent);color:var(--on-accent)}
+#vqSheet .mn{position:relative;display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:#d9503f;color:#fff;cursor:pointer}#vqSheet .mn::after{content:"";position:absolute;inset:-9px}#vqSheet .mn svg{width:15px;height:15px}#vqSheet .mn:active{transform:scale(.92)}
+#vqSheet .qc .mn{position:absolute;top:-8px;right:-6px;box-shadow:0 0 0 3px #fbf9f4}:root[data-theme="dark"] #vqSheet .qc .mn{box-shadow:0 0 0 3px #121b18}#vqSheet.ed .qc>div{position:relative}#vqSheet.ed .qc u>:last-child{visibility:hidden}#vqSheet.ed .tp .qc{padding-top:10px}
+#vqSheet.ed .mr:not(.mh):not(.mf){grid-template-columns:24px minmax(0,1fr) repeat(7,24px);gap:3px}#vqSheet.ed .mr.mh,#vqSheet.ed .mr.mf{grid-template-columns:minmax(0,1fr) repeat(7,24px);gap:3px}#vqSheet.ed .mr>.mn{width:24px;height:24px;border:0;border-radius:50%;background:#d9503f}#vqSheet.ed .mr>.mn::after{inset:-14px -5px}#vqSheet.ed .mr>span{padding-left:3px}#vqSheet.ed .mr.mh>span,#vqSheet.ed .mr.mf>span{padding-left:0}
+#vqSheet.ed .wide .mr:not(.mh):not(.mf){grid-template-columns:28px minmax(0,1fr) repeat(7,58px);gap:6px}#vqSheet.ed .wide .mr.mh,#vqSheet.ed .wide .mr.mf{grid-template-columns:minmax(0,1fr) repeat(7,58px);gap:6px}#vqSheet.ed .sd .mr:not(.mh):not(.mf){grid-template-columns:24px minmax(0,1fr) repeat(7,34px);gap:4px}#vqSheet.ed .sd .mr.mh,#vqSheet.ed .sd .mr.mf{grid-template-columns:minmax(0,1fr) repeat(7,34px);gap:4px}
+@media(max-width:380px){#vqSheet.ed .mr .vi{display:none}}
+.vq-un{position:fixed;z-index:400;left:16px;right:16px;bottom:calc(18px + env(safe-area-inset-bottom,0px));max-width:430px;margin:0 auto;display:flex;align-items:center;gap:10px;min-height:54px;padding:6px 8px 6px 18px;box-sizing:border-box;border-radius:17px;background:#22302b;border:1px solid rgba(255,255,255,.14);box-shadow:0 14px 34px rgba(0,0,0,.4);color:#e9efec;font-size:15px;font-weight:700;animation:vqun .22s ease}.vq-un span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vq-un button{flex:none;height:40px;padding:0 14px;border:0;border-radius:12px;background:rgba(92,202,165,.18);color:#6fd8b5;font:inherit;cursor:pointer}@keyframes vqun{from{opacity:0;transform:translateY(14px)}}
 .stat.tapq,#weekChart.tapq{cursor:pointer;-webkit-tap-highlight-color:transparent}.stat.tapq:active,#weekChart.tapq:active{opacity:.7}.stat.tapq:focus-visible,#weekChart.tapq:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #rejaBtn{padding:0}#rejaBtn svg{width:32px;height:32px}`;
   const st = D.createElement("style"); st.textContent = CSS; D.head.appendChild(st);
   const el = D.createElement("div"); el.className = "sheet"; el.id = "vqSheet"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-labelledby", "vqTitle");
-  el.innerHTML = `<div class="sheet-head"><div class="sheet-handle"></div><div class="sheet-title-row"><span class="sheet-title" id="vqTitle"></span><button class="sheet-close" type="button" aria-label="Yopish">${sv('<path d="M6 6l12 12M18 6L6 18"/>', 2.4)}</button></div></div><div class="sheet-body"></div>`;
+  el.innerHTML = `<div class="sheet-head"><div class="sheet-handle"></div><div class="sheet-title-row"><span class="sheet-title" id="vqTitle"></span><button id="vqEdit" type="button" hidden></button><button class="sheet-close" type="button" aria-label="Yopish">${sv('<path d="M6 6l12 12M18 6L6 18"/>', 2.4)}</button></div></div><div class="sheet-body"></div>`;
   D.body.appendChild(el); const body = el.querySelector(".sheet-body"), head = el.querySelector(".sheet-head");
 
-  let open = null, tab = 0, sel = null, su = null, full = false, rt = 0, F = null, back = null;
+  let open = null, tab = 0, sel = null, su = null, full = false, rt = 0, F = null, back = null, ed = false; // ed — reja tahrirlanmoqda (qizil belgilar ko‘rinadi)
   const big = () => innerWidth >= 700, side = () => innerWidth >= 960;
   function show(m) {
     flush(); if (B.classList.contains("sheet-open") && typeof closeSheet === "function") closeSheet(); back = B.classList.contains("vq-open") ? back : D.activeElement;
     open = m; el.style.transform = ""; el.classList.toggle("reja", m === "reja" || m === "forma"); render(); B.classList.add("vq-open"); body.scrollTop = 0;
   }
-  function hide() { if (!open) return; open = null; F = null; el.style.transform = ""; B.classList.remove("vq-open"); if (D.activeElement && el.contains(D.activeElement)) D.activeElement.blur(); if (back && back.focus && back !== B) back.focus({ preventScroll: true }); back = null; }
+  function hide() { if (!open) return; open = null; F = null; ed = false; el.style.transform = ""; B.classList.remove("vq-open"); if (D.activeElement && el.contains(D.activeElement)) D.activeElement.blur(); if (back && back.focus && back !== B) back.focus({ preventScroll: true }); back = null; }
   const leave = () => { if (open === "forma" && plan().t.length) show("reja"); else hide(); };
   const seg = (a, i, k) => `<div class="vseg" role="tablist">${a.map((x, j) => `<button type="button" role="tab" aria-selected="${j === i}" class="${j === i ? "on" : ""}" data-${k}="${j}">${x}</button>`).join("")}</div>`;
   const per = () => [1, 7, 30][tab];
-  function render() { const y = body.scrollTop; $("vqTitle").textContent = { vaqt: "Vaqtim", takror: "Takrorlash", reja: "Kunlik reja", forma: F && F.id ? "Vazifani o‘zgartirish" : "Yangi vazifa" }[open]; body.innerHTML = { vaqt: vVaqt, takror: vTakror, reja: vReja, forma: vForma }[open](); body.scrollTop = y; }
+  function render() { const y = body.scrollTop; $("vqTitle").textContent = { vaqt: "Vaqt hisobi", takror: "Takrorlash", reja: "Kunlik reja", forma: F && F.id ? "Vazifani o‘zgartirish" : "Yangi vazifa" }[open]; body.innerHTML = { vaqt: vVaqt, takror: vTakror, reja: vReja, forma: vForma }[open]();
+    const eb = $("vqEdit"); if (!plan().t.length) ed = false; el.classList.toggle("ed", ed && open === "reja"); eb.hidden = open !== "reja" || !body.querySelector("[data-go],[data-ed]"); eb.textContent = ed ? "Tayyor" : "Tahrirlash"; eb.setAttribute("aria-pressed", ed); body.scrollTop = y; }
   function live() { const a = D.activeElement; if (a && el.contains(a) && a.matches("input,select")) return; flush(); render(); }
 
-  // ---------- Vaqtim ----------
+  // ---------- Vaqt hisobi ----------
   const rows = (m, c) => `<div class="${c || ""}">${m.map((x, i) => `<div class="vr">${ic(i)}<span>${N[i]}<small>${NS[i]}</small></span><strong>${f(x)}</strong></div>`).join("")}</div>`;
   function donut(m) {
     const R = 70, L = 2 * Math.PI * R, t = sum(m), k = m.filter(Boolean).length, g = k > 1 ? 3 : 0; let a = 0;
@@ -375,15 +383,16 @@ body.vq-open #vqSheet{visibility:visible;transition-delay:0s;transform:translate
 
   // ---------- Kunlik reja ----------
   const ring2 = (z, d, n) => `<div class="vd" style="width:${z}px;margin:0 auto"><svg viewBox="0 0 180 180" aria-hidden="true"><circle cx="90" cy="90" r="74" fill="none" stroke="var(--card-2)" stroke-width="17"/>${d ? `<circle cx="90" cy="90" r="74" fill="none" stroke="var(--accent)" stroke-width="17" stroke-linecap="round" stroke-dasharray="${d / n * 464.96} 999" transform="rotate(-90 90 90)"/>` : ""}</svg><div><strong style="font-size:${z / 5}px">${d} / ${n}</strong><small>${d === n ? "hammasi bajarildi" : `${n - d} tasi qoldi`}</small></div></div>`;
-  const cards = (L, c) => `<div class="qc" style="grid-template-columns:repeat(${c},minmax(0,1fr))">${L.map(([t, p]) => `<div role="button" tabindex="0" data-go="${t.id}"><u>${tic(t.k)}${p.d ? ok : `<small>${p.x}</small>`}</u><b>${esc(title(t))}</b><small>${t.k === "r" ? (p.d && p.x === "0/0" ? "bugun yo‘q" : p.x.split("/")[1] + " ta oyat") : KN[t.k]}</small><p><em style="width:${p.p * 100}%;background:var(--c${CI[t.k]})"></em></p></div>`).join("")}</div>`;
+  const rm = (t) => ed ? `<button class="mn" type="button" data-rm="${t.id}" aria-label="${esc(title(t))} — o‘chirish">${sv('<path d="M5 12h14"/>', 3.4)}</button>` : "";
+  const cards = (L, c) => `<div class="qc" style="grid-template-columns:repeat(${c},minmax(0,1fr))">${L.map(([t, p]) => `<div role="button" tabindex="0" data-${ed ? "ed" : "go"}="${t.id}">${rm(t)}<u>${tic(t.k)}${p.d ? ok : `<small>${p.x}</small>`}</u><b>${esc(title(t))}</b><small>${t.k === "r" ? (p.d && p.x === "0/0" ? "bugun yo‘q" : p.x.split("/")[1] + " ta oyat") : KN[t.k]}</small><p><em style="width:${p.p * 100}%;background:var(--c${CI[t.k]})"></em></p></div>`).join("")}</div>`;
   function table() {
     const mo = day(-wdi(new Date())), ds = WD.map((_, i) => { const d = new Date(mo); d.setDate(d.getDate() + i); return d; }), tw = wdi(new Date()), L = plan().t.filter((t) => !t.o || !t.o.length || t.o.some((x) => x >= key(mo)));
-    return `<div class="mx"><div class="mr mh"><span></span>${WD.map((d, i) => `<b class="${i === tw ? "on" : ""}">${d}</b>`).join("")}</div>${L.map((t) => { const nx = t.o && t.o.length && t.o.every((x) => x > key(ds[6])) ? ` · ${fmtD(parse(t.o[0]))}` : ""; return `<div class="mr"><span role="button" tabindex="0" data-ed="${t.id}" aria-label="${esc(title(t))} — o‘zgartirish">${tic(t.k)}<em>${esc(title(t))}<small>${brief(t)}${nx}</small></em></span>${ds.map((d, i) => `<button type="button" class="${on(t, d) ? "y" : ""}" style="--c:var(--c${CI[t.k]})" data-tg="${t.id}" data-i="${i}" aria-pressed="${on(t, d)}" aria-label="${WL[i]}"></button>`).join("")}</div>`; }).join("")}<div class="mr mf"><span>Jami vazifa</span>${ds.map((d) => `<b>${L.filter((t) => on(t, d)).length}</b>`).join("")}</div></div>`;
+    return `<div class="mx"><div class="mr mh"><span></span>${WD.map((d, i) => `<b class="${i === tw ? "on" : ""}">${d}</b>`).join("")}</div>${L.map((t) => { const nx = t.o && t.o.length && t.o.every((x) => x > key(ds[6])) ? ` · ${fmtD(parse(t.o[0]))}` : ""; return `<div class="mr">${rm(t)}<span role="button" tabindex="0" data-ed="${t.id}" aria-label="${esc(title(t))} — o‘zgartirish">${tic(t.k)}<em>${esc(title(t))}<small>${brief(t)}${nx}</small></em></span>${ds.map((d, i) => `<button type="button" class="${on(t, d) ? "y" : ""}" style="--c:var(--c${CI[t.k]})" data-tg="${t.id}" data-i="${i}" aria-pressed="${on(t, d)}" aria-label="${WL[i]}"></button>`).join("")}</div>`; }).join("")}<div class="mr mf"><span>Jami vazifa</span>${ds.map((d) => `<b>${L.filter((t) => on(t, d)).length}</b>`).join("")}</div></div>`;
   }
-  const addB = (c = "o") => `<button class="pad ${c}" type="button" data-add="1">＋ Vazifa qo‘shish</button>`, hint = "katakni bosing — o‘sha kunga qo‘shiladi; nomini bosing — o‘zgartirish";
+  const addB = (c = "o") => `<button class="pad ${c}" type="button" data-add="1">＋ Vazifa qo‘shish</button>`, hint = "katakni bosing — o‘sha kunga qo‘shiladi; nomini bosing — o‘zgartirish", edTip = "qizil belgi — o‘chirish; nomini bosing — o‘zgartirish";
   function vReja() {
-    const L = today(ctx()), d = L.filter((x) => x[1].d).length, any = plan().t.length, none = `<div class="em"><b>${any ? "Bugunga vazifa yo‘q" : "Hali reja tuzilmagan"}</b>${any ? "Hafta rejasida bugungi katakni bosing yoki yangi vazifa qo‘shing." : "Har kun yoki hafta kunlari uchun vazifa qo‘shing — bajarilgani o‘zi belgilanadi."}</div>`, tip = `<p class="nt" style="text-align:center">vazifani bosing — darrov boshlanadi</p>`;
-    const ht = `<div class="ht c"><b>Hafta rejasi</b><small>${hint}</small></div>`;
+    const L = today(ctx()), d = L.filter((x) => x[1].d).length, any = plan().t.length, none = `<div class="em"><b>${any ? "Bugunga vazifa yo‘q" : "Hali reja tuzilmagan"}</b>${any ? "Hafta rejasida bugungi katakni bosing yoki yangi vazifa qo‘shing." : "Har kun yoki hafta kunlari uchun vazifa qo‘shing — bajarilgani o‘zi belgilanadi."}</div>`, tip = `<p class="nt" style="text-align:center">${ed ? "qizil belgi — o‘chirish; vazifani bosing — o‘zgartirish" : "vazifani bosing — darrov boshlanadi"}</p>`;
+    const ht = `<div class="ht c"><b>Hafta rejasi</b><small>${ed ? edTip : hint}</small></div>`;
     if (!any) return none + addB("");
     if (side()) return `<div class="rw sd"><div>${L.length ? ring2(L.length > 6 ? 150 : L.length > 4 ? 220 : 240, d, L.length) + cards(L, 2) : none}</div><div class="pn">${ht}${table()}${addB()}</div></div>`;
     if (big()) return (L.length ? `<div class="tp">${ring2(200, d, L.length)}${cards(L, L.length < 3 ? 2 : 3)}</div>` : none) + `<div class="pn wide">${ht}${table()}${addB()}</div>`;
@@ -394,10 +403,10 @@ body.vq-open #vqSheet{visibility:visible;transition-delay:0s;transform:translate
   const KS = [["t", "Tinglash"], ["y", "Yodlash"], ["o", "Ovozli o‘qish"], ["z", "Zikr"], ["r", "Takrorlash"], ["x", "O‘zim yozaman"]], N0 = { t: 3, y: 2, o: 1, z: 33, r: 1, x: 1 }, ZS = [1, 3, 7, 10, 11, 33, 50, 66, 99, 100, 200, 300, 500, 1000];
   function form(t) { // t — o‘zgartirilayotgan vazifa
     let a = 1, b = Math.min(10, TOTAL_VERSES); F = t ? { a: 1, b: 1, su: SURAH, z: "b0", x: "", ...t, n: t.n || N0[t.k], when: t.o ? 2 : t.w.length === 7 ? 0 : 1, w: t.w ? t.w.slice() : [], o1: t.o && t.o[t.o.length - 1] >= dk(0) ? t.o[t.o.length - 1] : dk(0) } : { k: "t", su: SURAH, a, b, n: 3, z: "b0", x: "", when: 0, w: [wdi(new Date())], o1: dk(0) };
-    show("forma");
+    unOff(); show("forma");
   }
   const whenTx = () => F.when === 0 ? "har kuni" : F.when === 1 ? F.w.slice().sort().map((i) => WL[i]).join(", ") || "kun tanlanmagan" : `${fmtD(parse(F.o1))}, ${WL[wdi(parse(F.o1))]}`;
-  const sayTx = () => F.k === "t" ? `${place(F)} tinglash, ${F.n} marta` : F.k === "o" ? `${place(F)} ovozli o‘qish, ${F.n} marta` : F.k === "y" ? `${SN(F.su)} surasidan yangi ${F.n} ta oyat yodlash` : F.k === "z" ? `${zName(F.z)}, ${F.n} marta` : F.k === "r" ? "Bugungi takrorlash" : F.x.trim() || "Vazifa nomi yozilmagan";
+  const say = (F) => F.k === "t" ? `${place(F)} tinglash, ${F.n} marta` : F.k === "o" ? `${place(F)} ovozli o‘qish, ${F.n} marta` : F.k === "y" ? `${SN(F.su)} surasidan yangi ${F.n} ta oyat yodlash` : F.k === "z" ? `${zName(F.z)}, ${F.n} marta` : F.k === "r" ? "Bugungi takrorlash" : (F.x || "").trim() || "Vazifa nomi yozilmagan", sayTx = () => say(F);
   const good = () => (F.k !== "x" || F.x.trim()) && (F.when !== 1 || F.w.length);
   function vForma() {
     const cvr = sv('<path d="M9 6l6 6-6 6"/>', 2.4), step = (t) => `<div class="fr"><span>${t}</span><div class="stp"><button type="button" data-n="-" aria-label="Kamaytirish">−</button><button class="nm" type="button" data-n="=" aria-label="Sonini yozish">${F.n}</button><button type="button" data-n="+" aria-label="Ko‘paytirish">+</button></div></div>`, num = (k, v, lo) => `<select class="sh" data-s="${k}" aria-label="${k === "a" ? "Qaysi oyatdan" : "Qaysi oyatgacha"}">${Array.from({ length: SL(F.su) - lo + 1 }, (_, i) => `<option${i + lo === v ? " selected" : ""}>${i + lo}</option>`).join("")}</select>`;
@@ -414,6 +423,18 @@ body.vq-open #vqSheet{visibility:visible;transition-delay:0s;transform:translate
     if (!good()) return; const r = plan(), t = { id: F.id || Date.now().toString(36), k: F.k }; if ("toy".includes(F.k)) t.su = F.su; if ("to".includes(F.k)) { t.a = F.a; t.b = F.b; } if ("toyz".includes(F.k)) t.n = F.n; if (F.k === "z") t.z = F.z; if (F.k === "x") t.x = F.x.trim();
     if (F.when === 2) t.o = [F.o1]; else t.w = F.when ? F.w.slice().sort() : [0, 1, 2, 3, 4, 5, 6];
     const i = r.t.findIndex((x) => x.id === t.id); if (i < 0) r.t.push(t); else r.t[i] = t; savePlan(r); rt = on(t, new Date()) ? 0 : 1; show("reja");
+  }
+
+  // ---------- O‘chirish: avval so‘raydi, keyin 6 soniya «Qaytarish» turadi ----------
+  let un = null, unT = 0; const unOff = () => { clearTimeout(unT); if (un) un.remove(); un = null; };
+  const whenOf = (t) => t.o ? t.o.map((x) => fmtD(parse(x))).join(", ") : t.w.length === 7 ? "har kuni" : t.w.map((i) => WL[i]).join(", ");
+  async function drop(id) {
+    const t = find(id); if (!t) return false; const wd = whenOf(t);
+    if (!(await uiConfirm({ title: "Vazifa o‘chirilsinmi?", text: `${say(t)}${wd ? "\n" + wd : ""}\n\nRejadan butunlay olinadi. Takrorlar va vaqt hisobi o‘chmaydi.`, ok: "O‘chirish", no: "Yo‘q, qolsin", danger: true }))) return false;
+    const r = plan(), i = r.t.findIndex((x) => x.id === id); if (i < 0) return false; const old = r.t.splice(i, 1)[0]; savePlan(r); unOff();
+    un = D.createElement("div"); un.className = "vq-un"; un.setAttribute("role", "status"); un.innerHTML = `<span>«${esc(title(old))}» o‘chirildi</span><button type="button">Qaytarish</button>`;
+    un.querySelector("button").addEventListener("click", () => { unOff(); const r = plan(); if (!r.t.some((x) => x.id === id)) { r.t.splice(Math.min(i, r.t.length), 0, old); savePlan(r); } if (open === "reja") render(); });
+    D.body.appendChild(un); unT = setTimeout(unOff, 6000); return true;
   }
 
   // ---------- Vazifani boshlash ----------
@@ -443,12 +464,12 @@ body.vq-open #vqSheet{visibility:visible;transition-delay:0s;transform:translate
   // ---------- Bosishlar ----------
   const find = (id) => plan().t.find((t) => t.id === id);
   el.addEventListener("click", async (e) => {
-    const b = e.target.closest("[data-tab],[data-rt],[data-wh],[data-day],[data-su],[data-more],[data-due],[data-go],[data-ed],[data-tg],[data-add],[data-k],[data-n],[data-w],[data-o],[data-save],[data-del]"); if (!b) return; const d = b.dataset;
-    if (d.tab !== undefined) { tab = +d.tab; sel = null; full = false; su = null; } else if (d.rt !== undefined) rt = +d.rt; else if (d.day) { sel = d.day; if (!tab) tab = 1; }
+    const b = e.target.closest("[data-tab],[data-rt],[data-wh],[data-day],[data-su],[data-more],[data-due],[data-go],[data-ed],[data-tg],[data-add],[data-k],[data-n],[data-w],[data-o],[data-save],[data-del],[data-rm]"); if (!b) return; const d = b.dataset;
+    if (d.rm) { if (!(await drop(d.rm)) || open !== "reja") return; } else if (d.tab !== undefined) { tab = +d.tab; sel = null; full = false; su = null; } else if (d.rt !== undefined) rt = +d.rt; else if (d.day) { sel = d.day; if (!tab) tab = 1; }
     else if (d.su) { su = !big() && su === +d.su ? null : +d.su; full = false; } else if (d.more) full = true; else if (d.due) return review(+d.due); else if (d.go) { const t = find(d.go); if (t) go(t); return; }
     else if (d.ed) { const t = find(d.ed); if (t) form(t); return; } else if (d.add) return form(); else if (d.save) return saveForm();
     else if (d.tg) { const r = plan(), t = r.t.find((x) => x.id === d.tg), i = +d.i; if (!t) return; if (t.o) { const k = dk(i - wdi(new Date())); t.o = t.o.includes(k) ? t.o.filter((x) => x !== k) : t.o.concat(k).sort(); } else t.w = t.w.includes(i) ? t.w.filter((x) => x !== i) : t.w.concat(i).sort(); savePlan(r); }
-    else if (d.del) { const id = F.id; if (!(await uiConfirm({ title: "Vazifa o‘chirilsinmi?", text: `${sayTx()}\n${whenTx()}`, ok: "O‘chirish", danger: true }))) return; const r = plan(); r.t = r.t.filter((x) => x.id !== id); savePlan(r); return show("reja"); }
+    else if (d.del) { if (await drop(F.id)) show("reja"); return; }
     else if (d.k) { if (d.k !== F.k) { F.k = d.k; F.n = N0[d.k]; } } else if (d.wh !== undefined) F.when = +d.wh; else if (d.w !== undefined) { const i = +d.w; F.w = F.w.includes(i) ? F.w.filter((x) => x !== i) : F.w.concat(i); } else if (d.o) F.o1 = d.o;
     else if (d.n) {
       const mx = F.k === "z" ? 10000 : F.k === "y" ? SL(F.su) : 100;
@@ -460,6 +481,7 @@ body.vq-open #vqSheet{visibility:visible;transition-delay:0s;transform:translate
   el.addEventListener("change", (e) => { const s = e.target.dataset.s; if (!s || !F) return; if (s === "z") F.z = e.target.value; else F[s] = +e.target.value; if (s === "su") { F.a = 1; F.b = F.k === "o" ? SL(F.su) : Math.min(10, SL(F.su)); if (F.k === "y") F.n = Math.min(F.n, SL(F.su)); } if (F.b < F.a) F.b = F.a; e.target.blur(); render(); });
   el.addEventListener("input", (e) => { if (!e.target.dataset.x) return; F.x = e.target.value; const b = body.querySelector("[data-save]"), m = body.querySelector(".sm b"); b.disabled = !good(); if (m) m.textContent = sayTx(); });
   el.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("[role=button]")) { e.preventDefault(); e.target.click(); } else if (e.key === "Enter" && e.target.dataset.x) saveForm(); });
+  $("vqEdit").addEventListener("click", () => { ed = !ed; render(); });
   el.querySelector(".sheet-close").addEventListener("click", leave); $("sheetBackdrop").addEventListener("click", hide);
   D.addEventListener("keydown", (e) => { if (e.key === "Escape" && open) leave(); });
   let y0 = null; head.addEventListener("touchstart", (e) => { y0 = e.touches[0].clientY; el.style.transition = "none"; }, { passive: true });
@@ -469,7 +491,7 @@ body.vq-open #vqSheet{visibility:visible;transition-delay:0s;transform:translate
 
   const tile = (e, label, fn) => { if (!e) return; e.classList.add("tapq"); e.setAttribute("role", "button"); e.tabIndex = 0; e.setAttribute("aria-label", label); e.addEventListener("click", fn); e.addEventListener("keydown", (x) => { if (x.key === "Enter" || x.key === " ") { x.preventDefault(); fn(); } }); };
   const start = (m, t) => () => { tab = t; sel = null; su = null; full = false; show(m); };
-  tile($("goalRing").closest(".stat"), "Vaqtim: bugungi vaqt", start("vaqt", 0)); tile($("weekChart"), "Vaqtim: haftalik vaqt", start("vaqt", 1)); tile($("dueNum").closest(".stat"), "Takrorlash hisobi", start("takror", 0));
+  tile($("goalRing").closest(".stat"), "Vaqt hisobi: bugungi vaqt", start("vaqt", 0)); tile($("weekChart"), "Vaqt hisobi: haftalik vaqt", start("vaqt", 1)); tile($("dueNum").closest(".stat"), "Takrorlash hisobi", start("takror", 0));
   $("rejaBtn").addEventListener("click", () => { rt = 0; if (plan().t.length) show("reja"); else form(); });
   ring();
 })();
