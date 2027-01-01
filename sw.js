@@ -1,4 +1,4 @@
-const STATIC_CACHE = "voqea-pwa-static-v110";
+const STATIC_CACHE = "voqea-pwa-static-v111";
 const DATA_CACHE = "oqi-sura-data-v1"; // ochilgan suralar matni: versiya yangilansa ham saqlanib qoladi
 const AUDIO_CACHE = "voqea-pwa-audio-v5"; // nomi o'zgarmasin: yuklangan audiolar saqlanib qoladi
 const OVOZ_CACHE = "oqi-ovoz-v1"; // ovozli tekshirish modeli (38 MB): model almashsagina yangilanadi (ovoz/ui.js bilan birga)
@@ -94,28 +94,30 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Sahifa (HTML): avval internetdan — yangilanishlar darhol ko'rinadi; internet bo'lmasa keshdan
-  // "no-cache": GitHub sahifani 10 daqiqa keshlaydi — bu bilan har safar serverdan tekshiriladi
+  // Sahifa (HTML). "no-cache": GitHub sahifani 10 daqiqa keshlaydi — bu bilan har safar serverdan tekshiriladi
+  //  • Ilova ichida o'tish (namoz sahifasi va undan uyga qaytish): telefondagi nusxa DARHOL ochiladi, yangisi orqa fonda olinadi
+  //  • Ilova endi ochilganda (index): avval internetdan — yangilanishlar darhol ko'rinadi; internet bo'lmasa keshdan
   if (req.mode === "navigate") {
     const isNamoz = url.pathname.endsWith("/namoz.html");
     const page = isNamoz ? "./namoz.html" : "./index.html";
-    event.respondWith(
-      fetch(req.url, { cache: "no-cache" })
-        .then((res) => {
-          if (res && res.ok && !res.redirected) {
-            const c1 = res.clone();
-            const c2 = isNamoz ? null : res.clone();
-            caches.open(STATIC_CACHE).then((cache) => {
-              cache.put(page, c1);
-              if (c2) cache.put("./", c2);
-            });
-          }
-          return res;
-        })
-        .catch(async () =>
-          (await caches.match(page)) || (await caches.match(req, { ignoreSearch: true })) || (await caches.match("./index.html"))
-        )
-    );
+    const fresh = () => fetch(req.url, { cache: "no-cache" }).then((res) => {
+      if (res && res.ok && !res.redirected) {
+        const c1 = res.clone();
+        const c2 = isNamoz ? null : res.clone();
+        caches.open(STATIC_CACHE).then((cache) => {
+          cache.put(page, c1);
+          if (c2) cache.put("./", c2);
+        });
+      }
+      return res;
+    });
+    const saved = async () =>
+      (await caches.match(page)) || (await caches.match(req, { ignoreSearch: true })) || (await caches.match("./index.html"));
+    if (isNamoz || /\/namoz\.html([?#]|$)/.test(req.referrer)) {
+      const net = fresh();
+      event.waitUntil(net.catch(() => {}));
+      event.respondWith(caches.match(page).then((hit) => hit || net).catch(saved));
+    } else event.respondWith(fresh().catch(saved));
     return;
   }
 
