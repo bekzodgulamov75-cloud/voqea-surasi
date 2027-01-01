@@ -103,6 +103,12 @@
     ch = { mode: "oyat", n, from: in_ ? rs : n, to: in_ ? re : Math.min(TOTAL_VERSES, n + 9), mem: !!store.mem, strict: store.strict !== false, by: get(BYK, "oyat") }; if (PARTS) { ch.pf = partAt(ch.from); ch.pt = in_ ? Math.max(ch.pf, partAt(ch.to)) : ch.pf; } drawSheet(); B.classList.add("ov-open");
     if (self.caches) caches.open(CACHE).then((c) => c.match(new URL(BASE + "model.onnx", location.href).href)).then((r) => { const e = sheet.querySelector(".ov-dl"); if (e) e.hidden = !!r; }).catch(() => {});
   }
+  // Kunlik rejadan (vaqt.js): oraliq darrov boshlanadi; model hali yuklanmagan bo‘lsa — hajmi yozilgan oyna ochiladi
+  window.oqiOvoz = async (a, b) => {
+    const has = self.caches ? await caches.open(CACHE).then((c) => c.match(new URL(BASE + "model.onnx", location.href).href)).catch(() => null) : null;
+    if (ses) quit(); if (has) return begin({ from: a, to: b, mem: !!store.mem, strict: store.strict !== false });
+    choose(a); ch.mode = a === b ? "oyat" : a === 1 && b === TOTAL_VERSES ? "sura" : "oraliq"; ch.by = "oyat"; ch.from = a; ch.to = b; keepDl(drawSheet);
+  };
   const PARTS = typeof PART_RANGES !== "undefined" && PART_RANGES.length > 1 ? PART_RANGES : null, partAt = (n) => Math.max(0, PARTS.findIndex(([a, b]) => n >= a && n <= b));
   const rng = () => ch.mode === "oraliq" && PARTS && ch.by === "qism" ? [PARTS[ch.pf][0], PARTS[ch.pt][1]] : ch.mode === "oyat" ? [ch.n, ch.n] : ch.mode === "sura" ? [1, TOTAL_VERSES] : [ch.from, ch.to];
   function drawSheet() {
@@ -253,6 +259,7 @@
     if (s.state !== "listen") return;
     if (m.t === "level") { lead.ev(m, performance.now() / 1000);
       const v = Math.max(0, Math.min(1, (m.db + 58) / 40)); lv.push(v); if (lv.length > 9) lv.shift(); const b = panel.querySelector(".ov-big"); if (b) b.style.setProperty("--lv", v.toFixed(2)); panel.querySelectorAll(".ov-wv i").forEach((e, i) => { e.style.height = 5 + (lv[i] || 0) * 28 + "px"; });
+      if (window.oqiV && (m.on || Date.now() - s.quiet < 8000)) oqiV.voice(); // «Vaqtim»: o‘qilayotgan vaqt (uzoq jimlik qo‘shilmaydi)
       if (m.on) s.quiet = Date.now(); else if (Date.now() - s.quiet > 9000 && !s.msg) { s.msg = "Eshitilmayapti — mikrofonga yaqinroq o‘qing"; status(); } return;
     }
     if (m.t === "word") return follow(m);
@@ -276,16 +283,17 @@
     badW.forEach((k) => paint(k, k + 1, 2)); s.p = Math.max(s.p, m.b);
     for (let n = ayahOf(m.a); n <= s.to && OFF[n] <= s.p; n++) {
       let all = true; for (let k = OFF[n - 1]; k < OFF[n]; k++) if (!s.cov.has(k)) all = false; if (n < s.from || s.ok.has(n)) continue;
-      if (all) { s.ok.add(n); store.ok[n] = new Date().toISOString().slice(0, 10); okTag(n); } else if (!s.strict && s.bad[n]) { tag(n, "✕ Xato", "r"); }
+      if (all) { s.ok.add(n); store.ok[n] = new Date().toISOString().slice(0, 10); okTag(n); told(n); } else if (!s.strict && s.bad[n]) { tag(n, "✕ Xato", "r"); told(n); }
     }
     remember(); if (s.p >= s.hi) return finish(); const n = ayahOf(s.p); if (lead.on && ayahOf(Math.floor(lead.x)) > n) return status(); if (!card(n).classList.contains("ov-now")) { now(n); if (!s.ok.has(n)) tag(n, "Tinglayapman"); } else now(n, "ov-now", false); status();
   }
+  const told = (n) => { const s = ses, a = s.told = s.told || new Set(); if (!a.has(n)) { a.add(n); if (window.oqiV) oqiV.hit(2, n); } }; // oyat oxirigacha ovozli o‘qildi — takrorlar hisobiga
   function remember() { const s = ses; store.last = s.p >= s.hi ? null : { from: s.from, to: s.to, p: s.p, at: ayahOf(s.p), done: s.ok.size, ok: [...s.ok], bad: s.bad }; save(); }
   const long = (h) => h.replace(/<[^>]*>/g, "").replace(/[\u064b-\u0670\u06d6-\u06ed]/g, "").length > 9 ? "m" : "";
   function stopAt(x, m) {
     const s = ses, n = ayahOf(x.word); s.state = "stop"; micOff(); if (navigator.vibrate) navigator.vibrate(x.sure ? [60, 60, 120] : 50);
     for (let k = m.a; k < x.word; k++) { paint(k, k + 1, 1); s.cov.add(k); }
-    for (let q = ayahOf(m.a); q < n; q++) { let all = true; for (let k = OFF[q - 1]; k < OFF[q]; k++) if (!s.cov.has(k)) all = false; if (all && !s.ok.has(q)) { s.ok.add(q); store.ok[q] = new Date().toISOString().slice(0, 10); okTag(q); } }
+    for (let q = ayahOf(m.a); q < n; q++) { let all = true; for (let k = OFF[q - 1]; k < OFF[q]; k++) if (!s.cov.has(k)) all = false; if (all && !s.ok.has(q)) { s.ok.add(q); store.ok[q] = new Date().toISOString().slice(0, 10); okTag(q); told(q); } }
     paint(x.word, x.word + 1, x.sure ? 2 : 3); if (x.sure) { note(x); s.ok.delete(n); delete store.ok[n]; card(n).classList.remove("ov-ok"); tag(n, "✕ Xato", "r"); } else { s.doubts.add(x.type + x.word); tag(n, "Yana bir o‘qing", "y"); }
     // uzun oyatda boshidan emas, shu nafas boshlangan joydan davom etiladi
     s.p = OFF[n] - OFF[n - 1] <= 14 ? OFF[n - 1] : Math.max(OFF[n - 1], Math.min(m.a, x.word)); s.p = Math.max(s.lo, s.p); for (let k = s.p; k < OFF[n]; k++) s.cov.delete(k); remember();

@@ -1850,6 +1850,7 @@
           </div>
         </button>
         <div class="header-actions">
+          <button class="icon-btn" id="rejaBtn" type="button" aria-label="Kunlik reja"></button>
           <button class="icon-btn" id="appSetBtn" type="button" aria-label="Sozlamalar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
         </div>
       </div>
@@ -3622,6 +3623,7 @@
     });
 
     audio.addEventListener("ended", () => {
+      if (window.oqiV) oqiV.ended(); // vaqt.js: oxirgi oyat ham «eshitildi» deb sanaladi
       if (engine === "seq") {
         if (continueAfter !== null && continueAfter < queue.length) { startSequence(continueAfter); return; }
         stopAudio();
@@ -3695,6 +3697,7 @@
 
     // Oldingi / keyingi oyat (pleyer tugmalari va qulflangan ekran uchun)
     function stepVerse(delta) {
+      if (window.oqiV) oqiV.skip(); // o'tkazib yuborilgan oyat eshitilgan deb sanalmaydi
       if (currentVerse === null) {
         playVerse(delta > 0 ? 1 : TOTAL_VERSES);
         return;
@@ -4566,6 +4569,7 @@
         if (e.target.checked) srs[v] = { l: 0, d: addDays(1) };
         else delete srs[v];
         saveSrs();
+        if (window.oqiV) oqiV.mem(v, e.target.checked);
         renderToday();
       });
 
@@ -4916,6 +4920,7 @@
         markHard(v, ok);
         const t = today();
         if (pr.review) t.r++; else t.t++;
+        if (window.oqiV) oqiV.hit(1, v);
         statsDirty = true;
         saveStats();
       }
@@ -5109,7 +5114,7 @@
         $("bkLast").textContent = t ? `Oxirgi zaxira: ${fmtDate(new Date(t))}` : "Hali zaxira olinmagan";
       }
       $("bkExport").addEventListener("click", async () => {
-        try { trackListening(); saveStats(true); } catch (e) {}
+        try { trackListening(); saveStats(true); if (window.oqiV) oqiV.flush(); } catch (e) {}
         const now = new Date();
         const json = JSON.stringify({ app: "oqi", v: 1, date: now.toISOString(), data: bkCollect() });
         const name = `oqi-zaxira-${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}.json`;
@@ -5340,6 +5345,7 @@
         openPractice();
       });
 
+      window.oqiF = { goTo, dueList, reviewed: () => today().r || 0 }; // vaqt.js uchun
       renderToday();
     })();
   </script>
@@ -5362,6 +5368,9 @@
           el.textContent = src.textContent;
           document.body.appendChild(el);
         });
+        const vq = document.createElement("script"); // «Vaqtim», «Takrorlash», «Kunlik reja» oynalari va hisoblagichlar
+        vq.src = "vaqt.js";
+        document.body.appendChild(vq);
         const ov = document.createElement("script"); // ovozli tekshirish (ovoz/): model faqat birinchi ishlatilganda yuklanadi
         ov.src = "ovoz/ui.js";
         document.body.appendChild(ov);

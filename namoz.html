@@ -1997,6 +1997,7 @@
       ["الرَّشِيدُ", "Ar-Roshid", "To‘g‘ri yo‘lga boshlovchi"],
       ["الصَّبُورُ", "As-Sobur", "Sabrli — jazoga shoshilmaydigan"]
     ];
+    // Tartibi o'zgarsa yoki yangisi qo'shilsa — vaqt.js dagi ZN ro'yxati ham yangilansin
     const DHIKRS = [
       // [nomi, arabcha, ma'nosi, o'zbekcha harflarda o'qilishi]
       ["Subhanalloh", "سُبْحَانَ ٱللَّٰهِ", "Alloh barcha nuqsonlardan pokdir", "Subhanalloh"],
@@ -2058,8 +2059,30 @@
     // to'plamlarda to'xtagan joy: ts.prog = { setId: { step, count } } — chiqib qayta kirganda shu yerdan davom etadi
     if (!ts.prog || typeof ts.prog !== "object") ts.prog = {};
     const hKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    // Zikr vaqti («Vaqtim» oynasi, vaqt.js): ikki bosish orasi 10 soniyagacha bo'lsa qo'shiladi; to'xtab qolinsa — qo'shilmaydi
+    let zPrev = 0, zSec = {}, zTimer = 0;
+    function zikrTime() {
+      const now = Date.now(), gap = (now - zPrev) / 1000, k = hKey();
+      zPrev = now;
+      zSec[k] = (zSec[k] || 0) + (gap > 0 && gap <= 10 ? gap : 1);
+      if (!zTimer) zTimer = setTimeout(zikrFlush, 3000);
+    }
+    function zikrFlush() {
+      clearTimeout(zTimer); zTimer = 0;
+      if (!Object.keys(zSec).length) return;
+      try {
+        const o = JSON.parse(localStorage.getItem("oqi_vaqt")) || {};
+        o.d = o.d || {};
+        Object.keys(zSec).forEach(k => { const a = o.d[k] || (o.d[k] = [0, 0, 0, 0]); a[3] = Math.round(((a[3] || 0) + zSec[k]) * 10) / 10; });
+        localStorage.setItem("oqi_vaqt", JSON.stringify(o));
+        zSec = {};
+      } catch (e) {}
+    }
+    window.addEventListener("pagehide", zikrFlush);
+    document.addEventListener("visibilitychange", () => { if (document.hidden) zikrFlush(); });
     function histAdd(n) {
       const k = ts.run ? runItems()[ts.step].k : ckey(ts.d);
+      if (n > 0) zikrTime();
       const day = ts.hist[hKey()] || (ts.hist[hKey()] = {});
       day[k] = Math.max(0, (day[k] || 0) + n);
       if (!day[k]) delete day[k];
@@ -3157,6 +3180,13 @@
     window.addEventListener("focus", applyTheme);
 
     // ===== Ishga tushirish =====
+    // Kunlik rejadagi zikr vazifasi bosilgan bo'lsa — o'sha zikr tanlab ochiladi
+    try {
+      const k = sessionStorage.getItem("oqi_zikr");
+      sessionStorage.removeItem("oqi_zikr");
+      const i = k ? keyIdx(k) : -1;
+      if (i >= 0 && i < baseDhikrs().length) { if (ts.run) stopSet(); if (i !== ts.d) selectDhikr(i); tSave(); }
+    } catch (e) {}
     renderAll();
     showView(location.hash.slice(1));
     let lastMinute = -1;
